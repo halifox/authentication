@@ -8,7 +8,8 @@ import 'package:authentication/storage/database_provider.dart';
 import 'package:authentication/storage/encryption.dart';
 import 'package:authentication/widgets/glass_inputs.dart';
 import 'package:drift/native.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -20,11 +21,15 @@ void main() {
       final key = GlobalKey<NavigatorState>();
       await tester.pumpWidget(
         ProviderScope(
-          child: MaterialApp(
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
+          child: CupertinoApp(
+            localizationsDelegates: [
+              AppLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
             supportedLocales: AppLocalizations.supportedLocales,
             navigatorKey: key,
-            home: const Scaffold(body: Text('Home')),
+            home: const CupertinoPageScaffold(child: Text('Home')),
             onGenerateRoute: onGenerateRoute,
           ),
         ),
@@ -47,12 +52,16 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [appDatabaseProvider.overrideWithValue(db)],
-        child: MaterialApp(
+        child: CupertinoApp(
           locale: const Locale('en'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: [
+            AppLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
           supportedLocales: AppLocalizations.supportedLocales,
           navigatorKey: key,
-          home: const Scaffold(body: Text('Home')),
+          home: const CupertinoPageScaffold(child: Text('Home')),
           onGenerateRoute: onGenerateRoute,
         ),
       ),
@@ -73,7 +82,7 @@ void main() {
       find.widgetWithText(AppTextField, 'Secret'),
       'JBSWY3DPEHPK3PXP',
     );
-    await tester.tap(find.byIcon(Icons.save));
+    await tester.tap(find.byIcon(CupertinoIcons.check_mark));
     await tester.pumpAndSettle();
     await tester.tap(find.text('OK'));
     await tester.pumpAndSettle();
@@ -90,12 +99,16 @@ void main() {
     final key = GlobalKey<NavigatorState>();
     await tester.pumpWidget(
       ProviderScope(
-        child: MaterialApp(
+        child: CupertinoApp(
           locale: const Locale('en'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: [
+            AppLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
           supportedLocales: AppLocalizations.supportedLocales,
           navigatorKey: key,
-          home: const Scaffold(body: Text('Home')),
+          home: const CupertinoPageScaffold(child: Text('Home')),
           onGenerateRoute: onGenerateRoute,
         ),
       ),
@@ -142,13 +155,13 @@ void main() {
     );
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
-      find.byTooltip('Account actions'),
+      find.bySemanticsLabel('Account actions'),
       100,
       scrollable: find.byType(Scrollable).first,
     );
     await tester.pumpAndSettle();
-    expect(find.byTooltip('Account actions'), findsOneWidget);
-    await tester.tap(find.byTooltip('Account actions'));
+    expect(find.bySemanticsLabel('Account actions'), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel('Account actions'));
     await tester.pumpAndSettle();
     expect(find.text('Edit'), findsOneWidget);
     await tester.tap(find.text('Edit'));

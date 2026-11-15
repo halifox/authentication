@@ -1,6 +1,6 @@
 import 'package:authentication/l10n/generated/app_localizations.dart';
 import 'package:authentication/otp/account.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:qr/qr.dart';
 
 /// The symbol contains an unencrypted account secret; callers must warn first.
@@ -59,9 +59,9 @@ class _QrPainter extends CustomPainter {
     final module = (size.shortestSide / total).floorToDouble();
     final left = ((size.width - total * module) / 2).floorToDouble();
     final top = ((size.height - total * module) / 2).floorToDouble();
-    canvas.drawRect(Offset.zero & size, Paint()..color = Colors.white);
+    canvas.drawRect(Offset.zero & size, Paint()..color = CupertinoColors.white);
     final black = Paint()
-      ..color = Colors.black
+      ..color = CupertinoColors.black
       ..isAntiAlias = false;
     for (var row = 0; row < image.moduleCount; row++) {
       for (var column = 0; column < image.moduleCount; column++) {

@@ -7,11 +7,13 @@ import 'package:authentication/storage/database.dart';
 import 'package:authentication/storage/database_provider.dart';
 import 'package:authentication/storage/encryption.dart';
 import 'package:drift/native.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:screen_security/screen_security_platform_interface.dart';
+
+import 'ui_contract.dart';
 
 class _ScreenSecurityPlatform extends ScreenSecurityPlatform {
   final calls = <String>[];
@@ -59,6 +61,7 @@ void main() {
       await tester.pump();
       await tester.pump();
       expect(find.byType(IgnorePointer), findsWidgets);
+      expectNoMaterialWidgets(tester);
       completion.completeError(StateError('private error'));
       await tester.pump();
       await tester.pump();
@@ -67,6 +70,7 @@ void main() {
         findsOneWidget,
       );
       expect(find.textContaining('private error'), findsNothing);
+      expectNoMaterialWidgets(tester);
       await tester.tap(find.text('Try again'));
       await tester.pumpAndSettle();
       expect(find.text('Accounts'), findsWidgets);

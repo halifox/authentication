@@ -3,10 +3,11 @@ import 'package:authentication/otp/category_provider.dart';
 import 'package:authentication/otp/otp_provider.dart';
 import 'package:authentication/otp/search_provider.dart';
 import 'package:authentication/widgets/app_scaffold.dart';
+import 'package:authentication/widgets/app_style.dart';
 import 'package:authentication/widgets/custom_app_bar.dart';
 import 'package:authentication/widgets/glass_inputs.dart';
 import 'package:authentication/widgets/glass_surface.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
@@ -34,7 +35,7 @@ class AccountSearchScreen extends ConsumerWidget {
     final accounts = ref.watch(authEntryListProvider);
     final memberships = ref.watch(categoryMembershipsProvider);
     final busy = ref.watch(searchHistoryOperationsProvider).isLoading;
-    final colors = Theme.of(context).colorScheme;
+    final colors = AppStyle.of(context).colorScheme;
 
     Widget empty(String message) => SliverFillRemaining(
       hasScrollBody: false,
@@ -42,14 +43,18 @@ class AccountSearchScreen extends ConsumerWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.search, size: 48, color: colors.onSurfaceVariant),
+            Icon(
+              CupertinoIcons.search,
+              size: 48,
+              color: colors.onSurfaceVariant,
+            ),
             const SizedBox(height: 16),
             Text(message, textAlign: TextAlign.center),
             const SizedBox(height: 8),
             Text(
               l10n.searchHistoryHint,
               textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodyMedium,
+              style: AppStyle.of(context).textTheme.bodyMedium,
             ),
           ],
         ),
@@ -84,7 +89,8 @@ class AccountSearchScreen extends ConsumerWidget {
     );
 
     Future<void> clearHistory() async {
-      final confirmed = await showDialog<bool>(
+      final confirmed = await showCupertinoDialog<bool>(
+        barrierDismissible: true,
         context: context,
         builder: (dialogContext) => AppDialog(
           title: l10n.clearSearchHistory,
@@ -111,11 +117,11 @@ class AccountSearchScreen extends ConsumerWidget {
       largeTitle: true,
       appBar: CustomAppBar(
         title: l10n.search,
-        leftIcon: Icons.close,
+        leftIcon: CupertinoIcons.xmark,
         leftTooltip: l10n.cancel,
         leftOnPressed: (_) => onDismiss(),
         rightIcon: showHistory && (history.value?.isNotEmpty ?? false)
-            ? Icons.delete_sweep_outlined
+            ? CupertinoIcons.trash
             : null,
         rightTooltip: l10n.clearSearchHistory,
         rightOnPressed: busy ? null : (_) => clearHistory(),
@@ -151,16 +157,18 @@ class AccountSearchScreen extends ConsumerWidget {
                         children: [
                           for (final query in filtered)
                             GlassListTile(
-                              leading: const Icon(Icons.history),
+                              leading: const Icon(CupertinoIcons.clock),
                               title: Text(
                                 query,
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
                               ),
-                              titleStyle: Theme.of(context).textTheme.bodyLarge,
+                              titleStyle: AppStyle.of(context)
+                                  .textTheme
+                                  .bodyLarge,
                               onTap: busy ? null : () => onQuerySelected(query),
                               trailing: AppBarIconButton(
-                                icon: Icons.close,
+                                icon: CupertinoIcons.xmark,
                                 tooltip: l10n.delete,
                                 onPressed: busy
                                     ? null
@@ -199,7 +207,7 @@ class AccountSearchScreen extends ConsumerWidget {
                 padding: const EdgeInsets.only(bottom: 24),
                 child: Text(
                   l10n.searchHistoryHint,
-                  style: Theme.of(context).textTheme.bodyLarge
+                  style: AppStyle.of(context).textTheme.bodyLarge
                       ?.copyWith(color: colors.onSurfaceVariant),
                 ),
               ),
@@ -241,9 +249,9 @@ class AccountSearchScreen extends ConsumerWidget {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    titleStyle: Theme.of(context).textTheme.titleMedium,
+                    titleStyle: AppStyle.of(context).textTheme.titleMedium,
                     subtitle: Text(l10n.searchAccountCount(count)),
-                    subtitleStyle: Theme.of(context).textTheme.bodySmall
+                    subtitleStyle: AppStyle.of(context).textTheme.bodySmall
                         ?.copyWith(color: colors.onSurfaceVariant),
                     onTap: () => onCategorySelected(id),
                   ),

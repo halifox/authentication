@@ -1,7 +1,8 @@
 import 'package:authentication/l10n/generated/app_localizations.dart';
+import 'package:authentication/widgets/app_style.dart';
 import 'package:authentication/widgets/glass_inputs.dart';
 import 'package:authentication/widgets/glass_quality.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 /// 操作结果底面菜单，用于向用户展示成功或失败的反馈。
@@ -33,7 +34,7 @@ class ActionResultSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final theme = AppStyle.of(context);
     final l10n = AppLocalizations.of(context)!;
     return SafeArea(
       child: Align(
@@ -50,7 +51,9 @@ class ActionResultSheet extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Icon(
-                  state == 1 ? Icons.check_circle : Icons.error,
+                  state == 1
+                      ? CupertinoIcons.check_mark_circled
+                      : CupertinoIcons.exclamationmark_circle,
                   size: 64,
                   color: state == 1
                       ? theme.colorScheme.primary

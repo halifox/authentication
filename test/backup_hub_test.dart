@@ -4,8 +4,9 @@ import 'package:authentication/screens/add_account_screen.dart';
 import 'package:authentication/storage/database.dart';
 import 'package:authentication/storage/database_provider.dart';
 import 'package:drift/native.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
@@ -18,9 +19,13 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [appDatabaseProvider.overrideWithValue(database)],
-        child: const MaterialApp(
+        child: const CupertinoApp(
           locale: Locale('en'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: [
+            AppLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
           supportedLocales: AppLocalizations.supportedLocales,
           onGenerateRoute: onGenerateRoute,
           home: AddAccountScreen(page: AccountActionPage.backupHub),
@@ -33,12 +38,12 @@ void main() {
     await tester.tap(find.text('Import other formats'));
     await tester.pumpAndSettle();
     expect(find.text('Import URI list'), findsOneWidget);
-    await tester.pageBack();
+    await tester.tap(find.byIcon(CupertinoIcons.back).hitTestable().first);
     await tester.pumpAndSettle();
     await tester.tap(find.text('All export formats'));
     await tester.pumpAndSettle();
     expect(find.text('Export HTML backup'), findsOneWidget);
-    await tester.pageBack();
+    await tester.tap(find.byIcon(CupertinoIcons.back).hitTestable().first);
     await tester.pumpAndSettle();
     expect(find.text('Restore app backup'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
@@ -54,9 +59,13 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [appDatabaseProvider.overrideWithValue(database)],
-        child: MaterialApp(
+        child: CupertinoApp(
           locale: const Locale('en'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: [
+            AppLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
           supportedLocales: AppLocalizations.supportedLocales,
           builder: (context, child) => MediaQuery(
             data: MediaQuery.of(context)

@@ -9,11 +9,11 @@ import 'package:authentication/settings/settings.dart';
 import 'package:authentication/settings/settings_provider.dart';
 import 'package:authentication/widgets/account_icon.dart';
 import 'package:authentication/widgets/action_result_sheet.dart';
+import 'package:authentication/widgets/app_style.dart';
 import 'package:authentication/widgets/custom_app_bar.dart';
 import 'package:authentication/widgets/glass_inputs.dart';
 import 'package:authentication/widgets/glass_surface.dart';
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_swipe_action_cell/core/cell.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
@@ -34,6 +34,17 @@ class TokenListItem extends ConsumerWidget {
 
     return SwipeActionCell(
       key: ValueKey('swipe_${config.id}'),
+      selectedIndicator: Icon(
+        CupertinoIcons.check_mark_circled_solid,
+        color: AppStyle.of(context).colorScheme.primary,
+      ),
+      unselectedIndicator: Icon(
+        CupertinoIcons.circle,
+        color: AppStyle.of(context).colorScheme.primary,
+      ),
+      backgroundColor: CupertinoColors.transparent,
+      selectedForegroundColor: AppStyle.of(context).colorScheme.primary
+          .withValues(alpha: .12),
       trailingActions: [
         _buildAction(context, l10n.delete, () => _onDelete(context, ref)),
         _buildAction(context, l10n.edit, () => _onEdit(context)),
@@ -61,13 +72,13 @@ class TokenListItem extends ConsumerWidget {
     return SwipeAction(
       widthSpace: 96,
       onTap: (handler) async => onTap(),
-      color: Colors.transparent,
+      color: CupertinoColors.transparent,
       content: Padding(
         padding: const EdgeInsets.only(left: 12),
         child: Container(
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.primaryContainer,
+            color: AppStyle.of(context).colorScheme.primaryContainer,
             borderRadius: BorderRadius.circular(24),
           ),
           child: Padding(
@@ -210,7 +221,7 @@ class _TokenHeader extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
+    final theme = AppStyle.of(context);
     final l10n = AppLocalizations.of(context)!;
     return Row(
       children: [
@@ -252,7 +263,7 @@ class _TokenHeader extends ConsumerWidget {
         _TokenAction(config: config),
         AppMenuButton<int>(
           tooltip: l10n.accountActions,
-          icon: Icons.more_vert,
+          icon: CupertinoIcons.ellipsis_vertical,
           onSelected: (value) {
             switch (value) {
               case 0:
@@ -277,7 +288,7 @@ class _TokenIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final theme = AppStyle.of(context);
     return Container(
       height: 48,
       width: 48,
@@ -306,7 +317,7 @@ class _TokenAction extends ConsumerWidget {
             : () => ref
                   .read(tokenItemProvider(config.id).notifier)
                   .incrementHotp(config),
-        icon: Icons.refresh,
+        icon: CupertinoIcons.arrow_clockwise,
       );
     }
     return _OtpTimer(period: config.period);
@@ -424,7 +435,7 @@ class _DigitBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final theme = AppStyle.of(context);
     return Container(
       height: compact ? 32 : 42,
       width: compact ? 30 : 40,

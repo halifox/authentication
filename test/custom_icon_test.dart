@@ -13,7 +13,7 @@ import 'package:authentication/storage/encryption.dart';
 import 'package:authentication/storage/icon_data.dart';
 import 'package:authentication/widgets/account_icon.dart';
 import 'package:drift/native.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -164,8 +164,8 @@ void main() {
     );
     final icon = makeImportedIcon(bytes);
     await tester.pumpWidget(
-      MaterialApp(
-        home: Scaffold(body: AccountIcon(icon: icon)),
+      CupertinoApp(
+        home: CupertinoPageScaffold(child: AccountIcon(icon: icon)),
       ),
     );
     await tester.pumpAndSettle();

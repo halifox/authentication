@@ -8,7 +8,7 @@ import 'package:authentication/widgets/app_scaffold.dart';
 import 'package:authentication/widgets/custom_app_bar.dart';
 import 'package:authentication/widgets/glass_inputs.dart';
 import 'package:authentication/widgets/glass_surface.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart' show HookConsumerWidget;
@@ -144,7 +144,7 @@ class SettingsScreen extends ConsumerWidget {
       largeTitle: true,
       appBar: CustomAppBar(
         title: l10n.settings,
-        leftIcon: root ? null : Icons.arrow_back,
+        leftIcon: root ? null : CupertinoIcons.back,
       ),
       body: settings.when(
         loading: () => loadState(),
@@ -215,7 +215,7 @@ class SettingsScreen extends ConsumerWidget {
 
             Widget link(String title, String route) => GlassListTile(
               title: Text(title),
-              trailing: const Icon(Icons.chevron_right),
+              trailing: const Icon(CupertinoIcons.chevron_right),
               onTap: () => Navigator.pushNamed(context, route),
             );
 
@@ -331,7 +331,8 @@ class PasswordScreen extends HookConsumerWidget {
 
     Future<void> change(bool remove) async {
       if (remove) {
-        final confirmed = await showDialog<bool>(
+        final confirmed = await showCupertinoDialog<bool>(
+          barrierDismissible: true,
           context: context,
           builder: (context) => AppDialog(
             title: l10n.passwordRemove,
@@ -433,8 +434,8 @@ class PasswordScreen extends HookConsumerWidget {
                         label: l10n.passwordNew,
                         suffixIcon: Icon(
                           hidden.value
-                              ? Icons.visibility_off
-                              : Icons.visibility,
+                              ? CupertinoIcons.eye_slash
+                              : CupertinoIcons.eye,
                         ),
                         onSuffixTap: () => hidden.value = !hidden.value,
                         suffixTooltip: hidden.value
@@ -550,8 +551,8 @@ class AutomaticBackupScreen extends HookConsumerWidget {
                         label: l10n.backupPasswordRequired,
                         suffixIcon: Icon(
                           obscure.value
-                              ? Icons.visibility_off
-                              : Icons.visibility,
+                              ? CupertinoIcons.eye_slash
+                              : CupertinoIcons.eye,
                         ),
                         onSuffixTap: () => obscure.value = !obscure.value,
                         suffixTooltip: obscure.value

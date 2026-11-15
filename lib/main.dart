@@ -9,12 +9,13 @@ import 'package:authentication/storage/database_provider.dart';
 import 'package:authentication/storage/device_key_store.dart';
 import 'package:authentication/storage/encryption.dart';
 import 'package:authentication/widgets/app_scaffold.dart';
+import 'package:authentication/widgets/app_style.dart';
 import 'package:authentication/widgets/custom_app_bar.dart';
 import 'package:authentication/widgets/glass_inputs.dart';
 import 'package:authentication/widgets/glass_quality.dart';
 import 'package:authentication/widgets/glass_surface.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_web_plugins/url_strategy.dart';
@@ -38,11 +39,7 @@ Future<void> main() async {
     // The shader-free renderer keeps the interface usable on unsupported devices.
   }
   runApp(
-    LiquidGlassWidgets.wrap(
-      brightnessResolver: Theme.maybeBrightnessOf,
-      adaptiveQuality: true,
-      child: const AppBootstrap(),
-    ),
+    LiquidGlassWidgets.wrap(adaptiveQuality: true, child: const AppBootstrap()),
   );
 }
 
@@ -290,6 +287,9 @@ class _AppBootstrapState extends State<AppBootstrap>
   }
 
   @override
+  void didChangePlatformBrightness() => setState(() {});
+
+  @override
   Widget build(BuildContext context) {
     final prefs = preferences;
     if (prefs != null) {
@@ -316,7 +316,9 @@ class _AppBootstrapState extends State<AppBootstrap>
             ),
           ),
           if (covered)
-            const Positioned.fill(child: ColoredBox(color: Colors.black)),
+            const Positioned.fill(
+              child: ColoredBox(color: CupertinoColors.black),
+            ),
           if (!covered && sessionLocked) Positioned.fill(child: _lockScreen()),
         ],
       );
@@ -325,16 +327,15 @@ class _AppBootstrapState extends State<AppBootstrap>
   }
 
   Widget _lockScreen() {
-    return MaterialApp(
-      theme: appTheme(
-        colorScheme: appColorScheme(Brightness.light, null, 0, false),
-      ),
-      darkTheme: appTheme(
-        colorScheme: appColorScheme(Brightness.dark, null, 0, false),
-      ),
+    final brightness =
+        MediaQuery.maybePlatformBrightnessOf(context) ??
+        View.of(context).platformDispatcher.platformBrightness;
+    final colors = appColorScheme(brightness, null, 0, false);
+    return CupertinoApp(
+      theme: appTheme(colorScheme: colors),
+      builder: (_, child) => AppStyle(colors: colors, child: child!),
       localizationsDelegates: const [
         AppLocalizations.delegate,
-        GlobalMaterialLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
@@ -394,8 +395,8 @@ class _AppBootstrapState extends State<AppBootstrap>
                               errorText: failed ? l10n.unlockInvalid : null,
                               suffixIcon: Icon(
                                 obscured
-                                    ? Icons.visibility_off
-                                    : Icons.visibility,
+                                    ? CupertinoIcons.eye_slash
+                                    : CupertinoIcons.eye,
                               ),
                               onSuffixTap: () =>
                                   setState(() => obscured = !obscured),

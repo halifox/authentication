@@ -7,7 +7,7 @@ import 'package:authentication/widgets/category_selection.dart';
 import 'package:authentication/widgets/custom_app_bar.dart';
 import 'package:authentication/widgets/glass_inputs.dart';
 import 'package:authentication/widgets/glass_surface.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
@@ -33,7 +33,8 @@ class CategoriesScreen extends ConsumerWidget {
     }
 
     Future<void> edit([AccountCategory? category]) async {
-      final result = await showDialog<String>(
+      final result = await showCupertinoDialog<String>(
+        barrierDismissible: true,
         context: context,
         builder: (_) => _CategoryNameDialog(category: category),
       );
@@ -51,7 +52,7 @@ class CategoriesScreen extends ConsumerWidget {
       largeTitle: true,
       appBar: CustomAppBar(
         title: l10n.categories,
-        rightIcon: Icons.add,
+        rightIcon: CupertinoIcons.add,
         rightTooltip: l10n.add,
         rightOnPressed: busy ? null : (_) => edit(),
       ),
@@ -93,7 +94,7 @@ class CategoriesScreen extends ConsumerWidget {
                     child: AppGlassCard(
                       padding: EdgeInsets.zero,
                       child: GlassListTile(
-                        leading: const Icon(Icons.folder_outlined),
+                        leading: const Icon(CupertinoIcons.folder),
                         title: Text(
                           category.name,
                           maxLines: 2,
@@ -106,7 +107,7 @@ class CategoriesScreen extends ConsumerWidget {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             AppMenuButton<int>(
-                              icon: Icons.more_horiz,
+                              icon: CupertinoIcons.ellipsis,
                               tooltip: l10n.categoryActions,
                               onSelected: busy
                                   ? null
@@ -133,31 +134,36 @@ class CategoriesScreen extends ConsumerWidget {
                                           category,
                                         );
                                       } else {
-                                        final confirmed = await showDialog<bool>(
-                                          context: context,
-                                          builder: (dialogContext) => AppDialog(
-                                            title: l10n.categoryDelete,
-                                            content: Text(
-                                              l10n.categoryDeleteWarning,
-                                            ),
-                                            actions: [
-                                              GlassDialogAction(
-                                                onPressed: () => Navigator.pop(
-                                                  dialogContext,
-                                                  false,
-                                                ),
-                                                label: l10n.cancel,
-                                              ),
-                                              GlassDialogAction(
-                                                onPressed: () => Navigator.pop(
-                                                  dialogContext,
-                                                  true,
-                                                ),
-                                                label: l10n.ok,
-                                              ),
-                                            ],
-                                          ),
-                                        );
+                                        final confirmed =
+                                            await showCupertinoDialog<bool>(
+                                              barrierDismissible: true,
+                                              context: context,
+                                              builder: (dialogContext) =>
+                                                  AppDialog(
+                                                    title: l10n.categoryDelete,
+                                                    content: Text(
+                                                      l10n.categoryDeleteWarning,
+                                                    ),
+                                                    actions: [
+                                                      GlassDialogAction(
+                                                        onPressed: () =>
+                                                            Navigator.pop(
+                                                              dialogContext,
+                                                              false,
+                                                            ),
+                                                        label: l10n.cancel,
+                                                      ),
+                                                      GlassDialogAction(
+                                                        onPressed: () =>
+                                                            Navigator.pop(
+                                                              dialogContext,
+                                                              true,
+                                                            ),
+                                                        label: l10n.ok,
+                                                      ),
+                                                    ],
+                                                  ),
+                                            );
                                         if (confirmed == true &&
                                             context.mounted) {
                                           await execute(
@@ -183,12 +189,12 @@ class CategoriesScreen extends ConsumerWidget {
                             ReorderableDragStartListener(
                               index: index,
                               enabled: !busy,
-                              child: Tooltip(
+                              child: AppTooltip(
                                 message: l10n.dragToReorder,
                                 child: const SizedBox(
                                   width: 48,
                                   height: 64,
-                                  child: Icon(Icons.drag_handle),
+                                  child: Icon(CupertinoIcons.line_horizontal_3),
                                 ),
                               ),
                             ),

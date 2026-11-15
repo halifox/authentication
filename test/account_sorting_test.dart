@@ -10,10 +10,13 @@ import 'package:authentication/storage/database_provider.dart';
 import 'package:authentication/storage/encryption.dart';
 import 'package:authentication/widgets/token_list_item.dart';
 import 'package:drift/native.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+
+import 'ui_contract.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -173,50 +176,66 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [appDatabaseProvider.overrideWithValue(db)],
-        child: const MaterialApp(
+        child: const CupertinoApp(
           locale: Locale('en'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: [
+            AppLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
           supportedLocales: AppLocalizations.supportedLocales,
           home: TokenListScreen(),
         ),
       ),
     );
     await tester.pumpAndSettle();
+    expectNoMaterialWidgets(tester);
     expect(find.byType(ReorderableDragStartListener), findsNothing);
-    await tester.tap(find.byTooltip('Sort accounts'));
+    await tester.tap(find.bySemanticsLabel('Sort accounts'));
     await tester.pumpAndSettle();
+    expectNoMaterialWidgets(tester);
     await tester.tap(find.text('Name A–Z'));
     await tester.pumpAndSettle();
+    expectNoMaterialWidgets(tester);
     expect((await db.getIntegerSettings())[sortModeKey], 1);
     final cards = tester
         .widgetList<TokenListItem>(find.byType(TokenListItem))
         .toList();
     expect(cards.first.config.issuer, 'Alpha');
-    await tester.tap(find.byTooltip('Sort accounts'));
+    await tester.tap(find.bySemanticsLabel('Sort accounts'));
     await tester.pumpAndSettle();
+    expectNoMaterialWidgets(tester);
     await tester.tap(find.text('Custom order'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Unlock custom order'));
+    expectNoMaterialWidgets(tester);
+    await tester.tap(find.bySemanticsLabel('Unlock custom order'));
     await tester.pumpAndSettle();
+    expectNoMaterialWidgets(tester);
     expect(find.byType(ReorderableDragStartListener), findsNWidgets(3));
     await tester.drag(
       find.byType(ReorderableDragStartListener).first,
       const Offset(0, 320),
     );
     await tester.pumpAndSettle();
+    expectNoMaterialWidgets(tester);
     expect(sortAccounts(await db.getAllConfigs(), 0).first.issuer, 'Alpha');
     await tester.pumpWidget(
       ProviderScope(
         overrides: [appDatabaseProvider.overrideWithValue(db)],
-        child: const MaterialApp(
+        child: const CupertinoApp(
           locale: Locale('en'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: [
+            AppLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
           supportedLocales: AppLocalizations.supportedLocales,
           home: TokenListScreen(searchQuery: 'Alpha'),
         ),
       ),
     );
     await tester.pumpAndSettle();
+    expectNoMaterialWidgets(tester);
     expect(find.text('Clear the search to reorder accounts.'), findsOneWidget);
     expect(find.byType(ReorderableDragStartListener), findsNothing);
     await tester.pumpWidget(const SizedBox());

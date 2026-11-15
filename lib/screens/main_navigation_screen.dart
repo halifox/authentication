@@ -5,10 +5,10 @@ import 'package:authentication/screens/account_search_screen.dart';
 import 'package:authentication/screens/add_account_screen.dart';
 import 'package:authentication/screens/settings_screen.dart';
 import 'package:authentication/screens/token_list_screen.dart';
+import 'package:authentication/widgets/app_style.dart';
 import 'package:authentication/widgets/glass_inputs.dart';
 import 'package:authentication/widgets/glass_quality.dart';
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
@@ -27,7 +27,7 @@ class MainNavigationScreen extends HookConsumerWidget {
     final focus = useFocusNode();
     useListenable(controller);
     final l10n = AppLocalizations.of(context)!;
-    final colors = Theme.of(context).colorScheme;
+    final colors = AppStyle.of(context).colorScheme;
     final busy = ref.watch(searchHistoryOperationsProvider).isLoading;
     ref.listen(searchHistoryOperationsProvider, (_, next) {
       if (next.hasError && context.mounted) {
@@ -140,18 +140,18 @@ class MainNavigationScreen extends HookConsumerWidget {
             ),
             tabs: [
               GlassTab(
-                icon: const Icon(Icons.shield_outlined),
-                activeIcon: const Icon(Icons.shield),
+                icon: const Icon(CupertinoIcons.shield),
+                activeIcon: const Icon(CupertinoIcons.shield_fill),
                 label: l10n.accountsTab,
               ),
               GlassTab(
-                icon: const Icon(Icons.backup_outlined),
-                activeIcon: const Icon(Icons.backup),
+                icon: const Icon(CupertinoIcons.archivebox),
+                activeIcon: const Icon(CupertinoIcons.archivebox_fill),
                 label: l10n.backupTab,
               ),
               GlassTab(
-                icon: const Icon(Icons.settings),
-                activeIcon: const Icon(Icons.settings),
+                icon: const Icon(CupertinoIcons.gear),
+                activeIcon: const Icon(CupertinoIcons.gear),
                 label: l10n.settings,
               ),
             ],

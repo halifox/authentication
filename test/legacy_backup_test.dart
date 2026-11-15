@@ -23,7 +23,8 @@ import 'package:authentication/widgets/glass_inputs.dart';
 import 'package:base32/base32.dart';
 import 'package:drift/native.dart';
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart'
     show FlutterSecureStorage;
 import 'package:flutter_test/flutter_test.dart';
@@ -89,9 +90,13 @@ void main() {
           appDatabaseProvider.overrideWithValue(db),
           allIconsProvider.overrideWith((ref) async => []),
         ],
-        child: const MaterialApp(
+        child: const CupertinoApp(
           locale: Locale('en'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: [
+            AppLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
           supportedLocales: AppLocalizations.supportedLocales,
           home: AddAccountScreen(page: AccountActionPage.importFile),
         ),
@@ -187,9 +192,13 @@ void main() {
           appDatabaseProvider.overrideWithValue(db),
           allIconsProvider.overrideWith((ref) async => []),
         ],
-        child: const MaterialApp(
+        child: const CupertinoApp(
           locale: Locale('en'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: [
+            AppLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
           supportedLocales: AppLocalizations.supportedLocales,
           home: AddAccountScreen(page: AccountActionPage.importFile),
         ),
@@ -266,9 +275,13 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [appDatabaseProvider.overrideWithValue(db)],
-        child: const MaterialApp(
+        child: const CupertinoApp(
           locale: Locale('en'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: [
+            AppLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
           supportedLocales: AppLocalizations.supportedLocales,
           home: AddAccountScreen(),
         ),
@@ -326,9 +339,13 @@ void main() {
           appDatabaseProvider.overrideWithValue(db),
           allIconsProvider.overrideWith((ref) async => []),
         ],
-        child: const MaterialApp(
+        child: const CupertinoApp(
           locale: Locale('en'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: [
+            AppLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
           supportedLocales: AppLocalizations.supportedLocales,
           home: AddAccountScreen(page: AccountActionPage.importFile),
         ),
@@ -384,9 +401,13 @@ void main() {
           appDatabaseProvider.overrideWithValue(db),
           allIconsProvider.overrideWith((ref) async => []),
         ],
-        child: const MaterialApp(
+        child: const CupertinoApp(
           locale: Locale('en'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: [
+            AppLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
           supportedLocales: AppLocalizations.supportedLocales,
           home: IconSelectionScreen(),
         ),
@@ -411,7 +432,7 @@ void main() {
       find.byWidgetPredicate((w) => w is Text && w.data == 'Example'),
       findsOneWidget,
     );
-    await tester.tap(find.byIcon(Icons.delete_outline));
+    await tester.tap(find.byIcon(CupertinoIcons.trash));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Delete').last);
     await tester.pumpAndSettle();
@@ -449,15 +470,19 @@ void main() {
           appDatabaseProvider.overrideWithValue(db),
           allIconsProvider.overrideWith((ref) async => []),
         ],
-        child: MaterialApp(
+        child: CupertinoApp(
           locale: const Locale('en'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: [
+            AppLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
           supportedLocales: AppLocalizations.supportedLocales,
           home: Builder(
             builder: (context) => AppButton(
               onPressed: () async => selected = await Navigator.push<String>(
                 context,
-                MaterialPageRoute(builder: (_) => const IconSelectionScreen()),
+                CupertinoPageRoute(builder: (_) => const IconSelectionScreen()),
               ),
               child: const Text('Open'),
             ),
@@ -492,16 +517,20 @@ void main() {
           allIconsProvider.overrideWith((ref) async => []),
           iconPacksProvider.overrideWith((ref) => Stream.value([])),
         ],
-        child: MaterialApp(
+        child: CupertinoApp(
           locale: const Locale('en'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: [
+            AppLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
           supportedLocales: AppLocalizations.supportedLocales,
           home: Builder(
             builder: (context) => AppButton(
               onPressed: () async {
                 chosen = await Navigator.push<String>(
                   context,
-                  MaterialPageRoute(
+                  CupertinoPageRoute(
                     builder: (_) => const IconSelectionScreen(),
                   ),
                 );
@@ -541,9 +570,13 @@ void main() {
             appDatabaseProvider.overrideWithValue(db),
             allIconsProvider.overrideWith((ref) async => []),
           ],
-          child: const MaterialApp(
+          child: const CupertinoApp(
             locale: Locale('en'),
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            localizationsDelegates: [
+              AppLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
             supportedLocales: AppLocalizations.supportedLocales,
             home: AddAccountScreen(page: AccountActionPage.importFile),
           ),
@@ -586,9 +619,13 @@ void main() {
           appDatabaseProvider.overrideWithValue(db),
           allIconsProvider.overrideWith((ref) async => []),
         ],
-        child: const MaterialApp(
+        child: const CupertinoApp(
           locale: Locale('en'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: [
+            AppLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
           supportedLocales: AppLocalizations.supportedLocales,
           home: AddAccountScreen(page: AccountActionPage.importFile),
         ),
@@ -643,9 +680,13 @@ void main() {
           appDatabaseProvider.overrideWithValue(db),
           allIconsProvider.overrideWith((ref) async => []),
         ],
-        child: const MaterialApp(
+        child: const CupertinoApp(
           locale: Locale('en'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: [
+            AppLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
           supportedLocales: AppLocalizations.supportedLocales,
           home: AddAccountScreen(page: AccountActionPage.importFile),
         ),
@@ -693,9 +734,13 @@ void main() {
           appDatabaseProvider.overrideWithValue(db),
           allIconsProvider.overrideWith((ref) async => []),
         ],
-        child: const MaterialApp(
+        child: const CupertinoApp(
           locale: Locale('en'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: [
+            AppLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
           supportedLocales: AppLocalizations.supportedLocales,
           home: AddAccountScreen(page: AccountActionPage.importFile),
         ),
@@ -744,9 +789,13 @@ void main() {
           appDatabaseProvider.overrideWithValue(db),
           allIconsProvider.overrideWith((ref) async => []),
         ],
-        child: const MaterialApp(
+        child: const CupertinoApp(
           locale: Locale('en'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: [
+            AppLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
           supportedLocales: AppLocalizations.supportedLocales,
           home: AddAccountScreen(page: AccountActionPage.importFile),
         ),
@@ -801,9 +850,13 @@ void main() {
           appDatabaseProvider.overrideWithValue(db),
           allIconsProvider.overrideWith((ref) async => []),
         ],
-        child: const MaterialApp(
+        child: const CupertinoApp(
           locale: Locale('en'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: [
+            AppLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
           supportedLocales: AppLocalizations.supportedLocales,
           home: AddAccountScreen(page: AccountActionPage.importFile),
         ),
@@ -848,9 +901,13 @@ void main() {
           appDatabaseProvider.overrideWithValue(db),
           allIconsProvider.overrideWith((ref) async => []),
         ],
-        child: const MaterialApp(
+        child: const CupertinoApp(
           locale: Locale('en'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: [
+            AppLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
           supportedLocales: AppLocalizations.supportedLocales,
           home: AddAccountScreen(page: AccountActionPage.importFile),
         ),
@@ -895,9 +952,13 @@ void main() {
           appDatabaseProvider.overrideWithValue(db),
           allIconsProvider.overrideWith((ref) async => []),
         ],
-        child: const MaterialApp(
+        child: const CupertinoApp(
           locale: Locale('en'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: [
+            AppLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
           supportedLocales: AppLocalizations.supportedLocales,
           home: AddAccountScreen(page: AccountActionPage.importFile),
         ),
@@ -947,9 +1008,13 @@ void main() {
           appDatabaseProvider.overrideWithValue(db),
           allIconsProvider.overrideWith((ref) async => []),
         ],
-        child: const MaterialApp(
+        child: const CupertinoApp(
           locale: Locale('en'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: [
+            AppLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
           supportedLocales: AppLocalizations.supportedLocales,
           home: AddAccountScreen(page: AccountActionPage.importFile),
         ),
@@ -1100,9 +1165,13 @@ void main() {
           appDatabaseProvider.overrideWithValue(db),
           allIconsProvider.overrideWith((ref) async => []),
         ],
-        child: const MaterialApp(
+        child: const CupertinoApp(
           locale: Locale('en'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: [
+            AppLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
           supportedLocales: AppLocalizations.supportedLocales,
           home: AddAccountScreen(page: AccountActionPage.importFile),
         ),
@@ -1227,9 +1296,13 @@ void main() {
             appDatabaseProvider.overrideWithValue(db),
             allIconsProvider.overrideWith((ref) async => []),
           ],
-          child: const MaterialApp(
+          child: const CupertinoApp(
             locale: Locale('en'),
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            localizationsDelegates: [
+              AppLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
             supportedLocales: AppLocalizations.supportedLocales,
             home: AddAccountScreen(page: AccountActionPage.importFile),
           ),
@@ -1364,9 +1437,13 @@ void main() {
           appDatabaseProvider.overrideWithValue(db),
           allIconsProvider.overrideWith((ref) async => []),
         ],
-        child: const MaterialApp(
+        child: const CupertinoApp(
           locale: Locale('en'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: [
+            AppLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
           supportedLocales: AppLocalizations.supportedLocales,
           home: AddAccountScreen(page: AccountActionPage.importFile),
         ),
@@ -1423,9 +1500,13 @@ void main() {
             appDatabaseProvider.overrideWithValue(db),
             allIconsProvider.overrideWith((ref) async => []),
           ],
-          child: const MaterialApp(
+          child: const CupertinoApp(
             locale: Locale('en'),
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            localizationsDelegates: [
+              AppLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
             supportedLocales: AppLocalizations.supportedLocales,
             home: AddAccountScreen(page: AccountActionPage.importFile),
           ),
@@ -1470,9 +1551,13 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [appDatabaseProvider.overrideWithValue(db)],
-          child: const MaterialApp(
+          child: const CupertinoApp(
             locale: Locale('en'),
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            localizationsDelegates: [
+              AppLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
             supportedLocales: AppLocalizations.supportedLocales,
             home: AddAccountScreen(page: AccountActionPage.importFile),
           ),

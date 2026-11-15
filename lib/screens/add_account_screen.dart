@@ -24,12 +24,12 @@ import 'package:authentication/settings/settings.dart';
 import 'package:authentication/settings/settings_provider.dart';
 import 'package:authentication/widgets/action_result_sheet.dart';
 import 'package:authentication/widgets/app_scaffold.dart';
+import 'package:authentication/widgets/app_style.dart';
 import 'package:authentication/widgets/custom_app_bar.dart';
 import 'package:authentication/widgets/glass_inputs.dart';
 import 'package:authentication/widgets/glass_surface.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
@@ -79,28 +79,28 @@ class AddAccountScreen extends ConsumerWidget {
         l10n.add,
         [
           AddMethodOption(
-            Icons.camera_enhance,
+            CupertinoIcons.camera,
             l10n.scanQRCode,
             () => _handleScan(context, ref),
           ),
           AddMethodOption(
-            Icons.photo_library,
+            CupertinoIcons.photo_on_rectangle,
             l10n.uploadQRCode,
             () => _handleUpload(context, ref),
           ),
           AddMethodOption(
-            Icons.keyboard,
+            CupertinoIcons.keyboard,
             l10n.enterKey,
             () => Navigator.pushNamed(context, AppRoutes.form),
           ),
           AddMethodOption(
-            Icons.file_upload_outlined,
+            CupertinoIcons.arrow_up_doc,
             l10n.importFile,
             () => Navigator.pushNamed(context, AppRoutes.importFile),
             group: 1,
           ),
           AddMethodOption(
-            Icons.help_outline,
+            CupertinoIcons.question_circle,
             l10n.migrationGuides,
             () => Navigator.pushNamed(context, AppRoutes.migrationGuides),
             group: 1,
@@ -111,29 +111,29 @@ class AddAccountScreen extends ConsumerWidget {
         l10n.backupHubTitle,
         [
           AddMethodOption(
-            Icons.file_download_outlined,
+            CupertinoIcons.arrow_down_doc,
             l10n.exportAppBackup,
             () => _handleBackup(context, ref),
           ),
           AddMethodOption(
-            Icons.restore,
+            CupertinoIcons.arrow_counterclockwise,
             l10n.restoreAppBackup,
             () => _handleRestore(context, ref),
           ),
           AddMethodOption(
-            Icons.file_upload_outlined,
+            CupertinoIcons.arrow_up_doc,
             l10n.importOtherFormats,
             () => Navigator.pushNamed(context, AppRoutes.importFile),
             group: 1,
           ),
           AddMethodOption(
-            Icons.ios_share,
+            CupertinoIcons.square_arrow_up,
             l10n.exportOtherFormats,
             () => Navigator.pushNamed(context, AppRoutes.exportFile),
             group: 1,
           ),
           AddMethodOption(
-            Icons.schedule,
+            CupertinoIcons.clock,
             l10n.automaticBackup,
             () => Navigator.pushNamed(context, AppRoutes.automaticBackup),
             group: 1,
@@ -144,96 +144,96 @@ class AddAccountScreen extends ConsumerWidget {
         l10n.importFile,
         [
           AddMethodOption(
-            Icons.file_upload_outlined,
+            CupertinoIcons.arrow_up_doc,
             l10n.restoreAppBackup,
             () => _handleRestore(context, ref),
           ),
           AddMethodOption(
-            Icons.playlist_add,
+            CupertinoIcons.text_badge_plus,
             l10n.importUriList,
             () => _handleUriImport(context, ref),
             group: 1,
           ),
           AddMethodOption(
-            Icons.lock_open,
+            CupertinoIcons.lock_open,
             l10n.encryptedUriImport,
             () => _handleUriImport(context, ref, encrypted: true),
             group: 1,
           ),
           AddMethodOption(
-            Icons.file_open,
+            CupertinoIcons.doc,
             l10n.legacyImport,
             () => _handleLegacyImport(context, ref),
             group: 2,
           ),
           AddMethodOption(
-            Icons.file_open_outlined,
+            CupertinoIcons.doc,
             l10n.tokenListImport,
             () => _handleTokenListImport(context, ref),
             group: 2,
           ),
           AddMethodOption(
-            Icons.file_open_outlined,
+            CupertinoIcons.doc,
             l10n.vaultImport,
             () => _handleVaultImport(context, ref),
             group: 2,
           ),
           AddMethodOption(
-            Icons.file_open_outlined,
+            CupertinoIcons.doc,
             l10n.groupedImport,
             () => _handleGroupedImport(context, ref),
             group: 2,
           ),
           AddMethodOption(
-            Icons.file_open_outlined,
+            CupertinoIcons.doc,
             l10n.uriBackupImport,
             () => _handleUriBackupImport(context, ref),
             group: 2,
           ),
           AddMethodOption(
-            Icons.file_open_outlined,
+            CupertinoIcons.doc,
             l10n.freeOtpImport,
             () => _handleFreeOtpImport(context, ref),
             group: 2,
           ),
           AddMethodOption(
-            Icons.file_open_outlined,
+            CupertinoIcons.doc,
             l10n.totpAuthImport,
             () => _handleTotpAuthImport(context, ref),
             group: 2,
           ),
           AddMethodOption(
-            Icons.file_open_outlined,
+            CupertinoIcons.doc,
             l10n.winAuthImport,
             () => _handleWinAuthImport(context, ref),
             group: 2,
           ),
           AddMethodOption(
-            Icons.file_open_outlined,
+            CupertinoIcons.doc,
             l10n.plusImport,
             () => _handleWinAuthImport(context, ref, accountsZip: true),
             group: 2,
           ),
           AddMethodOption(
-            Icons.lock_open,
+            CupertinoIcons.lock_open,
             l10n.kdbxImport,
             () => _handleKdbxImport(context, ref),
             group: 2,
           ),
           AddMethodOption(
-            Icons.file_open_outlined,
+            CupertinoIcons.doc,
             l10n.lastPassImport,
             () => _handleLastPassImport(context, ref),
             group: 2,
           ),
           AddMethodOption(
-            Icons.file_open_outlined,
+            CupertinoIcons.doc,
             l10n.twoFasImport,
             () => _handleTwoFasImport(context, ref),
             group: 2,
           ),
           AddMethodOption(
-            Icons.file_open_outlined,
+            CupertinoIcons.doc,
             l10n.authproImport,
             () => _handleAuthproImport(context, ref),
             group: 2,
@@ -244,18 +244,18 @@ class AddAccountScreen extends ConsumerWidget {
         l10n.exportFile,
         [
           AddMethodOption(
-            Icons.file_download_outlined,
+            CupertinoIcons.arrow_down_doc,
             l10n.exportAppBackup,
             () => _handleBackup(context, ref),
           ),
           AddMethodOption(
-            Icons.list_alt,
+            CupertinoIcons.list_bullet,
             l10n.exportUriList,
             () => _handleUriExport(context, ref),
             group: 1,
           ),
           AddMethodOption(
-            Icons.html,
+            CupertinoIcons.globe,
             l10n.exportHtml,
             () => _handleHtmlExport(context, ref),
             group: 1,
@@ -267,7 +267,7 @@ class AddAccountScreen extends ConsumerWidget {
       largeTitle: true,
       appBar: CustomAppBar(
         title: title,
-        leftIcon: root ? null : Icons.arrow_back,
+        leftIcon: root ? null : CupertinoIcons.back,
       ),
       body: SafeArea(
         top: false,
@@ -299,12 +299,14 @@ class AddAccountScreen extends ConsumerWidget {
                         GlassListTile(
                           leading: Icon(
                             option.icon,
-                            color: Theme.of(context).colorScheme.primary,
+                            color: AppStyle.of(context).colorScheme.primary,
                           ),
                           title: Text(option.label),
-                          titleStyle: Theme.of(context).textTheme.bodyLarge
+                          titleStyle: AppStyle.of(context).textTheme.bodyLarge
                               ?.copyWith(
-                                color: Theme.of(context).colorScheme.onSurface,
+                                color: AppStyle.of(context)
+                                    .colorScheme
+                                    .onSurface,
                               ),
                           trailing: GlassListTile.chevron,
                           onTap: busy ? null : option.onTap,
@@ -531,10 +533,12 @@ class AddAccountScreen extends ConsumerWidget {
     BuildContext context, {
     required bool export,
   }) async {
-    final result = await showDialog<({String password, bool useAppPassword})>(
-      context: context,
-      builder: (_) => _BackupPasswordDialog(export: export),
-    );
+    final result =
+        await showCupertinoDialog<({String password, bool useAppPassword})>(
+          barrierDismissible: true,
+          context: context,
+          builder: (_) => _BackupPasswordDialog(export: export),
+        );
     return result?.password;
   }
 
@@ -601,11 +605,13 @@ class AddAccountScreen extends ConsumerWidget {
     try {
       final enabled = await ref.read(passwordEnabledProvider.future);
       if (!context.mounted) return;
-      final choice = await showDialog<({String password, bool useAppPassword})>(
-        context: context,
-        builder: (_) =>
-            _BackupPasswordDialog(export: true, canUseAppPassword: enabled),
-      );
+      final choice =
+          await showCupertinoDialog<({String password, bool useAppPassword})>(
+            barrierDismissible: true,
+            context: context,
+            builder: (_) =>
+                _BackupPasswordDialog(export: true, canUseAppPassword: enabled),
+          );
       if (choice == null || !context.mounted) return;
       final saved = await ref
           .read(backupOperationsProvider.notifier)
@@ -1105,7 +1111,7 @@ class AddAccountScreen extends ConsumerWidget {
   }) async {
     final navigator = Navigator.of(context);
     final l10n = AppLocalizations.of(context)!;
-    final route = DialogRoute<void>(
+    final route = CupertinoDialogRoute<void>(
       context: context,
       barrierDismissible: false,
       builder: (_) => PopScope(
@@ -1326,7 +1332,7 @@ class _BackupPasswordDialog extends HookWidget {
                   ? l10n.backupPasswordHint
                   : l10n.backupPasswordRequired,
               suffixIcon: Icon(
-                obscured.value ? Icons.visibility_off : Icons.visibility,
+                obscured.value ? CupertinoIcons.eye_slash : CupertinoIcons.eye,
               ),
               onSuffixTap: () => obscured.value = !obscured.value,
               suffixTooltip: obscured.value

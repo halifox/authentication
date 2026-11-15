@@ -1,8 +1,11 @@
 import 'package:authentication/l10n/generated/app_localizations.dart';
 import 'package:authentication/screens/qr_scanner_screen.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
+
+import 'ui_contract.dart';
 
 void main() {
   testWidgets(
@@ -10,23 +13,30 @@ void main() {
     (tester) async {
       final key = GlobalKey<NavigatorState>();
       await tester.pumpWidget(
-        MaterialApp(
+        CupertinoApp(
           navigatorKey: key,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: [
+            AppLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
           supportedLocales: AppLocalizations.supportedLocales,
-          home: const Scaffold(body: Text('Origin')),
+          home: const CupertinoPageScaffold(child: Text('Origin')),
         ),
       );
       final result = key.currentState!.push<BarcodeCapture>(
-        MaterialPageRoute(builder: (_) => const QrScannerScreen()),
+        CupertinoPageRoute(builder: (_) => const QrScannerScreen()),
       );
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 20));
+      expectNoMaterialWidgets(tester);
       final detect = tester
           .widget<MobileScanner>(find.byType(MobileScanner))
           .onDetect!;
       key.currentState!.push<void>(
-        MaterialPageRoute(builder: (_) => const Scaffold(body: Text('Cover'))),
+        CupertinoPageRoute(
+          builder: (_) => const CupertinoPageScaffold(child: Text('Cover')),
+        ),
       );
       await tester.pumpAndSettle();
       detect(const BarcodeCapture(barcodes: [Barcode(rawValue: 'code')]));
@@ -38,6 +48,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(await result, isNull);
       expect(find.text('Origin'), findsOneWidget);
+      expectNoMaterialWidgets(tester);
     },
   );
 }

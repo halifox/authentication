@@ -10,7 +10,8 @@ import 'package:authentication/storage/database_provider.dart';
 import 'package:authentication/storage/encryption.dart';
 import 'package:authentication/widgets/glass_inputs.dart';
 import 'package:drift/native.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -90,9 +91,13 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [automaticBackupSupportedProvider.overrideWithValue(false)],
-        child: const MaterialApp(
+        child: const CupertinoApp(
           locale: Locale('en'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: [
+            AppLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
           supportedLocales: AppLocalizations.supportedLocales,
           home: AutomaticBackupScreen(),
         ),
@@ -119,9 +124,13 @@ void main() {
           appDatabaseProvider.overrideWithValue(db),
           automaticBackupSupportedProvider.overrideWithValue(true),
         ],
-        child: const MaterialApp(
+        child: const CupertinoApp(
           locale: Locale('en'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: [
+            AppLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
           supportedLocales: AppLocalizations.supportedLocales,
           home: AutomaticBackupScreen(),
         ),

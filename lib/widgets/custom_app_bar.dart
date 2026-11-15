@@ -1,6 +1,8 @@
+import 'package:authentication/widgets/app_style.dart';
+import 'package:authentication/widgets/glass_inputs.dart';
 import 'package:authentication/widgets/glass_quality.dart';
 import 'package:authentication/widgets/glass_surface.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 /// Shared navigation bar with balanced leading and trailing controls.
@@ -8,7 +10,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   const CustomAppBar({
     required this.title,
     super.key,
-    this.leftIcon = Icons.arrow_back,
+    this.leftIcon = CupertinoIcons.back,
     this.leftOnPressed = _defaultLeftOnPressed,
     this.rightIcon,
     this.rightOnPressed,
@@ -42,10 +44,10 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
       textAlign: TextAlign.center,
-      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+      style: AppStyle.of(context).textTheme.titleMedium?.copyWith(
         fontSize: 17,
         fontWeight: FontWeight.w600,
-        color: Theme.of(context).colorScheme.onSurface,
+        color: AppStyle.of(context).colorScheme.onSurface,
       ),
     ),
     leading: leftIcon == null
@@ -54,8 +56,8 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
             icon: leftIcon,
             tooltip:
                 leftTooltip ??
-                (leftIcon == Icons.arrow_back
-                    ? MaterialLocalizations.of(context).backButtonTooltip
+                (leftIcon == CupertinoIcons.back
+                    ? CupertinoLocalizations.of(context).backButtonLabel
                     : null),
             onPressed: leftOnPressed == null
                 ? null
@@ -86,7 +88,7 @@ class AppBarIconButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (icon == null) return const SizedBox(width: 44, height: 44);
-    final colors = Theme.of(context).colorScheme;
+    final colors = AppStyle.of(context).colorScheme;
     final button = GlassIconButton(
       icon: Icon(icon, color: colors.onSurface),
       onPressed: onPressed,
@@ -100,7 +102,9 @@ class AppBarIconButton extends StatelessWidget {
         glassColor: colors.surfaceContainer.withValues(alpha: .65),
       ),
     );
-    return tooltip == null ? button : Tooltip(message: tooltip!, child: button);
+    return tooltip == null
+        ? button
+        : AppTooltip(message: tooltip!, child: button);
   }
 }
 

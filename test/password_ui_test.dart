@@ -14,12 +14,14 @@ import 'package:authentication/widgets/glass_surface.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'ui_contract.dart';
 
 Future<void> waitFor(WidgetTester tester, bool Function() condition) async {
   for (var i = 0; i < 250 && !condition(); i++) {
@@ -27,8 +29,10 @@ Future<void> waitFor(WidgetTester tester, bool Function() condition) async {
       () => Future<void>.delayed(const Duration(milliseconds: 40)),
     );
     await tester.pump();
+    expectNoMaterialWidgets(tester);
   }
   expect(condition(), isTrue);
+  expectNoMaterialWidgets(tester);
   await tester.pumpAndSettle();
 }
 
@@ -211,9 +215,13 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [appDatabaseProvider.overrideWithValue(db)],
-        child: const MaterialApp(
+        child: const CupertinoApp(
           locale: Locale('en'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: [
+            AppLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
           supportedLocales: AppLocalizations.supportedLocales,
           home: PasswordScreen(),
         ),

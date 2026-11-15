@@ -1,9 +1,9 @@
 import 'dart:math' as math;
 
+import 'package:authentication/widgets/app_style.dart';
 import 'package:authentication/widgets/custom_app_bar.dart';
 import 'package:authentication/widgets/glass_quality.dart';
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
@@ -24,7 +24,7 @@ class AppScaffold extends HookWidget {
   Widget build(BuildContext context) {
     final controller = useMemoized(GlassLargeTitleController.new);
     useEffect(() => controller.dispose, [controller]);
-    final colors = Theme.of(context).colorScheme;
+    final colors = AppStyle.of(context).colorScheme;
     return _PageScope(
       title: appBar.title,
       controller: largeTitle ? controller : null,
@@ -46,7 +46,7 @@ class AppScaffold extends HookWidget {
               titleController: largeTitle ? controller : null,
             ),
             body: DefaultTextStyle(
-              style: Theme.of(context).textTheme.bodyLarge!
+              style: AppStyle.of(context).textTheme.bodyLarge!
                   .copyWith(color: colors.onSurface),
               child: SafeArea(top: false, child: body),
             ),
@@ -107,7 +107,7 @@ class AppPageScrollView extends StatelessWidget {
               GlassLargeTitle(
                 text: page.title,
                 controller: page.controller!,
-                color: Theme.of(context).colorScheme.onSurface,
+                color: AppStyle.of(context).colorScheme.onSurface,
                 padding: EdgeInsets.fromLTRB(inset + 8, 8, inset + 8, 20),
               ),
             SliverPadding(

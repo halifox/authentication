@@ -7,9 +7,10 @@ import 'package:authentication/storage/database.dart';
 import 'package:authentication/storage/database_provider.dart';
 import 'package:authentication/widgets/glass_surface.dart';
 import 'package:drift/native.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
@@ -24,15 +25,15 @@ void main() {
     var enabled = false;
     const label = 'Advance HOTP after copying the verification code';
     await tester.pumpWidget(
-      MaterialApp(
+      CupertinoApp(
         home: MediaQuery(
           data: const MediaQueryData(
             size: Size(320, 600),
             textScaler: TextScaler.linear(1.5),
           ),
           child: StatefulBuilder(
-            builder: (context, setState) => Scaffold(
-              body: SettingsSwitchTile(
+            builder: (context, setState) => CupertinoPageScaffold(
+              child: SettingsSwitchTile(
                 option: SettingsItemModel(
                   label: label,
                   value: enabled,
@@ -59,9 +60,13 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [appDatabaseProvider.overrideWithValue(db)],
-        child: const MaterialApp(
+        child: const CupertinoApp(
           locale: Locale('en'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: [
+            AppLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
           supportedLocales: AppLocalizations.supportedLocales,
           onGenerateRoute: onGenerateRoute,
           home: SettingsScreen(),
@@ -102,9 +107,13 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [appDatabaseProvider.overrideWithValue(db)],
-        child: MaterialApp(
+        child: CupertinoApp(
           locale: const Locale('en'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: [
+            AppLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
           supportedLocales: AppLocalizations.supportedLocales,
           onGenerateRoute: onGenerateRoute,
           builder: (context, child) => MediaQuery(
@@ -147,9 +156,13 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [appDatabaseProvider.overrideWithValue(db)],
-        child: const MaterialApp(
+        child: const CupertinoApp(
           locale: Locale('en'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: [
+            AppLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
           supportedLocales: AppLocalizations.supportedLocales,
           home: SettingsScreen(),
         ),

@@ -10,8 +10,9 @@ import 'package:authentication/storage/encryption.dart';
 import 'package:authentication/widgets/account_qr.dart';
 import 'package:authentication/widgets/glass_inputs.dart';
 import 'package:drift/native.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -29,12 +30,16 @@ void main() {
   );
   testWidgets('renders a standard QR image with a quiet zone', (tester) async {
     await tester.pumpWidget(
-      const MaterialApp(
+      const CupertinoApp(
         locale: Locale('en'),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: [
+          AppLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: Scaffold(
-          body: Center(
+        home: CupertinoPageScaffold(
+          child: Center(
             child: SizedBox(
               width: 320,
               height: 320,
@@ -91,12 +96,16 @@ void main() {
   testWidgets('renders a counter-based QR image', (tester) async {
     final hotp = account.copyWith(type: 'hotp', counter: 42, digits: 6);
     await tester.pumpWidget(
-      MaterialApp(
+      CupertinoApp(
         locale: const Locale('en'),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: [
+          AppLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
         supportedLocales: AppLocalizations.supportedLocales,
-        home: Scaffold(
-          body: Center(
+        home: CupertinoPageScaffold(
+          child: Center(
             child: SizedBox(
               width: 320,
               height: 320,
@@ -136,12 +145,16 @@ void main() {
     );
     Future<void> show(OtpAccount value) async {
       await tester.pumpWidget(
-        MaterialApp(
+        CupertinoApp(
           locale: const Locale('en'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: [
+            AppLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
           supportedLocales: AppLocalizations.supportedLocales,
-          home: Scaffold(
-            body: SizedBox(
+          home: CupertinoPageScaffold(
+            child: SizedBox(
               width: 200,
               height: 200,
               child: AccountQr(account: value),
@@ -177,9 +190,13 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [appDatabaseProvider.overrideWithValue(db)],
-        child: MaterialApp(
+        child: CupertinoApp(
           locale: const Locale('en'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: [
+            AppLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
           supportedLocales: AppLocalizations.supportedLocales,
           home: TokenFormScreen(initialEntry: saved),
         ),

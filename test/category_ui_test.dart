@@ -8,16 +8,21 @@ import 'package:authentication/storage/database_provider.dart';
 import 'package:authentication/storage/encryption.dart';
 import 'package:authentication/widgets/glass_inputs.dart';
 import 'package:drift/native.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 Widget app(AppDatabase db, Widget child) => ProviderScope(
   overrides: [appDatabaseProvider.overrideWithValue(db)],
-  child: MaterialApp(
+  child: CupertinoApp(
     locale: const Locale('en'),
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    localizationsDelegates: [
+      AppLocalizations.delegate,
+      GlobalWidgetsLocalizations.delegate,
+      GlobalCupertinoLocalizations.delegate,
+    ],
     supportedLocales: AppLocalizations.supportedLocales,
     home: child,
   ),
@@ -47,18 +52,18 @@ void main() {
     await tester.pumpWidget(app(db, const CategoriesScreen()));
     await tester.pumpAndSettle();
     expect(find.text('No categories yet.'), findsOneWidget);
-    await tester.tap(find.byIcon(Icons.add));
+    await tester.tap(find.byIcon(CupertinoIcons.add));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(AppTextField), 'Work');
     await tester.tap(find.text('OK'));
     await tester.pumpAndSettle();
     expect(find.text('Work'), findsOneWidget);
-    await tester.tap(find.byTooltip('Category actions'));
+    await tester.tap(find.bySemanticsLabel('Category actions'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Set as default'));
     await tester.pumpAndSettle();
     expect(find.text('Default'), findsOneWidget);
-    await tester.tap(find.byTooltip('Category actions'));
+    await tester.tap(find.bySemanticsLabel('Category actions'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Assign accounts'));
     await tester.pumpAndSettle();
@@ -102,13 +107,13 @@ void main() {
       await tester.pump(const Duration(milliseconds: 10));
       await tester.pumpWidget(app(db, const TokenListScreen()));
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Filter categories'));
+      await tester.tap(find.bySemanticsLabel('Filter categories'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Work').last);
       await tester.pumpAndSettle();
       expect(find.text('alice'), findsOneWidget);
       expect(find.text('bob'), findsNothing);
-      await tester.tap(find.byTooltip('Filter categories'));
+      await tester.tap(find.bySemanticsLabel('Filter categories'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Uncategorized').last);
       await tester.pumpAndSettle();

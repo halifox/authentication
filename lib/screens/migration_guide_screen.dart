@@ -1,10 +1,11 @@
 import 'package:authentication/l10n/generated/app_localizations.dart';
 import 'package:authentication/widgets/app_scaffold.dart';
+import 'package:authentication/widgets/app_style.dart';
 import 'package:authentication/widgets/custom_app_bar.dart';
 import 'package:authentication/widgets/glass_inputs.dart';
 import 'package:authentication/widgets/glass_surface.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
@@ -21,22 +22,30 @@ class AboutScreen extends StatelessWidget {
         children: [
           Text(
             l10n.aboutDescription,
-            style: Theme.of(context).textTheme.bodyLarge,
+            style: AppStyle.of(context).textTheme.bodyLarge,
           ),
           const SizedBox(height: 16),
-          Text(l10n.aboutPrivacy, style: Theme.of(context).textTheme.bodyLarge),
+          Text(
+            l10n.aboutPrivacy,
+            style: AppStyle.of(context).textTheme.bodyLarge,
+          ),
           const SizedBox(height: 24),
-          Text(l10n.sourceCode, style: Theme.of(context).textTheme.titleMedium),
+          Text(
+            l10n.sourceCode,
+            style: AppStyle.of(context).textTheme.titleMedium,
+          ),
           const SizedBox(height: 8),
-          const SelectableText('https://github.com/halifox/authentication'),
+          const AppSelectableText('https://github.com/halifox/authentication'),
           const SizedBox(height: 24),
           AppGlassCard(
             padding: EdgeInsets.zero,
             child: GlassListTile(
               title: Text(l10n.openSourceLicenses),
-              trailing: const Icon(Icons.chevron_right),
+              trailing: const Icon(CupertinoIcons.chevron_right),
               onTap: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(builder: (_) => const LicensesScreen()),
+                CupertinoPageRoute<void>(
+                  builder: (_) => const LicensesScreen(),
+                ),
               ),
             ),
           ),
@@ -70,12 +79,12 @@ class UserGuideScreen extends StatelessWidget {
                 children: [
                   Text(
                     section.title,
-                    style: Theme.of(context).textTheme.titleLarge,
+                    style: AppStyle.of(context).textTheme.titleLarge,
                   ),
                   const SizedBox(height: 8),
                   Text(
                     section.body,
-                    style: Theme.of(context).textTheme.bodyLarge,
+                    style: AppStyle.of(context).textTheme.bodyLarge,
                   ),
                 ],
               ),
@@ -107,7 +116,7 @@ class MigrationGuideScreen extends StatelessWidget {
         children: [
           Text(
             l10n.migrationGuideIntro,
-            style: Theme.of(context).textTheme.bodyLarge,
+            style: AppStyle.of(context).textTheme.bodyLarge,
           ),
           const SizedBox(height: 16),
           for (final guide in guides) ...[
@@ -117,9 +126,9 @@ class MigrationGuideScreen extends StatelessWidget {
                 title: Text(guide.title),
                 childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                 children: [
-                  SelectableText(
+                  AppSelectableText(
                     guide.body,
-                    style: Theme.of(context).textTheme.bodyLarge,
+                    style: AppStyle.of(context).textTheme.bodyLarge,
                   ),
                 ],
               ),
@@ -173,7 +182,7 @@ class LicensesScreen extends ConsumerWidget {
                         for (final paragraph in entries[index].paragraphs)
                           Padding(
                             padding: const EdgeInsets.only(bottom: 12),
-                            child: SelectableText(paragraph.text),
+                            child: AppSelectableText(paragraph.text),
                           ),
                       ],
                     ),

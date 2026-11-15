@@ -13,7 +13,8 @@ import 'package:authentication/storage/database_provider.dart';
 import 'package:authentication/storage/encryption.dart';
 import 'package:authentication/widgets/glass_inputs.dart';
 import 'package:drift/native.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -111,9 +112,13 @@ void main() {
           appDatabaseProvider.overrideWithValue(db),
           allIconsProvider.overrideWith((ref) async => ['github.svg']),
         ],
-        child: const MaterialApp(
+        child: const CupertinoApp(
           locale: Locale('en'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: [
+            AppLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
           supportedLocales: AppLocalizations.supportedLocales,
           home: TokenFormScreen(),
         ),
@@ -130,7 +135,7 @@ void main() {
       await tester.enterText(finder, field.value);
       await tester.pumpAndSettle();
     }
-    await tester.tap(find.byIcon(Icons.save));
+    await tester.tap(find.byIcon(CupertinoIcons.check_mark));
     await tester.pumpAndSettle();
     expect((await db.getAllConfigs()).single.icon, 'assets/icons/github.svg');
     await tester.pumpWidget(const SizedBox());
@@ -151,15 +156,19 @@ void main() {
             (ref) async => ['github.svg', 'google.svg'],
           ),
         ],
-        child: MaterialApp(
+        child: CupertinoApp(
           locale: const Locale('en'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: [
+            AppLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
           supportedLocales: AppLocalizations.supportedLocales,
           home: const TokenFormScreen(),
           onGenerateRoute: (settings) => settings.name == AppRoutes.icons
-              ? MaterialPageRoute<String>(
-                  builder: (context) => Scaffold(
-                    body: AppButton(
+              ? CupertinoPageRoute<String>(
+                  builder: (context) => CupertinoPageScaffold(
+                    child: AppButton(
                       onPressed: () =>
                           Navigator.pop(context, 'assets/icons/google.svg'),
                       child: const Text('Choose Google'),
@@ -194,7 +203,7 @@ void main() {
     await tester.tap(find.text('Choose Google'));
     await tester.pumpAndSettle();
     await fill('Issuer', 'GitHub Services');
-    await tester.tap(find.byIcon(Icons.save));
+    await tester.tap(find.byIcon(CupertinoIcons.check_mark));
     await tester.pumpAndSettle();
     expect((await db.getAllConfigs()).single.icon, 'assets/icons/google.svg');
     await tester.pumpWidget(const SizedBox());

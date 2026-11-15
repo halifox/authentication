@@ -8,11 +8,12 @@ import 'package:authentication/router/app_router.dart';
 import 'package:authentication/settings/settings.dart';
 import 'package:authentication/settings/settings_provider.dart';
 import 'package:authentication/widgets/app_scaffold.dart';
+import 'package:authentication/widgets/app_style.dart';
 import 'package:authentication/widgets/custom_app_bar.dart';
 import 'package:authentication/widgets/glass_inputs.dart';
 import 'package:authentication/widgets/glass_surface.dart';
 import 'package:authentication/widgets/token_list_item.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
@@ -72,9 +73,9 @@ class TokenListScreen extends HookConsumerWidget {
       largeTitle: true,
       appBar: CustomAppBar(
         title: searchQuery == null ? l10n.accountsTab : l10n.searchResults,
-        leftIcon: searchQuery == null ? null : Icons.arrow_back,
+        leftIcon: searchQuery == null ? null : CupertinoIcons.back,
         leftOnPressed: (context) => Navigator.pop(context),
-        rightIcon: Icons.add,
+        rightIcon: CupertinoIcons.add,
         rightTooltip: l10n.add,
         rightOnPressed: (_) => Navigator.pushNamed(context, AppRoutes.add),
       ),
@@ -89,7 +90,7 @@ class TokenListScreen extends HookConsumerWidget {
                     padding: const EdgeInsets.only(bottom: 16),
                     child: GlassContainer.card(
                       surfaceStyle: GlassSurfaceStyle.solid,
-                      color: Theme.of(context).colorScheme.errorContainer,
+                      color: AppStyle.of(context).colorScheme.errorContainer,
                       child: GlassListTile(
                         title: Text(
                           autoBackupStatus ==
@@ -97,7 +98,7 @@ class TokenListScreen extends HookConsumerWidget {
                               ? l10n.autoBackupConfigFailed
                               : l10n.autoBackupFailed,
                         ),
-                        trailing: const Icon(Icons.chevron_right),
+                        trailing: const Icon(CupertinoIcons.chevron_right),
                         onTap: () => Navigator.pushNamed(
                           context,
                           AppRoutes.automaticBackup,
@@ -112,7 +113,7 @@ class TokenListScreen extends HookConsumerWidget {
                       padding: EdgeInsets.zero,
                       child: GlassListTile(
                         title: Text(l10n.backupReminderMessage),
-                        trailing: const Icon(Icons.chevron_right),
+                        trailing: const Icon(CupertinoIcons.chevron_right),
                         onTap: () =>
                             Navigator.pushNamed(context, AppRoutes.exportFile),
                       ),
@@ -133,7 +134,7 @@ class TokenListScreen extends HookConsumerWidget {
                     Expanded(
                       child: Text(
                         l10n.allCategories,
-                        style: Theme.of(context).textTheme.labelLarge,
+                        style: AppStyle.of(context).textTheme.labelLarge,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -141,8 +142,9 @@ class TokenListScreen extends HookConsumerWidget {
                     AppMenuButton<int>(
                       tooltip: l10n.categoryFilter,
                       icon: selectedCategory == -1
-                          ? Icons.filter_list
-                          : Icons.filter_alt,
+                          ? CupertinoIcons.line_horizontal_3_decrease
+                          : CupertinoIcons
+                                .line_horizontal_3_decrease_circle_fill,
                       value: selectedCategory,
                       onSelected: (value) => categoryFilter.value = value,
                       options: {
@@ -155,7 +157,7 @@ class TokenListScreen extends HookConsumerWidget {
                     const SizedBox(width: 8),
                     AppMenuButton<int>(
                       tooltip: l10n.sortAccounts,
-                      icon: Icons.sort,
+                      icon: CupertinoIcons.sort_down,
                       value: sortMode,
                       onSelected: busy
                           ? null
@@ -178,8 +180,8 @@ class TokenListScreen extends HookConsumerWidget {
                               ? l10n.unlockSorting
                               : l10n.lockSorting,
                           icon: sortLocked
-                              ? Icons.lock_outline
-                              : Icons.lock_open,
+                              ? CupertinoIcons.lock
+                              : CupertinoIcons.lock_open,
                           onPressed: busy
                               ? null
                               : () => ref
@@ -295,12 +297,14 @@ class TokenListScreen extends HookConsumerWidget {
                             ReorderableDragStartListener(
                               index: index,
                               enabled: !busy,
-                              child: Tooltip(
+                              child: AppTooltip(
                                 message: l10n.dragToReorder,
                                 child: SizedBox(
                                   width: 48,
                                   height: itemHeight,
-                                  child: const Icon(Icons.drag_handle),
+                                  child: const Icon(
+                                    CupertinoIcons.line_horizontal_3,
+                                  ),
                                 ),
                               ),
                             ),

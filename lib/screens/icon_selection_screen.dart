@@ -5,12 +5,13 @@ import 'package:authentication/l10n/generated/app_localizations.dart';
 import 'package:authentication/storage/icon_data.dart';
 import 'package:authentication/widgets/account_icon.dart';
 import 'package:authentication/widgets/app_scaffold.dart';
+import 'package:authentication/widgets/app_style.dart';
 import 'package:authentication/widgets/custom_app_bar.dart';
 import 'package:authentication/widgets/glass_inputs.dart';
 import 'package:authentication/widgets/glass_quality.dart';
 import 'package:authentication/widgets/glass_surface.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart' show compute;
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
@@ -38,13 +39,13 @@ class IconSelectionScreen extends ConsumerWidget {
               children: [
                 AppButton(
                   onPressed: busy ? null : () => _chooseImage(context, ref),
-                  icon: const Icon(Icons.add_photo_alternate_outlined),
+                  icon: const Icon(CupertinoIcons.photo_on_rectangle),
                   prominent: false,
                   child: Text(l10n.chooseCustomIcon),
                 ),
                 AppButton(
                   onPressed: busy ? null : () => _importPack(context, ref),
-                  icon: const Icon(Icons.file_upload_outlined),
+                  icon: const Icon(CupertinoIcons.arrow_up_doc),
                   prominent: false,
                   child: Text(l10n.importIconPack),
                 ),
@@ -72,7 +73,7 @@ class IconSelectionScreen extends ConsumerWidget {
                 loading: () =>
                     const Center(child: GlassProgressIndicator.circular()),
                 error: (_, _) => Center(child: Text(l10n.iconLoadError)),
-                data: (items) => Scrollbar(
+                data: (items) => CupertinoScrollbar(
                   child: CustomScrollView(
                     physics: const BouncingScrollPhysics(
                       parent: AlwaysScrollableScrollPhysics(),
@@ -100,7 +101,7 @@ class IconSelectionScreen extends ConsumerWidget {
                                           ref,
                                           pack.name,
                                         ),
-                                  icon: Icons.delete_outline,
+                                  icon: CupertinoIcons.trash,
                                 ),
                                 children: [
                                   Wrap(
@@ -112,7 +113,7 @@ class IconSelectionScreen extends ConsumerWidget {
                                             entry.key.toLowerCase().contains(
                                               query,
                                             ))
-                                          Tooltip(
+                                          AppTooltip(
                                             message: entry.key,
                                             child: GlassButton.custom(
                                               style:
@@ -169,7 +170,7 @@ class IconSelectionScreen extends ConsumerWidget {
                               child: Container(
                                 alignment: Alignment.center,
                                 decoration: BoxDecoration(
-                                  color: Theme.of(context)
+                                  color: AppStyle.of(context)
                                       .colorScheme
                                       .surfaceContainerLow,
                                   borderRadius: BorderRadius.circular(14),
@@ -217,7 +218,8 @@ class IconSelectionScreen extends ConsumerWidget {
           .read(iconPackOperationsProvider.notifier)
           .parse(bytes);
       if (!context.mounted) return;
-      final proceed = await showDialog<bool>(
+      final proceed = await showCupertinoDialog<bool>(
+        barrierDismissible: true,
         context: context,
         builder: (dialogContext) => AppDialog(
           title: l10n.importIconPack,
@@ -254,7 +256,8 @@ class IconSelectionScreen extends ConsumerWidget {
     String name,
   ) async {
     final l10n = AppLocalizations.of(context)!;
-    final proceed = await showDialog<bool>(
+    final proceed = await showCupertinoDialog<bool>(
+      barrierDismissible: true,
       context: context,
       builder: (dialogContext) => AppDialog(
         title: l10n.delete,

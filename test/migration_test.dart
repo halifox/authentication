@@ -10,7 +10,8 @@ import 'package:authentication/storage/database_provider.dart';
 import 'package:authentication/storage/encryption.dart';
 import 'package:authentication/widgets/glass_inputs.dart';
 import 'package:drift/native.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -230,16 +231,20 @@ void main() {
           appDatabaseProvider.overrideWithValue(db),
           qrPlatformSupportedProvider.overrideWithValue(true),
         ],
-        child: MaterialApp(
+        child: CupertinoApp(
           locale: const Locale('en'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: [
+            AppLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
           supportedLocales: AppLocalizations.supportedLocales,
           home: Builder(
-            builder: (context) => Scaffold(
-              body: AppButton(
+            builder: (context) => CupertinoPageScaffold(
+              child: AppButton(
                 onPressed: () => Navigator.push(
                   context,
-                  MaterialPageRoute<void>(
+                  CupertinoPageRoute<void>(
                     builder: (_) => const AddAccountScreen(),
                   ),
                 ),
@@ -248,9 +253,9 @@ void main() {
             ),
           ),
           onGenerateRoute: (settings) => settings.name == AppRoutes.scan
-              ? MaterialPageRoute<BarcodeCapture>(
-                  builder: (context) => Scaffold(
-                    body: AppButton(
+              ? CupertinoPageRoute<BarcodeCapture>(
+                  builder: (context) => CupertinoPageScaffold(
+                    child: AppButton(
                       onPressed: () => Navigator.pop(
                         context,
                         BarcodeCapture(

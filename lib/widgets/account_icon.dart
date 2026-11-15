@@ -1,7 +1,8 @@
 import 'dart:convert';
 
 import 'package:authentication/storage/icon_data.dart';
-import 'package:flutter/material.dart';
+import 'package:authentication/widgets/app_style.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 class AccountIcon extends StatelessWidget {
@@ -33,11 +34,11 @@ class AccountIcon extends StatelessWidget {
             width: size,
             height: size,
             fit: BoxFit.cover,
-            errorBuilder: (_, _, _) => const Icon(Icons.broken_image_outlined),
+            errorBuilder: (_, _, _) => const Icon(CupertinoIcons.photo),
           ),
         );
       } catch (_) {
-        return const Icon(Icons.broken_image_outlined);
+        return const Icon(CupertinoIcons.photo);
       }
     }
     return SvgPicture.asset(
@@ -45,7 +46,7 @@ class AccountIcon extends StatelessWidget {
       width: size,
       height: size,
       colorFilter: ColorFilter.mode(
-        Theme.of(context).colorScheme.onPrimary,
+        AppStyle.of(context).colorScheme.onPrimary,
         BlendMode.srcIn,
       ),
     );

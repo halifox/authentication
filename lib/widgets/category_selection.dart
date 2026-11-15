@@ -4,7 +4,7 @@ import 'package:authentication/otp/category_provider.dart';
 import 'package:authentication/otp/otp_provider.dart';
 import 'package:authentication/widgets/glass_inputs.dart';
 import 'package:authentication/widgets/glass_surface.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
@@ -16,7 +16,8 @@ Future<Set<int>?> _choose(
 ) {
   final selected = {...initial};
   final l10n = AppLocalizations.of(context)!;
-  return showDialog<Set<int>>(
+  return showCupertinoDialog<Set<int>>(
+    barrierDismissible: true,
     context: context,
     builder: (dialogContext) => StatefulBuilder(
       builder: (context, setState) => AppDialog(
@@ -33,8 +34,8 @@ Future<Set<int>?> _choose(
                         title: Text(option.value),
                         leading: Icon(
                           selected.contains(option.key)
-                              ? Icons.check_circle
-                              : Icons.circle_outlined,
+                              ? CupertinoIcons.check_mark_circled
+                              : CupertinoIcons.circle,
                         ),
                         onTap: () => setState(() {
                           if (!selected.contains(option.key)) {

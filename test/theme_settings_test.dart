@@ -6,8 +6,9 @@ import 'package:authentication/settings/settings_provider.dart';
 import 'package:authentication/storage/database.dart';
 import 'package:authentication/storage/database_provider.dart';
 import 'package:authentication/storage/encryption.dart';
+import 'package:authentication/widgets/app_style.dart';
 import 'package:drift/native.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -16,17 +17,14 @@ void main() {
   test(
     'dynamic colors take precedence and black mode changes dark surfaces',
     () {
-      final dynamicScheme = ColorScheme.fromSeed(
-        seedColor: Colors.teal,
-        brightness: Brightness.dark,
-      );
+      final dynamicScheme = appColorScheme(Brightness.dark, null, 4, false);
       expect(
         appColorScheme(Brightness.dark, dynamicScheme, 1, false),
         dynamicScheme,
       );
       final black = appColorScheme(Brightness.dark, dynamicScheme, 1, true);
-      expect(black.surface, Colors.black);
-      expect(black.surfaceContainer, Colors.black);
+      expect(black.surface, CupertinoColors.black);
+      expect(black.surfaceContainer, CupertinoColors.black);
       expect(black.primary, dynamicScheme.primary);
       expect(
         appColorScheme(Brightness.light, null, 1, false).primary,
@@ -52,28 +50,30 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    MaterialApp app() => tester.widget<MaterialApp>(find.byType(MaterialApp));
-    expect(app().themeMode, ThemeMode.system);
+    CupertinoApp app() =>
+        tester.widget<CupertinoApp>(find.byType(CupertinoApp));
+    AppColors colors() =>
+        AppStyle.of(tester.element(find.byType(TokenListScreen))).colorScheme;
+    expect(app().theme!.brightness, Brightness.light);
     await db.setIntegerSetting(themeModeKey, 3);
     await db.setSetting(dynamicColorKey, false);
     await db.setIntegerSetting(accentColorKey, 5);
     await tester.pumpAndSettle();
-    expect(app().themeMode, ThemeMode.dark);
-    expect(app().darkTheme!.colorScheme.surface, Colors.black);
+    expect(app().theme!.brightness, Brightness.dark);
+    expect(colors().surface, CupertinoColors.black);
     expect(
-      app().darkTheme!.colorScheme.primary,
-      ColorScheme.fromSeed(
-        seedColor: Colors.blue,
-        brightness: Brightness.dark,
-      ).primary,
+      colors().primary,
+      appColorScheme(Brightness.dark, null, 5, false).primary,
     );
+    tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+    addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
     await db.setIntegerSetting(themeModeKey, 4);
     await tester.pumpAndSettle();
-    expect(app().themeMode, ThemeMode.system);
-    expect(app().darkTheme!.colorScheme.surface, Colors.black);
+    expect(app().theme!.brightness, Brightness.dark);
+    expect(colors().surface, CupertinoColors.black);
     await db.setIntegerSetting(themeModeKey, 1);
     await tester.pumpAndSettle();
-    expect(app().themeMode, ThemeMode.light);
+    expect(app().theme!.brightness, Brightness.light);
     await db.setIntegerSetting(languageKey, 10);
     await tester.pumpAndSettle();
     expect(app().locale, const Locale('zh'));

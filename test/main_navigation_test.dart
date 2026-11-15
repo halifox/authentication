@@ -9,7 +9,7 @@ import 'package:authentication/storage/database_provider.dart';
 import 'package:authentication/storage/encryption.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -48,9 +48,13 @@ Future<AppDatabase> pumpApp(
   await tester.pumpWidget(
     ProviderScope(
       overrides: [appDatabaseProvider.overrideWithValue(db)],
-      child: MaterialApp(
+      child: CupertinoApp(
         locale: locale,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: [
+          AppLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
         supportedLocales: AppLocalizations.supportedLocales,
         onGenerateRoute: onGenerateRoute,
         home: const MainNavigationScreen(),
@@ -73,7 +77,7 @@ void main() {
         await tester.pumpWidget(const SizedBox());
         await db.close();
       });
-      await tester.tap(find.byIcon(Icons.settings).hitTestable().first);
+      await tester.tap(find.byIcon(CupertinoIcons.gear).hitTestable().first);
       await tester.pumpAndSettle();
       await openSearch(tester);
       expect(find.byType(AccountSearchScreen), findsOneWidget);
@@ -88,15 +92,15 @@ void main() {
       expect(find.text('Bob'), findsNothing);
       expect(find.byType(GlassTabBar), findsNothing);
       expect(await savedQueries(tester, db), ['EXAMPLE']);
-      await tester.pageBack();
+      await tester.tap(find.byIcon(CupertinoIcons.back).hitTestable().first);
       await tester.pumpAndSettle();
       await tester.tap(find.text('EXAMPLE'));
       await tester.pumpAndSettle();
       expect(find.text('Alice'), findsOneWidget);
       expect(await savedQueries(tester, db), ['EXAMPLE']);
-      await tester.pageBack();
+      await tester.tap(find.byIcon(CupertinoIcons.back).hitTestable().first);
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Delete'));
+      await tester.tap(find.bySemanticsLabel('Delete'));
       await tester.pumpAndSettle();
       expect(find.text('No recent searches'), findsOneWidget);
       await tester.binding.handlePopRoute();
@@ -123,12 +127,12 @@ void main() {
       await db.rememberSearch('Example');
       await db.rememberSearch('Other');
       await openSearch(tester);
-      await tester.tap(find.byTooltip('Clear history'));
+      await tester.tap(find.bySemanticsLabel('Clear history'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Cancel').last);
       await tester.pumpAndSettle();
       expect((await savedQueries(tester, db)).length, 2);
-      await tester.tap(find.byTooltip('Clear history'));
+      await tester.tap(find.bySemanticsLabel('Clear history'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Clear history').last);
       await tester.pumpAndSettle();

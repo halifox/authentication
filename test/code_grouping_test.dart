@@ -6,7 +6,8 @@ import 'package:authentication/otp/otp.dart';
 import 'package:authentication/settings/settings.dart';
 import 'package:authentication/settings/settings_provider.dart';
 import 'package:authentication/widgets/token_list_item.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
@@ -34,12 +35,16 @@ void main() {
     );
     await tester.pumpWidget(
       const ProviderScope(
-        child: MaterialApp(
+        child: CupertinoApp(
           locale: Locale('en'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: [
+            AppLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
           supportedLocales: AppLocalizations.supportedLocales,
-          home: Scaffold(
-            body: SizedBox(
+          home: CupertinoPageScaffold(
+            child: SizedBox(
               width: 280,
               height: 150,
               child: TokenListItem(config: account),
@@ -76,12 +81,16 @@ void main() {
             settingsProvider.overrideWith((ref) => booleanSettings.stream),
             integerSettingsProvider.overrideWith((ref) => settings.stream),
           ],
-          child: const MaterialApp(
+          child: const CupertinoApp(
             locale: Locale('en'),
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            localizationsDelegates: [
+              AppLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
             supportedLocales: AppLocalizations.supportedLocales,
-            home: Scaffold(
-              body: Center(
+            home: CupertinoPageScaffold(
+              child: Center(
                 child: SizedBox(
                   width: 350,
                   height: 140,

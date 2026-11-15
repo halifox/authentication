@@ -10,13 +10,13 @@ import 'package:authentication/widgets/account_icon.dart';
 import 'package:authentication/widgets/account_qr.dart';
 import 'package:authentication/widgets/action_result_sheet.dart';
 import 'package:authentication/widgets/app_scaffold.dart';
+import 'package:authentication/widgets/app_style.dart';
 import 'package:authentication/widgets/category_selection.dart';
 import 'package:authentication/widgets/custom_app_bar.dart';
 import 'package:authentication/widgets/glass_inputs.dart';
 import 'package:authentication/widgets/glass_quality.dart';
 import 'package:authentication/widgets/glass_surface.dart';
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -97,7 +97,7 @@ class TokenFormScreen extends HookConsumerWidget {
             : returnToOrigin
             ? l10n.reviewExternalAccount
             : l10n.addAccount,
-        rightIcon: Icons.save,
+        rightIcon: CupertinoIcons.check_mark,
         rightTooltip: l10n.save,
         rightOnPressed: busy || (icon.value == null && icons.isLoading)
             ? null
@@ -271,7 +271,7 @@ class TokenFormScreen extends HookConsumerWidget {
                                       ref,
                                       args.id,
                                     ),
-                              icon: const Icon(Icons.label_outline),
+                              icon: const Icon(CupertinoIcons.tag),
                               prominent: false,
                               child: Text(l10n.assignCategories),
                             ),
@@ -279,7 +279,7 @@ class TokenFormScreen extends HookConsumerWidget {
                               onPressed: busy
                                   ? null
                                   : () => _showAccountQr(context, ref, args.id),
-                              icon: const Icon(Icons.qr_code),
+                              icon: const Icon(CupertinoIcons.qrcode),
                               prominent: false,
                               child: Text(l10n.showSavedAccountQr),
                             ),
@@ -308,7 +308,8 @@ class TokenFormScreen extends HookConsumerWidget {
           .getAccount(id);
       if (!context.mounted) return;
       if (account == null) {
-        await showDialog<void>(
+        await showCupertinoDialog<void>(
+          barrierDismissible: true,
           context: context,
           builder: (_) => AppDialog(
             title: l10n.warning,
@@ -325,7 +326,8 @@ class TokenFormScreen extends HookConsumerWidget {
       }
       if (account.type.toLowerCase() != 'totp' &&
           account.type.toLowerCase() != 'hotp') {
-        await showDialog<void>(
+        await showCupertinoDialog<void>(
+          barrierDismissible: true,
           context: context,
           builder: (_) => AppDialog(
             title: l10n.warning,
@@ -343,7 +345,8 @@ class TokenFormScreen extends HookConsumerWidget {
       try {
         toStandardOtpQrUri(account);
       } on FormatException {
-        await showDialog<void>(
+        await showCupertinoDialog<void>(
+          barrierDismissible: true,
           context: context,
           builder: (dialogContext) => AppDialog(
             title: l10n.warning,
@@ -369,7 +372,8 @@ class TokenFormScreen extends HookConsumerWidget {
         ),
       );
       if (proceed != true || !context.mounted) return;
-      await showDialog<void>(
+      await showCupertinoDialog<void>(
+        barrierDismissible: true,
         context: context,
         builder: (dialogContext) => AppDialog(
           title: l10n.showSavedAccountQr,
@@ -397,7 +401,8 @@ class TokenFormScreen extends HookConsumerWidget {
       );
     } catch (_) {
       if (context.mounted) {
-        await showDialog<void>(
+        await showCupertinoDialog<void>(
+          barrierDismissible: true,
           context: context,
           builder: (dialogContext) => AppDialog(
             title: l10n.warning,
@@ -453,7 +458,7 @@ class TokenFormScreen extends HookConsumerWidget {
     obscureText: obscureText.value,
     label: label,
     suffixIcon: Icon(
-      obscureText.value ? Icons.visibility_off : Icons.visibility,
+      obscureText.value ? CupertinoIcons.eye_slash : CupertinoIcons.eye,
     ),
     onSuffixTap: () => obscureText.value = !obscureText.value,
     sensitive: true,
@@ -495,7 +500,7 @@ class TokenFormScreen extends HookConsumerWidget {
         width: 44,
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.primary,
+          color: AppStyle.of(context).colorScheme.primary,
           borderRadius: BorderRadius.circular(10),
         ),
         child: AccountIcon(icon: icon),

@@ -1,5 +1,6 @@
+import 'package:authentication/widgets/app_style.dart';
 import 'package:authentication/widgets/glass_quality.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 Future<T?> showAppChoiceSheet<T>({
@@ -13,7 +14,7 @@ Future<T?> showAppChoiceSheet<T>({
     quality: appGlassQuality,
     padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
     builder: (sheetContext) => DefaultTextStyle(
-      style: Theme.of(context).textTheme.bodyLarge!,
+      style: AppStyle.of(context).textTheme.bodyLarge!,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -21,22 +22,25 @@ Future<T?> showAppChoiceSheet<T>({
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
             child: Semantics(
               header: true,
-              child: Text(title, style: Theme.of(context).textTheme.titleLarge),
+              child: Text(
+                title,
+                style: AppStyle.of(context).textTheme.titleLarge,
+              ),
             ),
           ),
           for (final option in options.entries)
             GlassListTile(
               title: Text(option.value),
               leading: Icon(
-                Icons.check,
+                CupertinoIcons.check_mark,
                 color: value == option.key
-                    ? Theme.of(context).colorScheme.primary
-                    : Colors.transparent,
+                    ? AppStyle.of(context).colorScheme.primary
+                    : CupertinoColors.transparent,
               ),
               onTap: () => Navigator.pop(sheetContext, option.key),
             ),
           GlassListTile(
-            title: Text(MaterialLocalizations.of(context).cancelButtonLabel),
+            title: Text(CupertinoLocalizations.of(context).cancelButtonLabel),
             onTap: () => Navigator.pop(sheetContext),
           ),
         ],
@@ -64,7 +68,7 @@ class AppGlassCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
+    final colors = AppStyle.of(context).colorScheme;
     return GlassContainer.card(
       surfaceStyle: GlassSurfaceStyle.solid,
       color: colors.surfaceContainerLow,
@@ -108,12 +112,12 @@ class AppSwitchTile extends StatelessWidget {
             child: GlassListTile(
               title: Text(label),
               subtitle: subtitle,
-              titleStyle: Theme.of(context).textTheme.bodyLarge,
+              titleStyle: AppStyle.of(context).textTheme.bodyLarge,
               onTap: () => onChanged?.call(!value),
               trailing: GlassSwitch(
                 value: value,
                 onChanged: (next) => onChanged?.call(next),
-                activeColor: Theme.of(context).colorScheme.primary,
+                activeColor: AppStyle.of(context).colorScheme.primary,
                 quality: appGlassQuality,
               ),
             ),
@@ -141,11 +145,11 @@ class AppChoiceTile<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) => GlassListTile(
     title: Text(label),
-    titleStyle: Theme.of(context).textTheme.bodyLarge,
+    titleStyle: AppStyle.of(context).textTheme.bodyLarge,
     subtitle: Text(options[value] ?? ''),
-    subtitleStyle: Theme.of(context).textTheme.bodyMedium
-        ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
-    trailing: const Icon(Icons.unfold_more, size: 20),
+    subtitleStyle: AppStyle.of(context).textTheme.bodyMedium
+        ?.copyWith(color: AppStyle.of(context).colorScheme.onSurfaceVariant),
+    trailing: const Icon(CupertinoIcons.chevron_up_chevron_down, size: 20),
     onTap: onChanged == null
         ? null
         : () async {
@@ -177,7 +181,7 @@ class AppDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) => actions.isNotEmpty
       ? DefaultTextStyle(
-          style: Theme.of(context).textTheme.bodyLarge!,
+          style: AppStyle.of(context).textTheme.bodyLarge!,
           child: GlassDialog(
             title: title,
             content: content,
@@ -197,7 +201,7 @@ class AppDialog extends StatelessWidget {
                   quality: appGlassQuality,
                   padding: const EdgeInsets.all(24),
                   child: DefaultTextStyle(
-                    style: Theme.of(context).textTheme.bodyLarge!,
+                    style: AppStyle.of(context).textTheme.bodyLarge!,
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [

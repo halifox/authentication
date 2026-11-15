@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:authentication/l10n/generated/app_localizations.dart';
+import 'package:authentication/widgets/app_style.dart';
 import 'package:authentication/widgets/glass_quality.dart';
 import 'package:authentication/widgets/glass_surface.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
@@ -99,7 +102,7 @@ class AppTextField extends StatelessWidget {
               ),
         surfaceStyle: GlassSurfaceStyle.solid,
         minHeight: 52,
-        textStyle: Theme.of(context).textTheme.bodyLarge,
+        textStyle: AppStyle.of(context).textTheme.bodyLarge,
         onChanged: onChanged,
         onSubmitted:
             onSubmitted ??
@@ -147,10 +150,10 @@ class AppButton extends StatelessWidget {
         child: DefaultTextStyle.merge(
           style: TextStyle(
             color: destructive
-                ? Theme.of(context).colorScheme.error
+                ? AppStyle.of(context).colorScheme.error
                 : prominent
-                ? Theme.of(context).colorScheme.onPrimary
-                : Theme.of(context).colorScheme.primary,
+                ? AppStyle.of(context).colorScheme.onPrimary
+                : AppStyle.of(context).colorScheme.primary,
             fontSize: 16,
             fontWeight: FontWeight.w600,
           ),
@@ -199,6 +202,114 @@ class AppPickerField<T> extends StatelessWidget {
         );
         if (context.mounted && selection != null) onChanged(selection);
       },
+    ),
+  );
+}
+
+/// Selection stays in the Cupertino control family on every platform.
+class AppSelectableText extends StatelessWidget {
+  const AppSelectableText(this.data, {this.style, super.key});
+  final String data;
+  final TextStyle? style;
+
+  @override
+  Widget build(BuildContext context) => SelectableRegion(
+    selectionControls: cupertinoTextSelectionHandleControls,
+    contextMenuBuilder: (context, state) =>
+        CupertinoAdaptiveTextSelectionToolbar.buttonItems(
+          anchors: state.contextMenuAnchors,
+          buttonItems: state.contextMenuButtonItems,
+        ),
+    child: Text(data, style: style),
+  );
+}
+
+/// Hover and touch hints without introducing another control or focus stop.
+class AppTooltip extends StatefulWidget {
+  const AppTooltip({required this.message, required this.child, super.key});
+  final String message;
+  final Widget child;
+
+  @override
+  State<AppTooltip> createState() => _AppTooltipState();
+}
+
+class _AppTooltipState extends State<AppTooltip> {
+  Timer? delay;
+  Timer? dismiss;
+  OverlayEntry? entry;
+
+  void hide() {
+    delay?.cancel();
+    dismiss?.cancel();
+    entry?.remove();
+    entry?.dispose();
+    entry = null;
+  }
+
+  void show() {
+    if (!mounted || entry != null) return;
+    final overlay = Overlay.maybeOf(context);
+    if (overlay == null) return;
+    final box = context.findRenderObject() as RenderBox;
+    final overlayBox = overlay.context.findRenderObject() as RenderBox;
+    final origin = box.localToGlobal(Offset.zero, ancestor: overlayBox);
+    final width = (overlayBox.size.width - 32).clamp(0.0, 240.0);
+    final left = (origin.dx + (box.size.width - width) / 2).clamp(
+      16.0,
+      overlayBox.size.width - width - 16,
+    );
+    final below = origin.dy < 100;
+    final style = AppStyle.of(context);
+    entry = OverlayEntry(
+      builder: (_) => Positioned(
+        left: left,
+        width: width,
+        top: below ? origin.dy + box.size.height + 8 : null,
+        bottom: below ? null : overlayBox.size.height - origin.dy + 8,
+        child: IgnorePointer(
+          child: GlassContainer(
+            quality: appGlassQuality,
+            useOwnLayer: true,
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            child: Text(
+              widget.message,
+              textAlign: TextAlign.center,
+              style: style.textTheme.bodyMedium!.copyWith(
+                color: style.colorScheme.onSurface,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    overlay.insert(entry!);
+    dismiss = Timer(const Duration(seconds: 3), hide);
+  }
+
+  @override
+  void dispose() {
+    hide();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    tooltip: widget.message,
+    child: MouseRegion(
+      onEnter: (_) => show(),
+      onExit: (_) => hide(),
+      child: Listener(
+        onPointerDown: (_) {
+          delay?.cancel();
+          delay = Timer(const Duration(milliseconds: 500), show);
+        },
+        onPointerUp: (_) {
+          delay?.cancel();
+        },
+        onPointerCancel: (_) => hide(),
+        child: widget.child,
+      ),
     ),
   );
 }

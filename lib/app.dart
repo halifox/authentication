@@ -7,15 +7,14 @@ import 'package:authentication/router/app_router.dart';
 import 'package:authentication/screens/main_navigation_screen.dart';
 import 'package:authentication/settings/settings.dart';
 import 'package:authentication/settings/settings_provider.dart';
+import 'package:authentication/widgets/app_style.dart';
 import 'package:authentication/widgets/glass_inputs.dart';
 import 'package:dynamic_color/dynamic_color.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
-import 'package:material_ui/material_ui.dart' as material_ui;
 
 class AuthApp extends ConsumerStatefulWidget {
   const AuthApp({super.key});
@@ -25,8 +24,9 @@ class AuthApp extends ConsumerStatefulWidget {
 }
 
 final externalLinksProvider = Provider<Stream<String>>((ref) {
-  if (kIsWeb || defaultTargetPlatform != TargetPlatform.android)
+  if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) {
     return const Stream.empty();
+  }
   return AppLinks().stringLinkStream;
 });
 
@@ -66,6 +66,9 @@ class _AuthAppState extends ConsumerState<AuthApp> with WidgetsBindingObserver {
   }
 
   @override
+  void didChangePlatformBrightness() => setState(() {});
+
+  @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed &&
         ref.read(screenProtectionSupportedProvider)) {
@@ -89,16 +92,6 @@ class _AuthAppState extends ConsumerState<AuthApp> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     ref.watch(automaticBackupProvider);
-    const pageTransitionsTheme = PageTransitionsTheme(
-      builders: {
-        TargetPlatform.android: CupertinoPageTransitionsBuilder(),
-        TargetPlatform.fuchsia: CupertinoPageTransitionsBuilder(),
-        TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
-        TargetPlatform.linux: CupertinoPageTransitionsBuilder(),
-        TargetPlatform.macOS: CupertinoPageTransitionsBuilder(),
-        TargetPlatform.windows: CupertinoPageTransitionsBuilder(),
-      },
-    );
     final settings = ref.watch(settingsProvider).value;
     final integers = ref.watch(integerSettingsProvider).value;
     final mode = integers?[themeModeKey] ?? 0;
@@ -109,50 +102,45 @@ class _AuthAppState extends ConsumerState<AuthApp> with WidgetsBindingObserver {
     final protection = protectSupported
         ? ref.watch(screenProtectionProvider)
         : null;
-    return DynamicColorBuilder(
-      builder: (lightDynamic, darkDynamic) => MaterialApp(
-        navigatorKey: navigatorKey,
-        title: 'Authentication',
-        debugShowCheckedModeBanner: false,
-        themeMode: switch (mode) {
-          1 => ThemeMode.light,
-          2 || 3 => ThemeMode.dark,
-          _ => ThemeMode.system,
-        },
-        theme: appTheme(
-          colorScheme: appColorScheme(
-            Brightness.light,
-            dynamicEnabled ? toFlutterColorScheme(lightDynamic) : null,
-            accent,
-            false,
-          ),
-          pageTransitionsTheme: pageTransitionsTheme,
-        ),
-        darkTheme: appTheme(
-          colorScheme: appColorScheme(
-            Brightness.dark,
-            dynamicEnabled ? toFlutterColorScheme(darkDynamic) : null,
-            accent,
-            mode == 3 || mode == 4,
-          ),
-          pageTransitionsTheme: pageTransitionsTheme,
-        ),
-        locale: language == 0 ? null : Locale(languageCodes[language - 1]),
-        localizationsDelegates: const [
-          AppLocalizations.delegate,
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
-        supportedLocales: AppLocalizations.supportedLocales,
-        builder: (context, child) {
-          if (protection == null ||
-              (!protection.isLoading &&
-                  !protection.hasError &&
-                  protection.hasValue)) {
-            return child!;
-          }
-          return Stack(
+    final system =
+        MediaQuery.maybePlatformBrightnessOf(context) ??
+        View.of(context).platformDispatcher.platformBrightness;
+    final brightness = switch (mode) {
+      1 => Brightness.light,
+      2 || 3 => Brightness.dark,
+      _ => system,
+    };
+    final dynamic = dynamicEnabled
+        ? ref.watch(systemColorsProvider).value
+        : null;
+    final colors = appColorScheme(
+      brightness,
+      brightness == Brightness.dark ? dynamic?.dark : dynamic?.light,
+      accent,
+      mode == 3 || mode == 4,
+    );
+    return CupertinoApp(
+      navigatorKey: navigatorKey,
+      title: 'Authentication',
+      debugShowCheckedModeBanner: false,
+      theme: appTheme(colorScheme: colors),
+      locale: language == 0 ? null : Locale(languageCodes[language - 1]),
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      supportedLocales: AppLocalizations.supportedLocales,
+      builder: (context, child) {
+        if (protection == null ||
+            (!protection.isLoading &&
+                !protection.hasError &&
+                protection.hasValue)) {
+          return AppStyle(colors: colors, child: child!);
+        }
+        return AppStyle(
+          colors: colors,
+          child: Stack(
             fit: StackFit.expand,
             children: [
               ExcludeSemantics(
@@ -164,9 +152,9 @@ class _AuthAppState extends ConsumerState<AuthApp> with WidgetsBindingObserver {
                 ),
               ),
               ColoredBox(
-                color: Theme.of(context).colorScheme.surface,
+                color: colors.surface,
                 child: DefaultTextStyle(
-                  style: Theme.of(context).textTheme.bodyLarge!,
+                  style: TextStyle(fontSize: 16, color: colors.onSurface),
                   child: Center(
                     child: protection.hasError
                         ? Column(
@@ -194,125 +182,50 @@ class _AuthAppState extends ConsumerState<AuthApp> with WidgetsBindingObserver {
                 ),
               ),
             ],
-          );
-        },
-        localeResolutionCallback: (locale, supportedLocales) {
-          // 如果当前系统语言在支持的语言列表中，直接返回
-          if (locale != null) {
-            for (final supportedLocale in supportedLocales) {
-              if (supportedLocale.languageCode == locale.languageCode) {
-                return supportedLocale;
-              }
+          ),
+        );
+      },
+      localeResolutionCallback: (locale, supportedLocales) {
+        // 如果当前系统语言在支持的语言列表中，直接返回
+        if (locale != null) {
+          for (final supportedLocale in supportedLocales) {
+            if (supportedLocale.languageCode == locale.languageCode) {
+              return supportedLocale;
             }
           }
-          // 如果不支持当前语言，回退到英文
-          return const Locale('en');
-        },
-        home: MainNavigationScreen(key: toastAnchorKey),
-        onGenerateRoute: onGenerateRoute,
-      ),
+        }
+        // 如果不支持当前语言，回退到英文
+        return const Locale('en');
+      },
+      home: MainNavigationScreen(key: toastAnchorKey),
+      onGenerateRoute: onGenerateRoute,
     );
   }
 }
 
-ThemeData appTheme({
-  required ColorScheme colorScheme,
-  PageTransitionsTheme? pageTransitionsTheme,
-}) => ThemeData(
-  colorScheme: colorScheme,
-  pageTransitionsTheme: pageTransitionsTheme,
-  scaffoldBackgroundColor: colorScheme.surface,
-  cupertinoOverrideTheme: CupertinoThemeData(
-    brightness: colorScheme.brightness,
-    primaryColor: colorScheme.primary,
-  ),
-);
-
-ColorScheme appColorScheme(
-  Brightness brightness,
-  ColorScheme? dynamicScheme,
-  int accent,
-  bool black,
-) {
-  const seeds = <int, Color>{
-    1: Colors.red,
-    2: Colors.orange,
-    3: Colors.green,
-    4: Colors.teal,
-    5: Colors.blue,
-    6: Colors.indigo,
-    7: Colors.pink,
-  };
-  final seed = seeds[accent];
-  var scheme =
-      dynamicScheme ??
-      (seed == null
-          ? ThemeData(brightness: brightness).colorScheme
-          : ColorScheme.fromSeed(seedColor: seed, brightness: brightness));
-  if (black && brightness == Brightness.dark) {
-    scheme = scheme.copyWith(
-      surface: Colors.black,
-      surfaceDim: Colors.black,
-      surfaceBright: Colors.black,
-      surfaceContainerLowest: Colors.black,
-      surfaceContainerLow: Colors.black,
-      surfaceContainer: Colors.black,
-      surfaceContainerHigh: Colors.black,
-      surfaceContainerHighest: Colors.black,
-    );
-  }
-  return scheme;
-}
-
-ColorScheme? toFlutterColorScheme(material_ui.ColorScheme? scheme) {
-  if (scheme == null) return null;
-  return ColorScheme(
-    brightness: scheme.brightness,
-    primary: scheme.primary,
-    onPrimary: scheme.onPrimary,
-    primaryContainer: scheme.primaryContainer,
-    onPrimaryContainer: scheme.onPrimaryContainer,
-    secondary: scheme.secondary,
-    onSecondary: scheme.onSecondary,
-    secondaryContainer: scheme.secondaryContainer,
-    onSecondaryContainer: scheme.onSecondaryContainer,
-    tertiary: scheme.tertiary,
-    onTertiary: scheme.onTertiary,
-    tertiaryContainer: scheme.tertiaryContainer,
-    onTertiaryContainer: scheme.onTertiaryContainer,
-    error: scheme.error,
-    onError: scheme.onError,
-    errorContainer: scheme.errorContainer,
-    onErrorContainer: scheme.onErrorContainer,
-    surface: scheme.surface,
-    onSurface: scheme.onSurface,
-    surfaceDim: scheme.surfaceDim,
-    surfaceBright: scheme.surfaceBright,
-    surfaceContainerLowest: scheme.surfaceContainerLowest,
-    surfaceContainerLow: scheme.surfaceContainerLow,
-    surfaceContainer: scheme.surfaceContainer,
-    surfaceContainerHigh: scheme.surfaceContainerHigh,
-    surfaceContainerHighest: scheme.surfaceContainerHighest,
-    onSurfaceVariant: scheme.onSurfaceVariant,
-    outline: scheme.outline,
-    outlineVariant: scheme.outlineVariant,
-    shadow: scheme.shadow,
-    scrim: scheme.scrim,
-    inverseSurface: scheme.inverseSurface,
-    onInverseSurface: scheme.onInverseSurface,
-    inversePrimary: scheme.inversePrimary,
-    surfaceTint: scheme.surfaceTint,
-    primaryFixed: scheme.primaryFixed,
-    primaryFixedDim: scheme.primaryFixedDim,
-    onPrimaryFixed: scheme.onPrimaryFixed,
-    onPrimaryFixedVariant: scheme.onPrimaryFixedVariant,
-    secondaryFixed: scheme.secondaryFixed,
-    secondaryFixedDim: scheme.secondaryFixedDim,
-    onSecondaryFixed: scheme.onSecondaryFixed,
-    onSecondaryFixedVariant: scheme.onSecondaryFixedVariant,
-    tertiaryFixed: scheme.tertiaryFixed,
-    tertiaryFixedDim: scheme.tertiaryFixedDim,
-    onTertiaryFixed: scheme.onTertiaryFixed,
-    onTertiaryFixedVariant: scheme.onTertiaryFixedVariant,
-  );
-}
+final systemColorsProvider =
+    FutureProvider<({AppColors light, AppColors dark})?>((ref) async {
+      try {
+        final palette = await DynamicColorPlugin.getCorePalette();
+        if (palette != null) {
+          return (
+            light: colorsFromPalette(palette, Brightness.light),
+            dark: colorsFromPalette(palette, Brightness.dark),
+          );
+        }
+      } catch (_) {
+        // A platform can expose an accent even when the full palette is unavailable.
+      }
+      try {
+        final accent = await DynamicColorPlugin.getAccentColor();
+        if (accent != null) {
+          return (
+            light: colorsFromSeed(accent.toARGB32(), Brightness.light),
+            dark: colorsFromSeed(accent.toARGB32(), Brightness.dark),
+          );
+        }
+      } catch (_) {
+        // Unsupported system colors retain the user's local palette.
+      }
+      return null;
+    });

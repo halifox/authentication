@@ -12,7 +12,7 @@ import 'package:authentication/screens/token_list_screen.dart';
 import 'package:authentication/widgets/app_scaffold.dart';
 import 'package:authentication/widgets/custom_app_bar.dart';
 import 'package:authentication/widgets/glass_inputs.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
 class AppRoutes {
@@ -50,7 +50,7 @@ Route<void> externalAccountRoute(String name) {
     // Never include an external URI or parsing exception in the UI or route.
   }
   final parsedAccount = account;
-  return MaterialPageRoute<void>(
+  return CupertinoPageRoute<void>(
     settings: const RouteSettings(name: '/external-account'),
     builder: (context) => parsedAccount == null
         ? AppScaffold(
@@ -103,13 +103,13 @@ Route<dynamic> onGenerateRoute(RouteSettings settings) {
     _ => const _UnavailableRouteScreen(),
   };
   if (settings.name == AppRoutes.icons) {
-    return MaterialPageRoute<String>(
+    return CupertinoPageRoute<String>(
       settings: settings,
       builder: (_) => screen,
     );
   }
   if (settings.name == AppRoutes.scan) {
-    return MaterialPageRoute<BarcodeCapture>(
+    return CupertinoPageRoute<BarcodeCapture>(
       settings: settings,
       builder: (_) => screen,
     );
@@ -117,7 +117,7 @@ Route<dynamic> onGenerateRoute(RouteSettings settings) {
   final safeSettings = screen is _UnavailableRouteScreen
       ? const RouteSettings(name: '/unavailable')
       : settings;
-  return MaterialPageRoute<void>(
+  return CupertinoPageRoute<void>(
     settings: safeSettings,
     builder: (_) => screen,
   );
@@ -150,9 +150,7 @@ class _UnavailableRouteScreen extends StatelessWidget {
               const SizedBox(height: 16),
               AppButton(
                 onPressed: () => _leave(context),
-                child: Text(
-                  MaterialLocalizations.of(context).backButtonTooltip,
-                ),
+                child: Text(CupertinoLocalizations.of(context).backButtonLabel),
               ),
             ],
           ),

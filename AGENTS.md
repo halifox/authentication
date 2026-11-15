@@ -37,13 +37,13 @@
 # 界面设计规范
 
 - 遵循 `liquid_glass_widgets` 的导航与内容分层：玻璃用于顶部栏、底部标签栏、浮动操作、交互控件和操作面板；滚动内容、分组列表和表单卡片使用不折射的实色表面。
-- 页面使用 `AppScaffold` / `GlassScaffold`；所有可见表单、密钥输入、搜索、按钮、选项、列表行、进度、提示与弹层使用组件库对应组件；Material 仅保留应用、主题、语义颜色和布局基础。颜色取自主题 `ColorScheme`，支持系统浅深色和动态色。
+- 应用入口及解锁入口使用 `CupertinoApp`，页面使用 `AppScaffold` / `GlassScaffold`；可见控件使用 `liquid_glass_widgets`、Cupertino 或 Flutter 基础 widgets。`lib/` 禁止导入或导出 Material 组件库，启动、加载、错误、解锁、弹窗、文本选择菜单和第三方默认界面也须满足运行组件树无 Material 控件。第三方依赖内部导入可保留；用明确参数覆盖其默认界面。共享语义色与文字样式使用 `AppStyle`，系统调色板或强调色经纯颜色运算映射，保留浅深色、纯黑、动态色及手动强调色。
 - 页面及主要列表左右间距通常为 16 逻辑像素；卡片间距 16，内容卡片使用圆角 26 的连续曲线、内边距 16。根据内容和屏幕尺寸合理调整。
 - 账户、备份与恢复、设置为一级底部标签页，保留各页局部状态；添加、编辑、扫码及设置详情通过独立路由进入。一级页面不显示返回按钮，系统返回优先回到账户页。
 - 顶部栏沿用 `CustomAppBar`，高度 56、紧凑标题 17 号半粗体；浮动圆形按钮触控区至少 44×44。列表页面使用 `AppPageScrollView` / `AppPageList`，由同一个滚动控制器驱动大标题收起，并保留工具栏的滚动避让空间。
-- 内容表面使用 `surfaceContainerLow` / `onSurface`，次级信息使用 `onSurfaceVariant`；图标色块使用 `primary` / `onPrimary`。验证码数字块使用 `tertiary` / `onTertiary`。
+- 内容表面使用应用语义色 `surfaceContainerLow` / `onSurface`，次级信息使用 `onSurfaceVariant`；图标色块使用 `primary` / `onPrimary`。验证码数字块使用 `tertiary` / `onTertiary`。
 - 验证码使用 VarelaRound 粗体和独立圆角数字块；其他文字遵循系统主题字体。服务名称、次级账号文字、操作图标保持清晰层级。
 - 表单使用 `GlassFormField`、`GlassTextField` 和 `GlassPicker`，输入井与内容分组使用 `GlassSurfaceStyle.solid`，字段间距通常为 16；敏感字段提供至少 44×44 的显示/隐藏操作及明确语义。搜索使用 `GlassSearchBar`；一级底部使用 `GlassTabBar.searchable`，展开后浏览分类，聚焦后显示可复用、删除与清空的本地搜索历史，提交后进入独立结果页。历史加密存储、最多 20 条、不纳入备份。设置选项和开关使用统一的分组列表行，选项在可滚动的玻璃操作面板中选择。
 - 列表根据可用宽度响应式排列，使用弹性滚动及安全区域；页面转场延续现有 Cupertino 风格。
 - 操作反馈使用可滚动的 `GlassSheet`、`GlassDialog` 和 `GlassToast`，保留确认、取消与返回结果；折射面板内的持续按钮使用透明样式，避免重复折射。
-- 新增页面覆盖加载、空状态、错误、取消和成功反馈，适配深浅色、不同屏幕尺寸、无障碍语义及系统文字缩放。新增用户可见文案纳入现有本地化体系，缺失翻译使用明确的回退规则。
+- 改动界面时运行 `test/no_material_ui_test.dart`，涉及启动、解锁、相机、拖动或安全遮挡时同时验证相关状态的无 Material 组件树断言。新增页面覆盖加载、空状态、错误、取消和成功反馈，适配深浅色、不同屏幕尺寸、无障碍语义及系统文字缩放。新增用户可见文案纳入现有本地化体系，缺失翻译使用明确的回退规则。

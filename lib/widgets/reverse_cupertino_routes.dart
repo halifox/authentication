@@ -4,15 +4,8 @@
 
 /// @docImport 'dart:ui';
 ///
-/// @docImport 'package:flutter/material.dart';
 /// @docImport 'package:flutter/services.dart';
 ///
-/// @docImport 'app.dart';
-/// @docImport 'button.dart';
-/// @docImport 'dialog.dart';
-/// @docImport 'nav_bar.dart';
-/// @docImport 'page_scaffold.dart';
-/// @docImport 'tab_scaffold.dart';
 library;
 
 import 'dart:math';
@@ -28,7 +21,9 @@ const double _kBackGestureWidth = 20.0;
 const double _kMinFlingVelocity = 1.0; // Screen widths per second.
 
 // The duration for a page to animate when the user releases it mid-swipe.
-const Duration _kDroppedSwipePageAnimationDuration = Duration(milliseconds: 350);
+const Duration _kDroppedSwipePageAnimationDuration = Duration(
+  milliseconds: 350,
+);
 
 /// Barrier color used for a barrier visible during transitions for Cupertino
 /// page routes.
@@ -46,19 +41,31 @@ const Color _kCupertinoPageTransitionBarrierColor = Color(0x18000000);
 /// Barrier color for a Cupertino modal barrier.
 ///
 /// Extracted from https://developer.apple.com/design/resources/.
-const Color kCupertinoModalBarrierColor = CupertinoDynamicColor.withBrightness(color: Color(0x33000000), darkColor: Color(0x7A000000));
+const Color kCupertinoModalBarrierColor = CupertinoDynamicColor.withBrightness(
+  color: Color(0x33000000),
+  darkColor: Color(0x7A000000),
+);
 
 // The duration of the transition used when a modal popup is shown.
 const Duration _kModalPopupTransitionDuration = Duration(milliseconds: 335);
 
 // Offset from offscreen to the right to fully on screen.
-final Animatable<Offset> _kRightMiddleTween = Tween<Offset>(begin: const Offset(-1.0, 0.0), end: Offset.zero);
+final Animatable<Offset> _kRightMiddleTween = Tween<Offset>(
+  begin: const Offset(-1.0, 0.0),
+  end: Offset.zero,
+);
 
 // Offset from fully on screen to 1/3 offscreen to the left.
-final Animatable<Offset> _kMiddleLeftTween = Tween<Offset>(begin: Offset.zero, end: const Offset(1.0 / 3.0, 0.0));
+final Animatable<Offset> _kMiddleLeftTween = Tween<Offset>(
+  begin: Offset.zero,
+  end: const Offset(1.0 / 3.0, 0.0),
+);
 
 // Offset from offscreen below to fully on screen.
-final Animatable<Offset> _kBottomUpTween = Tween<Offset>(begin: const Offset(0.0, 1.0), end: Offset.zero);
+final Animatable<Offset> _kBottomUpTween = Tween<Offset>(
+  begin: const Offset(0.0, 1.0),
+  end: Offset.zero,
+);
 
 /// A mixin that replaces the entire screen with an iOS transition for a
 /// [PageRoute].
@@ -73,7 +80,7 @@ final Animatable<Offset> _kBottomUpTween = Tween<Offset>(begin: const Offset(0.0
 ///
 /// See also:
 ///
-///  * [MaterialRouteTransitionMixin], which is a mixin that provides
+///  * [CupertinoRouteTransitionMixin], which is a mixin that provides
 ///    platform-appropriate transitions for a [PageRoute].
 ///  * [ReverseCupertinoPageRoute], which is a [PageRoute] that leverages this mixin.
 mixin CupertinoRouteTransitionMixin<T> on PageRoute<T> {
@@ -107,7 +114,10 @@ mixin CupertinoRouteTransitionMixin<T> on PageRoute<T> {
   ///  * [ValueListenableBuilder], which can be used to listen and rebuild
   ///    widgets based on a ValueListenable.
   ValueListenable<String?> get previousTitle {
-    assert(_previousTitle != null, 'Cannot read the previousTitle for a route that has not yet been installed');
+    assert(
+      _previousTitle != null,
+      'Cannot read the previousTitle for a route that has not yet been installed',
+    );
     return _previousTitle!;
   }
 
@@ -119,7 +129,10 @@ mixin CupertinoRouteTransitionMixin<T> on PageRoute<T> {
 
   @override
   void didChangePrevious(Route<dynamic>? previousRoute) {
-    final String? previousTitleString = previousRoute is CupertinoRouteTransitionMixin ? previousRoute.title : null;
+    final String? previousTitleString =
+        previousRoute is CupertinoRouteTransitionMixin
+        ? previousRoute.title
+        : null;
     if (_previousTitle == null) {
       _previousTitle = ValueNotifier<String?>(previousTitleString);
     } else {
@@ -137,7 +150,8 @@ mixin CupertinoRouteTransitionMixin<T> on PageRoute<T> {
   Duration get transitionDuration => kTransitionDuration;
 
   @override
-  Color? get barrierColor => fullscreenDialog ? null : _kCupertinoPageTransitionBarrierColor;
+  Color? get barrierColor =>
+      fullscreenDialog ? null : _kCupertinoPageTransitionBarrierColor;
 
   @override
   String? get barrierLabel => null;
@@ -145,16 +159,20 @@ mixin CupertinoRouteTransitionMixin<T> on PageRoute<T> {
   @override
   bool canTransitionTo(TransitionRoute<dynamic> nextRoute) {
     // Don't perform outgoing animation if the next route is a fullscreen dialog.
-    final bool nextRouteIsNotFullscreen = (nextRoute is! PageRoute<T>) || !nextRoute.fullscreenDialog;
+    final bool nextRouteIsNotFullscreen =
+        (nextRoute is! PageRoute<T>) || !nextRoute.fullscreenDialog;
 
     // If the next route has a delegated transition, then this route is able to
     // use that delegated transition to smoothly sync with the next route's
     // transition.
-    final bool nextRouteHasDelegatedTransition = nextRoute is ModalRoute<T> && nextRoute.delegatedTransition != null;
+    final bool nextRouteHasDelegatedTransition =
+        nextRoute is ModalRoute<T> && nextRoute.delegatedTransition != null;
 
     // Otherwise if the next route has the same route transition mixin as this
     // one, then this route will already be synced with its transition.
-    return nextRouteIsNotFullscreen && ((nextRoute is CupertinoRouteTransitionMixin) || nextRouteHasDelegatedTransition);
+    return nextRouteIsNotFullscreen &&
+        ((nextRoute is CupertinoRouteTransitionMixin) ||
+            nextRouteHasDelegatedTransition);
   }
 
   @override
@@ -164,7 +182,11 @@ mixin CupertinoRouteTransitionMixin<T> on PageRoute<T> {
   }
 
   @override
-  Widget buildPage(BuildContext context, Animation<double> animation, Animation<double> secondaryAnimation) {
+  Widget buildPage(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+  ) {
     final Widget child = buildContent(context);
     return Semantics(scopesRoute: true, explicitChildNodes: true, child: child);
   }
@@ -172,7 +194,9 @@ mixin CupertinoRouteTransitionMixin<T> on PageRoute<T> {
   // Called by _CupertinoBackGestureDetector when a pop ("back") drag start
   // gesture is detected. The returned controller handles all of the subsequent
   // drag events.
-  static _CupertinoBackGestureController<T> _startPopGesture<T>(PageRoute<T> route) {
+  static _CupertinoBackGestureController<T> _startPopGesture<T>(
+    PageRoute<T> route,
+  ) {
     assert(route.popGestureEnabled);
 
     return _CupertinoBackGestureController<T>(
@@ -197,7 +221,13 @@ mixin CupertinoRouteTransitionMixin<T> on PageRoute<T> {
   ///
   ///  * [CupertinoPageTransitionsBuilder], which uses this method to define a
   ///    [PageTransitionsBuilder] for the [PageTransitionsTheme].
-  static Widget buildPageTransitions<T>(PageRoute<T> route, BuildContext context, Animation<double> animation, Animation<double> secondaryAnimation, Widget child) {
+  static Widget buildPageTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
     // Check if the route has an animation that's currently participating
     // in a back swipe gesture.
     //
@@ -205,20 +235,40 @@ mixin CupertinoRouteTransitionMixin<T> on PageRoute<T> {
     // match finger motions.
     final bool linearTransition = route.popGestureInProgress;
     if (route.fullscreenDialog) {
-      return CupertinoFullscreenDialogTransition(primaryRouteAnimation: animation, secondaryRouteAnimation: secondaryAnimation, linearTransition: linearTransition, child: child);
+      return CupertinoFullscreenDialogTransition(
+        primaryRouteAnimation: animation,
+        secondaryRouteAnimation: secondaryAnimation,
+        linearTransition: linearTransition,
+        child: child,
+      );
     } else {
       return CupertinoPageTransition(
         primaryRouteAnimation: animation,
         secondaryRouteAnimation: secondaryAnimation,
         linearTransition: linearTransition,
-        child: _CupertinoBackGestureDetector<T>(enabledCallback: () => route.popGestureEnabled, onStartPopGesture: () => _startPopGesture<T>(route), child: child),
+        child: _CupertinoBackGestureDetector<T>(
+          enabledCallback: () => route.popGestureEnabled,
+          onStartPopGesture: () => _startPopGesture<T>(route),
+          child: child,
+        ),
       );
     }
   }
 
   @override
-  Widget buildTransitions(BuildContext context, Animation<double> animation, Animation<double> secondaryAnimation, Widget child) {
-    return buildPageTransitions<T>(this, context, animation, secondaryAnimation, child);
+  Widget buildTransitions(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
+    return buildPageTransitions<T>(
+      this,
+      context,
+      animation,
+      secondaryAnimation,
+      child,
+    );
   }
 }
 
@@ -241,14 +291,15 @@ mixin CupertinoRouteTransitionMixin<T> on PageRoute<T> {
 ///
 ///  * [CupertinoRouteTransitionMixin], for a mixin that provides iOS transition
 ///    for this modal route.
-///  * [MaterialPageRoute], for an adaptive [PageRoute] that uses a
+///  * [CupertinoPageRoute], for an adaptive [PageRoute] that uses a
 ///    platform-appropriate transition.
 ///  * [CupertinoPageScaffold], for applications that have one page with a fixed
 ///    navigation bar on top.
 ///  * [CupertinoTabScaffold], for applications that have a tab bar at the
 ///    bottom with multiple pages.
 ///  * [CupertinoPage], for a [Page] version of this class.
-class ReverseCupertinoPageRoute<T> extends PageRoute<T> with CupertinoRouteTransitionMixin<T> {
+class ReverseCupertinoPageRoute<T> extends PageRoute<T>
+    with CupertinoRouteTransitionMixin<T> {
   /// Creates a page route for use in an iOS designed app.
   ///
   /// The [builder], [maintainState], and [fullscreenDialog] arguments must not
@@ -267,7 +318,8 @@ class ReverseCupertinoPageRoute<T> extends PageRoute<T> with CupertinoRouteTrans
   }
 
   @override
-  DelegatedTransitionBuilder? get delegatedTransition => CupertinoPageTransition.delegatedTransition;
+  DelegatedTransitionBuilder? get delegatedTransition =>
+      CupertinoPageTransition.delegatedTransition;
 
   /// Builds the primary contents of the route.
   final WidgetBuilder builder;
@@ -289,13 +341,18 @@ class ReverseCupertinoPageRoute<T> extends PageRoute<T> with CupertinoRouteTrans
 //
 // This route uses the builder from the page to build its content. This ensures
 // the content is up to date after page updates.
-class _PageBasedCupertinoPageRoute<T> extends PageRoute<T> with CupertinoRouteTransitionMixin<T> {
-  _PageBasedCupertinoPageRoute({required CupertinoPage<T> page, super.allowSnapshotting = true}) : super(settings: page) {
+class _PageBasedCupertinoPageRoute<T> extends PageRoute<T>
+    with CupertinoRouteTransitionMixin<T> {
+  _PageBasedCupertinoPageRoute({
+    required CupertinoPage<T> page,
+    super.allowSnapshotting = true,
+  }) : super(settings: page) {
     assert(opaque);
   }
 
   @override
-  DelegatedTransitionBuilder? get delegatedTransition => fullscreenDialog ? null : CupertinoPageTransition.delegatedTransition;
+  DelegatedTransitionBuilder? get delegatedTransition =>
+      fullscreenDialog ? null : CupertinoPageTransition.delegatedTransition;
 
   CupertinoPage<T> get _page => settings as CupertinoPage<T>;
 
@@ -364,7 +421,10 @@ class CupertinoPage<T> extends Page<T> {
 
   @override
   Route<T> createRoute(BuildContext context) {
-    return _PageBasedCupertinoPageRoute<T>(page: this, allowSnapshotting: allowSnapshotting);
+    return _PageBasedCupertinoPageRoute<T>(
+      page: this,
+      allowSnapshotting: allowSnapshotting,
+    );
   }
 }
 
@@ -375,7 +435,13 @@ class CupertinoPage<T> extends Page<T> {
 class CupertinoPageTransition extends StatefulWidget {
   /// Creates an iOS-style page transition.
   ///
-  const CupertinoPageTransition({super.key, required this.primaryRouteAnimation, required this.secondaryRouteAnimation, required this.child, required this.linearTransition});
+  const CupertinoPageTransition({
+    super.key,
+    required this.primaryRouteAnimation,
+    required this.secondaryRouteAnimation,
+    required this.child,
+    required this.linearTransition,
+  });
 
   /// The widget below this widget in the tree.
   final Widget child;
@@ -396,18 +462,36 @@ class CupertinoPageTransition extends StatefulWidget {
   /// route.
   ///
   /// {@macro flutter.widgets.delegatedTransition}
-  static Widget? delegatedTransition(BuildContext context, Animation<double> animation, Animation<double> secondaryAnimation, bool allowSnapshotting, Widget? child) {
-    final CurvedAnimation animation = CurvedAnimation(parent: secondaryAnimation, curve: Curves.linearToEaseOut, reverseCurve: Curves.easeInToLinear);
-    final Animation<Offset> delegatedPositionAnimation = animation.drive(_kMiddleLeftTween);
+  static Widget? delegatedTransition(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    bool allowSnapshotting,
+    Widget? child,
+  ) {
+    final CurvedAnimation animation = CurvedAnimation(
+      parent: secondaryAnimation,
+      curve: Curves.linearToEaseOut,
+      reverseCurve: Curves.easeInToLinear,
+    );
+    final Animation<Offset> delegatedPositionAnimation = animation.drive(
+      _kMiddleLeftTween,
+    );
     animation.dispose();
 
     assert(debugCheckHasDirectionality(context));
     final TextDirection textDirection = Directionality.of(context);
-    return SlideTransition(position: delegatedPositionAnimation, textDirection: textDirection, transformHitTests: false, child: child);
+    return SlideTransition(
+      position: delegatedPositionAnimation,
+      textDirection: textDirection,
+      transformHitTests: false,
+      child: child,
+    );
   }
 
   @override
-  State<CupertinoPageTransition> createState() => _CupertinoPageTransitionState();
+  State<CupertinoPageTransition> createState() =>
+      _CupertinoPageTransitionState();
 }
 
 class _CupertinoPageTransitionState extends State<CupertinoPageTransition> {
@@ -463,13 +547,33 @@ class _CupertinoPageTransitionState extends State<CupertinoPageTransition> {
 
   void _setupAnimation() {
     if (!widget.linearTransition) {
-      _primaryPositionCurve = CurvedAnimation(parent: widget.primaryRouteAnimation, curve: Curves.fastEaseInToSlowEaseOut, reverseCurve: Curves.fastEaseInToSlowEaseOut.flipped);
-      _secondaryPositionCurve = CurvedAnimation(parent: widget.secondaryRouteAnimation, curve: Curves.linearToEaseOut, reverseCurve: Curves.easeInToLinear);
-      _primaryShadowCurve = CurvedAnimation(parent: widget.primaryRouteAnimation, curve: Curves.linearToEaseOut);
+      _primaryPositionCurve = CurvedAnimation(
+        parent: widget.primaryRouteAnimation,
+        curve: Curves.fastEaseInToSlowEaseOut,
+        reverseCurve: Curves.fastEaseInToSlowEaseOut.flipped,
+      );
+      _secondaryPositionCurve = CurvedAnimation(
+        parent: widget.secondaryRouteAnimation,
+        curve: Curves.linearToEaseOut,
+        reverseCurve: Curves.easeInToLinear,
+      );
+      _primaryShadowCurve = CurvedAnimation(
+        parent: widget.primaryRouteAnimation,
+        curve: Curves.linearToEaseOut,
+      );
     }
-    _primaryPositionAnimation = (_primaryPositionCurve ?? widget.primaryRouteAnimation).drive(_kRightMiddleTween);
-    _secondaryPositionAnimation = (_secondaryPositionCurve ?? widget.secondaryRouteAnimation).drive(_kMiddleLeftTween);
-    _primaryShadowAnimation = (_primaryShadowCurve ?? widget.primaryRouteAnimation).drive(_CupertinoEdgeShadowDecoration.kTween);
+    _primaryPositionAnimation =
+        (_primaryPositionCurve ?? widget.primaryRouteAnimation).drive(
+          _kRightMiddleTween,
+        );
+    _secondaryPositionAnimation =
+        (_secondaryPositionCurve ?? widget.secondaryRouteAnimation).drive(
+          _kMiddleLeftTween,
+        );
+    _primaryShadowAnimation =
+        (_primaryShadowCurve ?? widget.primaryRouteAnimation).drive(
+          _CupertinoEdgeShadowDecoration.kTween,
+        );
   }
 
   @override
@@ -483,7 +587,10 @@ class _CupertinoPageTransitionState extends State<CupertinoPageTransition> {
       child: SlideTransition(
         position: _primaryPositionAnimation,
         textDirection: textDirection,
-        child: DecoratedBoxTransition(decoration: _primaryShadowAnimation, child: widget.child),
+        child: DecoratedBoxTransition(
+          decoration: _primaryShadowAnimation,
+          child: widget.child,
+        ),
       ),
     );
   }
@@ -496,7 +603,13 @@ class _CupertinoPageTransitionState extends State<CupertinoPageTransition> {
 class CupertinoFullscreenDialogTransition extends StatefulWidget {
   /// Creates an iOS-style transition used for summoning fullscreen dialogs.
   ///
-  const CupertinoFullscreenDialogTransition({super.key, required this.primaryRouteAnimation, required this.secondaryRouteAnimation, required this.child, required this.linearTransition});
+  const CupertinoFullscreenDialogTransition({
+    super.key,
+    required this.primaryRouteAnimation,
+    required this.secondaryRouteAnimation,
+    required this.child,
+    required this.linearTransition,
+  });
 
   ///  * `primaryRouteAnimation` is a linear route animation from 0.0 to 1.0
   ///    when this screen is being pushed.
@@ -514,10 +627,12 @@ class CupertinoFullscreenDialogTransition extends StatefulWidget {
   final Widget child;
 
   @override
-  State<CupertinoFullscreenDialogTransition> createState() => _CupertinoFullscreenDialogTransitionState();
+  State<CupertinoFullscreenDialogTransition> createState() =>
+      _CupertinoFullscreenDialogTransitionState();
 }
 
-class _CupertinoFullscreenDialogTransitionState extends State<CupertinoFullscreenDialogTransition> {
+class _CupertinoFullscreenDialogTransitionState
+    extends State<CupertinoFullscreenDialogTransition> {
   /// When this page is coming in to cover another page.
   late Animation<Offset> _primaryPositionAnimation;
 
@@ -537,7 +652,9 @@ class _CupertinoFullscreenDialogTransitionState extends State<CupertinoFullscree
   }
 
   @override
-  void didUpdateWidget(covariant CupertinoFullscreenDialogTransition oldWidget) {
+  void didUpdateWidget(
+    covariant CupertinoFullscreenDialogTransition oldWidget,
+  ) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.primaryRouteAnimation != widget.primaryRouteAnimation ||
         oldWidget.secondaryRouteAnimation != widget.secondaryRouteAnimation ||
@@ -571,7 +688,11 @@ class _CupertinoFullscreenDialogTransitionState extends State<CupertinoFullscree
     _secondaryPositionAnimation =
         (widget.linearTransition
                 ? widget.secondaryRouteAnimation
-                : _secondaryPositionCurve = CurvedAnimation(parent: widget.secondaryRouteAnimation, curve: Curves.linearToEaseOut, reverseCurve: Curves.easeInToLinear))
+                : _secondaryPositionCurve = CurvedAnimation(
+                    parent: widget.secondaryRouteAnimation,
+                    curve: Curves.linearToEaseOut,
+                    reverseCurve: Curves.easeInToLinear,
+                  ))
             .drive(_kMiddleLeftTween);
   }
 
@@ -583,7 +704,10 @@ class _CupertinoFullscreenDialogTransitionState extends State<CupertinoFullscree
       position: _secondaryPositionAnimation,
       textDirection: textDirection,
       transformHitTests: false,
-      child: SlideTransition(position: _primaryPositionAnimation, child: widget.child),
+      child: SlideTransition(
+        position: _primaryPositionAnimation,
+        child: widget.child,
+      ),
     );
   }
 }
@@ -600,7 +724,12 @@ class _CupertinoFullscreenDialogTransitionState extends State<CupertinoFullscree
 /// The type `T` specifies the return type of the route with which this gesture
 /// detector is associated.
 class _CupertinoBackGestureDetector<T> extends StatefulWidget {
-  const _CupertinoBackGestureDetector({super.key, required this.enabledCallback, required this.onStartPopGesture, required this.child});
+  const _CupertinoBackGestureDetector({
+    super.key,
+    required this.enabledCallback,
+    required this.onStartPopGesture,
+    required this.child,
+  });
 
   final Widget child;
 
@@ -609,10 +738,12 @@ class _CupertinoBackGestureDetector<T> extends StatefulWidget {
   final ValueGetter<_CupertinoBackGestureController<T>> onStartPopGesture;
 
   @override
-  _CupertinoBackGestureDetectorState<T> createState() => _CupertinoBackGestureDetectorState<T>();
+  _CupertinoBackGestureDetectorState<T> createState() =>
+      _CupertinoBackGestureDetectorState<T>();
 }
 
-class _CupertinoBackGestureDetectorState<T> extends State<_CupertinoBackGestureDetector<T>> {
+class _CupertinoBackGestureDetectorState<T>
+    extends State<_CupertinoBackGestureDetector<T>> {
   _CupertinoBackGestureController<T>? _backGestureController;
 
   late HorizontalDragGestureRecognizer _recognizer;
@@ -652,13 +783,19 @@ class _CupertinoBackGestureDetectorState<T> extends State<_CupertinoBackGestureD
   void _handleDragUpdate(DragUpdateDetails details) {
     assert(mounted);
     assert(_backGestureController != null);
-    _backGestureController!.dragUpdate(_convertToLogical(details.primaryDelta! / context.size!.width));
+    _backGestureController!.dragUpdate(
+      _convertToLogical(details.primaryDelta! / context.size!.width),
+    );
   }
 
   void _handleDragEnd(DragEndDetails details) {
     assert(mounted);
     assert(_backGestureController != null);
-    _backGestureController!.dragEnd(_convertToLogical(details.velocity.pixelsPerSecond.dx / context.size!.width));
+    _backGestureController!.dragEnd(
+      _convertToLogical(
+        details.velocity.pixelsPerSecond.dx / context.size!.width,
+      ),
+    );
     _backGestureController = null;
   }
 
@@ -701,7 +838,10 @@ class _CupertinoBackGestureDetectorState<T> extends State<_CupertinoBackGestureD
           width: max(dragAreaWidth, _kBackGestureWidth),
           top: 0.0,
           bottom: 0.0,
-          child: Listener(onPointerDown: _handlePointerDown, behavior: HitTestBehavior.translucent),
+          child: Listener(
+            onPointerDown: _handlePointerDown,
+            behavior: HitTestBehavior.translucent,
+          ),
         ),
       ],
     );
@@ -722,7 +862,12 @@ class _CupertinoBackGestureDetectorState<T> extends State<_CupertinoBackGestureD
 /// detector controller is associated.
 class _CupertinoBackGestureController<T> {
   /// Creates a controller for an iOS-style back gesture.
-  _CupertinoBackGestureController({required this.navigator, required this.controller, required this.getIsActive, required this.getIsCurrent}) {
+  _CupertinoBackGestureController({
+    required this.navigator,
+    required this.controller,
+    required this.getIsActive,
+    required this.getIsCurrent,
+  }) {
     navigator.didStartUserGesture();
   }
 
@@ -766,7 +911,11 @@ class _CupertinoBackGestureController<T> {
     }
 
     if (animateForward) {
-      controller.animateTo(1.0, duration: _kDroppedSwipePageAnimationDuration, curve: animationCurve);
+      controller.animateTo(
+        1.0,
+        duration: _kDroppedSwipePageAnimationDuration,
+        curve: animationCurve,
+      );
     } else {
       if (isCurrent) {
         // This route is destined to pop at this point. Reuse navigator's pop.
@@ -775,7 +924,11 @@ class _CupertinoBackGestureController<T> {
 
       // The popping may have finished inline if already at the target destination.
       if (controller.isAnimating) {
-        controller.animateBack(0.0, duration: _kDroppedSwipePageAnimationDuration, curve: animationCurve);
+        controller.animateBack(
+          0.0,
+          duration: _kDroppedSwipePageAnimationDuration,
+          curve: animationCurve,
+        );
       }
     }
 
@@ -838,21 +991,46 @@ class _CupertinoEdgeShadowDecoration extends Decoration {
   // See also:
   //
   //  * [Decoration.lerp].
-  static _CupertinoEdgeShadowDecoration? lerp(_CupertinoEdgeShadowDecoration? a, _CupertinoEdgeShadowDecoration? b, double t) {
+  static _CupertinoEdgeShadowDecoration? lerp(
+    _CupertinoEdgeShadowDecoration? a,
+    _CupertinoEdgeShadowDecoration? b,
+    double t,
+  ) {
     if (identical(a, b)) {
       return a;
     }
     if (a == null) {
-      return b!._colors == null ? b : _CupertinoEdgeShadowDecoration._(b._colors!.map<Color>((Color color) => Color.lerp(null, color, t)!).toList());
+      return b!._colors == null
+          ? b
+          : _CupertinoEdgeShadowDecoration._(
+              b._colors!
+                  .map<Color>((Color color) => Color.lerp(null, color, t)!)
+                  .toList(),
+            );
     }
     if (b == null) {
-      return a._colors == null ? a : _CupertinoEdgeShadowDecoration._(a._colors.map<Color>((Color color) => Color.lerp(null, color, 1.0 - t)!).toList());
+      return a._colors == null
+          ? a
+          : _CupertinoEdgeShadowDecoration._(
+              a._colors
+                  .map<Color>(
+                    (Color color) => Color.lerp(null, color, 1.0 - t)!,
+                  )
+                  .toList(),
+            );
     }
     assert(b._colors != null || a._colors != null);
     // If it ever becomes necessary, we could allow decorations with different
     // length' here, similarly to how it is handled in [LinearGradient.lerp].
-    assert(b._colors == null || a._colors == null || a._colors.length == b._colors.length);
-    return _CupertinoEdgeShadowDecoration._(<Color>[for (int i = 0; i < b._colors!.length; i += 1) Color.lerp(a._colors?[i], b._colors[i], t)!]);
+    assert(
+      b._colors == null ||
+          a._colors == null ||
+          a._colors.length == b._colors.length,
+    );
+    return _CupertinoEdgeShadowDecoration._(<Color>[
+      for (int i = 0; i < b._colors!.length; i += 1)
+        Color.lerp(a._colors?[i], b._colors[i], t)!,
+    ]);
   }
 
   @override
@@ -896,7 +1074,8 @@ class _CupertinoEdgeShadowDecoration extends Decoration {
 
 /// A [BoxPainter] used to draw the page transition shadow using gradients.
 class _CupertinoEdgeShadowPainter extends BoxPainter {
-  _CupertinoEdgeShadowPainter(this._decoration, super.onChanged) : assert(_decoration._colors == null || _decoration._colors.length > 1);
+  _CupertinoEdgeShadowPainter(this._decoration, super.onChanged)
+    : assert(_decoration._colors == null || _decoration._colors.length > 1);
 
   final _CupertinoEdgeShadowDecoration _decoration;
 
@@ -947,9 +1126,17 @@ class _CupertinoEdgeShadowPainter extends BoxPainter {
       if (dx ~/ bandWidth != bandColorIndex) {
         bandColorIndex += 1;
       }
-      final Paint paint = Paint()..color = Color.lerp(colors[bandColorIndex], colors[bandColorIndex + 1], (dx % bandWidth) / bandWidth)!;
+      final Paint paint = Paint()
+        ..color = Color.lerp(
+          colors[bandColorIndex],
+          colors[bandColorIndex + 1],
+          (dx % bandWidth) / bandWidth,
+        )!;
       final double x = start + shadowDirection * dx;
-      canvas.drawRect(Rect.fromLTWH(x - 1.0, offset.dy, 1.0, shadowHeight), paint);
+      canvas.drawRect(
+        Rect.fromLTWH(x - 1.0, offset.dy, 1.0, shadowHeight),
+        paint,
+      );
     }
   }
 }
@@ -962,7 +1149,11 @@ class _CupertinoEdgeShadowPainter extends BoxPainter {
 // damping ratio of 1 (critically damped): damping = 2 * sqrt(stiffness)
 const double _kStandardStiffness = 522.35;
 const double _kStandardDamping = 45.7099552;
-const SpringDescription _kStandardSpring = SpringDescription(mass: 1, stiffness: _kStandardStiffness, damping: _kStandardDamping);
+const SpringDescription _kStandardSpring = SpringDescription(
+  mass: 1,
+  stiffness: _kStandardStiffness,
+  damping: _kStandardDamping,
+);
 // The iOS spring animation duration is 0.404 seconds, based on the properties
 // of `CASpringAnimation` in Xcode. At this point, the spring's position
 // `x(0.404)` is approximately 0.9990000, suggesting that iOS uses a position
@@ -1058,13 +1249,27 @@ class CupertinoModalPopupRoute<T> extends PopupRoute<T> {
 
   @override
   Simulation createSimulation({required bool forward}) {
-    assert(!debugTransitionCompleted(), 'Cannot reuse a $runtimeType after disposing it.');
+    assert(
+      !debugTransitionCompleted(),
+      'Cannot reuse a $runtimeType after disposing it.',
+    );
     final double end = forward ? 1.0 : 0.0;
-    return SpringSimulation(_kStandardSpring, controller!.value, end, 0, tolerance: _kStandardTolerance, snapToEnd: true);
+    return SpringSimulation(
+      _kStandardSpring,
+      controller!.value,
+      end,
+      0,
+      tolerance: _kStandardTolerance,
+      snapToEnd: true,
+    );
   }
 
   @override
-  Widget buildPage(BuildContext context, Animation<double> animation, Animation<double> secondaryAnimation) {
+  Widget buildPage(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+  ) {
     return CupertinoUserInterfaceLevel(
       data: CupertinoUserInterfaceLevelData.elevated,
       child: DisplayFeatureSubScreen(
@@ -1075,14 +1280,25 @@ class CupertinoModalPopupRoute<T> extends PopupRoute<T> {
   }
 
   @override
-  Widget buildTransitions(BuildContext context, Animation<double> animation, Animation<double> secondaryAnimation, Widget child) {
+  Widget buildTransitions(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
     return Align(
       alignment: Alignment.bottomCenter,
-      child: FractionalTranslation(translation: _offsetTween.evaluate(animation), child: child),
+      child: FractionalTranslation(
+        translation: _offsetTween.evaluate(animation),
+        child: child,
+      ),
     );
   }
 
-  static final Tween<Offset> _offsetTween = Tween<Offset>(begin: const Offset(0.0, 1.0), end: Offset.zero);
+  static final Tween<Offset> _offsetTween = Tween<Offset>(
+    begin: const Offset(0.0, 1.0),
+    end: Offset.zero,
+  );
 }
 
 /// Shows a modal iOS-style popup that slides up from the bottom of the screen.
@@ -1179,7 +1395,12 @@ Future<T?> showCupertinoModalPopup<T>({
   );
 }
 
-Widget _buildCupertinoDialogTransitions(BuildContext context, Animation<double> animation, Animation<double> secondaryAnimation, Widget child) {
+Widget _buildCupertinoDialogTransitions(
+  BuildContext context,
+  Animation<double> animation,
+  Animation<double> secondaryAnimation,
+  Widget child,
+) {
   return child;
 }
 
@@ -1237,7 +1458,7 @@ Widget _buildCupertinoDialogTransitions(BuildContext context, Animation<double> 
 /// See also:
 ///
 ///  * [CupertinoAlertDialog], an iOS-style alert dialog.
-///  * [showDialog], which displays a Material-style dialog.
+///  * [showDialog], which displays a platform dialog.
 ///  * [showGeneralDialog], which allows for customization of the dialog popup.
 ///  * [DisplayFeatureSubScreen], which documents the specifics of how
 ///    [DisplayFeature]s can split the screen into sub-screens.
@@ -1301,7 +1522,7 @@ Future<T?> showCupertinoDialog<T>({
 ///  * [showCupertinoDialog], which is a way to display
 ///     an iOS-style dialog.
 ///  * [showGeneralDialog], which allows for customization of the dialog popup.
-///  * [showDialog], which displays a Material dialog.
+///  * [showDialog], which displays a platform dialog.
 ///  * [DisplayFeatureSubScreen], which documents the specifics of how
 ///    [DisplayFeature]s can split the screen into sub-screens.
 class CupertinoDialogRoute<T> extends RawDialogRoute<T> {
@@ -1319,12 +1540,25 @@ class CupertinoDialogRoute<T> extends RawDialogRoute<T> {
     super.requestFocus,
     super.anchorPoint,
   }) : super(
-         pageBuilder: (BuildContext context, Animation<double> animation, Animation<double> secondaryAnimation) {
-           return builder(context);
-         },
-         transitionBuilder: transitionBuilder ?? _buildCupertinoDialogTransitions,
-         barrierLabel: barrierLabel ?? CupertinoLocalizations.of(context).modalBarrierDismissLabel,
-         barrierColor: barrierColor ?? CupertinoDynamicColor.resolve(kCupertinoModalBarrierColor, context),
+         pageBuilder:
+             (
+               BuildContext context,
+               Animation<double> animation,
+               Animation<double> secondaryAnimation,
+             ) {
+               return builder(context);
+             },
+         transitionBuilder:
+             transitionBuilder ?? _buildCupertinoDialogTransitions,
+         barrierLabel:
+             barrierLabel ??
+             CupertinoLocalizations.of(context).modalBarrierDismissLabel,
+         barrierColor:
+             barrierColor ??
+             CupertinoDynamicColor.resolve(
+               kCupertinoModalBarrierColor,
+               context,
+             ),
        );
 
   /// Custom transition builder
@@ -1334,15 +1568,35 @@ class CupertinoDialogRoute<T> extends RawDialogRoute<T> {
 
   @override
   Simulation createSimulation({required bool forward}) {
-    assert(!debugTransitionCompleted(), 'Cannot reuse a $runtimeType after disposing it.');
+    assert(
+      !debugTransitionCompleted(),
+      'Cannot reuse a $runtimeType after disposing it.',
+    );
     final double end = forward ? 1.0 : 0.0;
-    return SpringSimulation(_kStandardSpring, controller!.value, end, 0, tolerance: _kStandardTolerance, snapToEnd: true);
+    return SpringSimulation(
+      _kStandardSpring,
+      controller!.value,
+      end,
+      0,
+      tolerance: _kStandardTolerance,
+      snapToEnd: true,
+    );
   }
 
   @override
-  Widget buildTransitions(BuildContext context, Animation<double> animation, Animation<double> secondaryAnimation, Widget child) {
+  Widget buildTransitions(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
     if (transitionBuilder != null) {
-      return super.buildTransitions(context, animation, secondaryAnimation, child);
+      return super.buildTransitions(
+        context,
+        animation,
+        secondaryAnimation,
+        child,
+      );
     }
 
     if (animation.status == AnimationStatus.reverse) {
@@ -1350,7 +1604,10 @@ class CupertinoDialogRoute<T> extends RawDialogRoute<T> {
     }
     return FadeTransition(
       opacity: animation,
-      child: ScaleTransition(scale: animation.drive(_dialogScaleTween), child: child),
+      child: ScaleTransition(
+        scale: animation.drive(_dialogScaleTween),
+        child: child,
+      ),
     );
   }
 
@@ -1363,5 +1620,8 @@ class CupertinoDialogRoute<T> extends RawDialogRoute<T> {
   // The curve and initial scale values were mostly eyeballed from iOS, however
   // they reuse the same animation curve that was modeled after native page
   // transitions.
-  static final Tween<double> _dialogScaleTween = Tween<double>(begin: 1.3, end: 1.0);
+  static final Tween<double> _dialogScaleTween = Tween<double>(
+    begin: 1.3,
+    end: 1.0,
+  );
 }

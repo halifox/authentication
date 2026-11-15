@@ -9,9 +9,10 @@ import 'package:authentication/storage/database_provider.dart';
 import 'package:authentication/storage/encryption.dart';
 import 'package:authentication/widgets/glass_inputs.dart';
 import 'package:drift/native.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -118,7 +119,7 @@ void main() {
       ModalRoute.of(tester.element(field))!.settings.name,
       '/external-account',
     );
-    await tester.tap(find.byIcon(Icons.save));
+    await tester.tap(find.byIcon(CupertinoIcons.check_mark));
     await tester.pumpAndSettle();
     expect((await db.getAllConfigs()).single.account, 'user');
     await tester.pumpWidget(const SizedBox());
@@ -142,13 +143,13 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.byIcon(Icons.settings));
+    await tester.tap(find.byIcon(CupertinoIcons.gear));
     await tester.pumpAndSettle();
     links.add(
       'otpauth://totp/Example:user?secret=JBSWY3DPEHPK3PXP&issuer=Example',
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.byIcon(Icons.save));
+    await tester.tap(find.byIcon(CupertinoIcons.check_mark));
     await tester.pumpAndSettle();
     await tester.tap(find.text('OK'));
     await tester.pumpAndSettle();
@@ -169,12 +170,16 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [appDatabaseProvider.overrideWithValue(db)],
-        child: MaterialApp(
+        child: CupertinoApp(
           locale: const Locale('en'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: [
+            AppLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
           supportedLocales: AppLocalizations.supportedLocales,
           navigatorKey: key,
-          home: const Scaffold(body: Text('Origin')),
+          home: const CupertinoPageScaffold(child: Text('Origin')),
         ),
       ),
     );
@@ -184,12 +189,12 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.byIcon(Icons.save));
+    await tester.tap(find.byIcon(CupertinoIcons.check_mark));
     await tester.pumpAndSettle();
     final resultRoute = ModalRoute.of(tester.element(find.text('OK')))!;
     key.currentState!.push(
-      MaterialPageRoute<void>(
-        builder: (_) => const Scaffold(body: Text('Later page')),
+      CupertinoPageRoute<void>(
+        builder: (_) => const CupertinoPageScaffold(child: Text('Later page')),
       ),
     );
     await tester.pumpAndSettle();
@@ -212,9 +217,13 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [appDatabaseProvider.overrideWithValue(db)],
-        child: MaterialApp(
+        child: CupertinoApp(
           locale: const Locale('en'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: [
+            AppLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
           supportedLocales: AppLocalizations.supportedLocales,
           home: Builder(
             builder: (context) => AppButton(
@@ -239,13 +248,13 @@ void main() {
     );
     expect(pin, findsOneWidget);
     expect(tester.widget<AppTextField>(pin).obscureText, isTrue);
-    await tester.tap(find.byIcon(Icons.save));
+    await tester.tap(find.byIcon(CupertinoIcons.check_mark));
     await tester.pumpAndSettle();
     expect(await db.getAllConfigs(), isEmpty);
     await tester.tap(find.text('OK').last);
     await tester.pumpAndSettle();
     await tester.enterText(pin, '7586');
-    await tester.tap(find.byIcon(Icons.save));
+    await tester.tap(find.byIcon(CupertinoIcons.check_mark));
     await tester.pumpAndSettle();
     final account = (await db.getAllConfigs()).single;
     expect(account.type, 'yandex');
@@ -263,9 +272,13 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [appDatabaseProvider.overrideWithValue(db)],
-        child: MaterialApp(
+        child: CupertinoApp(
           locale: const Locale('en'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: [
+            AppLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
           supportedLocales: AppLocalizations.supportedLocales,
           home: Builder(
             builder: (context) => AppButton(
@@ -299,9 +312,13 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [appDatabaseProvider.overrideWithValue(db)],
-        child: MaterialApp(
+        child: CupertinoApp(
           locale: const Locale('en'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: [
+            AppLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
           supportedLocales: AppLocalizations.supportedLocales,
           home: Builder(
             builder: (context) => AppButton(
