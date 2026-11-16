@@ -9,6 +9,7 @@ Future<T?> showAppChoiceSheet<T>({
   required Map<T, String> options,
   T? value,
 }) async {
+  FocusManager.instance.primaryFocus?.unfocus();
   return GlassSheet.show<T>(
     context: context,
     quality: appGlassQuality,
@@ -29,15 +30,18 @@ Future<T?> showAppChoiceSheet<T>({
             ),
           ),
           for (final option in options.entries)
-            GlassListTile(
-              title: Text(option.value),
-              leading: Icon(
-                CupertinoIcons.check_mark,
-                color: value == option.key
-                    ? AppStyle.of(context).colorScheme.primary
-                    : CupertinoColors.transparent,
+            Semantics(
+              selected: value == option.key,
+              child: GlassListTile(
+                title: Text(option.value),
+                leading: Icon(
+                  CupertinoIcons.check_mark,
+                  color: value == option.key
+                      ? AppStyle.of(context).colorScheme.primary
+                      : CupertinoColors.transparent,
+                ),
+                onTap: () => Navigator.pop(sheetContext, option.key),
               ),
-              onTap: () => Navigator.pop(sheetContext, option.key),
             ),
           GlassListTile(
             title: Text(CupertinoLocalizations.of(context).cancelButtonLabel),
