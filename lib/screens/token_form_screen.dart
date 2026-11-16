@@ -133,168 +133,177 @@ class TokenFormScreen extends HookConsumerWidget {
                 );
               },
       ),
-      body: SizedBox.expand(
-        child: SingleChildScrollView(
-          physics: const BouncingScrollPhysics(
-            parent: AlwaysScrollableScrollPhysics(),
-          ),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 640),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  vertical: 8,
-                  horizontal: 16,
-                ),
-                child: Column(
-                  spacing: 16,
-                  children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Text(
-                          l10n.formIdentity,
-                          style: AppStyle.of(context).textTheme.titleMedium,
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.all(16),
-                          child: Column(
-                            spacing: 16,
-                            children: [
-                              _buildTextField(
-                                label: l10n.issuer,
-                                controller: issuerController,
-                                suffixIcon: _buildIcon(
-                                  context,
-                                  chosenIcon,
-                                  (newIcon) => icon.value = newIcon,
-                                ),
-                              ),
-                              _buildTextField(
-                                label: l10n.account,
-                                controller: accountController,
-                              ),
-                            ],
+      body: AdaptiveLiquidGlassLayer(
+        quality: appGlassQuality,
+        settings: LiquidGlassSettings(
+          glassColor: AppStyle.of(context).colorScheme.primary
+              .withValues(alpha: .08),
+          blur: 12,
+        ),
+        child: SizedBox.expand(
+          child: SingleChildScrollView(
+            physics: const BouncingScrollPhysics(
+              parent: AlwaysScrollableScrollPhysics(),
+            ),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 640),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 8,
+                    horizontal: 16,
+                  ),
+                  child: Column(
+                    spacing: 16,
+                    children: [
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text(
+                            l10n.formIdentity,
+                            style: AppStyle.of(context).textTheme.titleMedium,
                           ),
-                        ),
-                      ],
-                    ),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Text(
-                          l10n.formVerification,
-                          style: AppStyle.of(context).textTheme.titleMedium,
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.all(16),
-                          child: Column(
-                            spacing: 16,
-                            children: [
-                              _buildDropdown<String>(
-                                l10n.type,
-                                type.value,
-                                typeLabels,
-                                (value) {
-                                  type.value = value;
-                                  digitsController.text = switch (value) {
-                                    'steam' => '5',
-                                    'yandex' => '8',
-                                    _ => '6',
-                                  };
-                                  if (value == 'steam' || value == 'yandex')
-                                    periodController.text = '30';
-                                },
-                              ),
-                              _buildPasswordTextField(
-                                secretController,
-                                l10n.secret,
-                                obscureText,
-                                helperText: l10n.manualSecretHint,
-                              ),
-                              switch (type.value.toLowerCase()) {
-                                'totp' || 'hotp' => _buildDropdown<String>(
-                                  l10n.algorithm,
-                                  algorithm.value,
-                                  algorithmLabels,
-                                  (value) => algorithm.value = value,
-                                ),
-                                'motp' || 'yandex' => _buildPasswordTextField(
-                                  pinController,
-                                  expectedPinLength != null &&
-                                          type.value == 'yandex'
-                                      ? l10n.pinLengthRequired(
-                                          expectedPinLength!,
-                                        )
-                                      : l10n.pin,
-                                  obscurePin,
-                                ),
-                                String() => const SizedBox.shrink(),
-                              },
-                              Row(
-                                spacing: 16,
-                                children: [
-                                  Expanded(
-                                    child: _buildDigitsOnlyTextField(
-                                      digitsController,
-                                      l10n.digits,
-                                    ),
+                          const SizedBox(height: 12),
+                          GlassCard(
+                            child: Column(
+                              spacing: 16,
+                              children: [
+                                _buildTextField(
+                                  label: l10n.issuer,
+                                  controller: issuerController,
+                                  suffixIcon: _buildIcon(
+                                    context,
+                                    chosenIcon,
+                                    (newIcon) => icon.value = newIcon,
                                   ),
-                                  Expanded(
-                                    child: switch (type.value.toLowerCase()) {
-                                      'totp' ||
-                                      'motp' ||
-                                      'steam' ||
-                                      'yandex' => _buildDigitsOnlyTextField(
-                                        periodController,
-                                        l10n.period,
-                                        action: TextInputAction.done,
-                                      ),
-                                      'hotp' => _buildDigitsOnlyTextField(
-                                        counterController,
-                                        l10n.counter,
-                                        action: TextInputAction.done,
-                                      ),
-                                      String() => const SizedBox.shrink(),
-                                    },
-                                  ),
-                                ],
-                              ),
-                            ],
+                                ),
+                                _buildTextField(
+                                  label: l10n.account,
+                                  controller: accountController,
+                                ),
+                              ],
+                            ),
                           ),
-                        ),
-                      ],
-                    ),
-                    if (isSaved)
-                      AppGlassCard(
-                        child: Wrap(
-                          spacing: 8,
-                          runSpacing: 8,
-                          children: [
-                            AppButton(
-                              onPressed: busy
-                                  ? null
-                                  : () => assignAccountCategories(
-                                      context,
-                                      ref,
-                                      args.id,
-                                    ),
-                              icon: const Icon(CupertinoIcons.tag),
-                              prominent: false,
-                              child: Text(l10n.assignCategories),
-                            ),
-                            AppButton(
-                              onPressed: busy
-                                  ? null
-                                  : () => _showAccountQr(context, ref, args.id),
-                              icon: const Icon(CupertinoIcons.qrcode),
-                              prominent: false,
-                              child: Text(l10n.showSavedAccountQr),
-                            ),
-                          ],
-                        ),
+                        ],
                       ),
-                  ],
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text(
+                            l10n.formVerification,
+                            style: AppStyle.of(context).textTheme.titleMedium,
+                          ),
+                          const SizedBox(height: 12),
+                          GlassCard(
+                            child: Column(
+                              spacing: 16,
+                              children: [
+                                _buildDropdown<String>(
+                                  l10n.type,
+                                  type.value,
+                                  typeLabels,
+                                  (value) {
+                                    type.value = value;
+                                    digitsController.text = switch (value) {
+                                      'steam' => '5',
+                                      'yandex' => '8',
+                                      _ => '6',
+                                    };
+                                    if (value == 'steam' || value == 'yandex')
+                                      periodController.text = '30';
+                                  },
+                                ),
+                                _buildPasswordTextField(
+                                  secretController,
+                                  l10n.secret,
+                                  obscureText,
+                                  helperText: l10n.manualSecretHint,
+                                ),
+                                switch (type.value.toLowerCase()) {
+                                  'totp' || 'hotp' => _buildDropdown<String>(
+                                    l10n.algorithm,
+                                    algorithm.value,
+                                    algorithmLabels,
+                                    (value) => algorithm.value = value,
+                                  ),
+                                  'motp' || 'yandex' => _buildPasswordTextField(
+                                    pinController,
+                                    expectedPinLength != null &&
+                                            type.value == 'yandex'
+                                        ? l10n.pinLengthRequired(
+                                            expectedPinLength!,
+                                          )
+                                        : l10n.pin,
+                                    obscurePin,
+                                  ),
+                                  String() => const SizedBox.shrink(),
+                                },
+                                Row(
+                                  spacing: 16,
+                                  children: [
+                                    Expanded(
+                                      child: _buildDigitsOnlyTextField(
+                                        digitsController,
+                                        l10n.digits,
+                                      ),
+                                    ),
+                                    Expanded(
+                                      child: switch (type.value.toLowerCase()) {
+                                        'totp' ||
+                                        'motp' ||
+                                        'steam' ||
+                                        'yandex' => _buildDigitsOnlyTextField(
+                                          periodController,
+                                          l10n.period,
+                                          action: TextInputAction.done,
+                                        ),
+                                        'hotp' => _buildDigitsOnlyTextField(
+                                          counterController,
+                                          l10n.counter,
+                                          action: TextInputAction.done,
+                                        ),
+                                        String() => const SizedBox.shrink(),
+                                      },
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                      if (isSaved)
+                        AppGlassCard(
+                          child: Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: [
+                              AppButton(
+                                onPressed: busy
+                                    ? null
+                                    : () => assignAccountCategories(
+                                        context,
+                                        ref,
+                                        args.id,
+                                      ),
+                                icon: const Icon(CupertinoIcons.tag),
+                                prominent: false,
+                                child: Text(l10n.assignCategories),
+                              ),
+                              AppButton(
+                                onPressed: busy
+                                    ? null
+                                    : () =>
+                                          _showAccountQr(context, ref, args.id),
+                                icon: const Icon(CupertinoIcons.qrcode),
+                                prominent: false,
+                                child: Text(l10n.showSavedAccountQr),
+                              ),
+                            ],
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -451,6 +460,12 @@ class TokenFormScreen extends HookConsumerWidget {
   }) {
     return AppTextField(
       glass: true,
+      prefixIcon: Icon(
+        suffixIcon != null
+            ? CupertinoIcons.building_2_fill
+            : CupertinoIcons.person,
+        size: 20,
+      ),
       controller: controller,
       label: label,
       suffixIcon: suffixIcon,
@@ -464,6 +479,7 @@ class TokenFormScreen extends HookConsumerWidget {
     String? helperText,
   }) => AppTextField(
     glass: true,
+    prefixIcon: const Icon(CupertinoIcons.lock, size: 20),
     helperText: helperText,
     controller: controller,
     obscureText: obscureText.value,

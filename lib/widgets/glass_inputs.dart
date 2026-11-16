@@ -38,6 +38,7 @@ class AppTextField extends StatelessWidget {
     this.sensitive = false,
     this.autofocus = false,
     this.glass = false,
+    this.prefixIcon,
     this.keyboardType,
     this.textInputAction = TextInputAction.next,
     this.maxLength,
@@ -60,6 +61,7 @@ class AppTextField extends StatelessWidget {
   final bool sensitive;
   final bool autofocus;
   final bool glass;
+  final Widget? prefixIcon;
   final TextInputType? keyboardType;
   final TextInputAction textInputAction;
   final int? maxLength;
@@ -75,6 +77,8 @@ class AppTextField extends StatelessWidget {
     child: Semantics(
       label: label,
       child: GlassTextField(
+        placeholder: '$label…',
+        prefixIcon: prefixIcon,
         controller: controller,
         focusNode: focusNode,
         enabled: enabled,
@@ -103,8 +107,7 @@ class AppTextField extends StatelessWidget {
                 child: suffixIcon,
               ),
         surfaceStyle: glass ? GlassSurfaceStyle.glass : GlassSurfaceStyle.solid,
-        useOwnLayer: glass,
-        quality: glass ? appGlassQuality : null,
+        useOwnLayer: false,
         minHeight: 52,
         textStyle: AppStyle.of(context).textTheme.bodyLarge,
         onChanged: onChanged,
@@ -197,8 +200,7 @@ class AppPickerField<T> extends StatelessWidget {
       value: options[value],
       semanticLabel: label,
       surfaceStyle: GlassSurfaceStyle.glass,
-      useOwnLayer: true,
-      quality: appGlassQuality,
+      useOwnLayer: false,
       onTap: () async {
         final selection = await showAppChoiceSheet<T>(
           context: context,

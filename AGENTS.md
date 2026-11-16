@@ -43,7 +43,7 @@
 - 顶部栏沿用 `CustomAppBar`，高度 56、紧凑标题 17 号半粗体；浮动圆形按钮触控区至少 44×44。列表页面使用 `AppPageScrollView` / `AppPageList`，由同一个滚动控制器驱动大标题收起，并保留工具栏的滚动避让空间。
 - 内容表面使用应用语义色 `surfaceContainerLow` / `onSurface`，次级信息使用 `onSurfaceVariant`；图标色块使用 `primary` / `onPrimary`。验证码数字块使用 `tertiary` / `onTertiary`。
 - 验证码使用 VarelaRound 粗体和独立圆角数字块；其他文字遵循系统主题字体。服务名称、次级账号文字、操作图标保持清晰层级。
-- 表单使用 `GlassFormField`、`GlassTextField` 和 `GlassPicker`，实色卡片内的输入井使用 `GlassSurfaceStyle.solid`；独立账户表单使用玻璃输入框和选择器的自有图层，不再套实色分组卡片，字段间距通常为 16；敏感字段提供至少 44×44 的显示/隐藏操作及明确语义。搜索使用 `GlassSearchBar`；一级底部使用 `GlassTabBar.searchable`，展开后浏览分类，聚焦后显示可复用、删除与清空的本地搜索历史，提交后进入独立结果页。历史加密存储、最多 20 条、不纳入备份。设置选项和开关使用统一的分组列表行，选项在可滚动的玻璃操作面板中选择。
+- 表单使用 `GlassFormField`、`GlassTextField` 和 `GlassPicker`，实色卡片内的输入井使用 `GlassSurfaceStyle.solid`；账户表单采用官方 Input Form 示例的共享 `AdaptiveLiquidGlassLayer`、`GlassCard` 与 `GlassFormField` 组合，内部玻璃输入框和选择器继承共享图层，字段间距通常为 16；敏感字段提供至少 44×44 的显示/隐藏操作及明确语义。搜索使用 `GlassSearchBar`；一级底部使用 `GlassTabBar.searchable`，展开后浏览分类，聚焦后显示可复用、删除与清空的本地搜索历史，提交后进入独立结果页。历史加密存储、最多 20 条、不纳入备份。设置选项和开关使用统一的分组列表行，选项在可滚动的玻璃操作面板中选择。
 - 列表根据可用宽度响应式排列，使用弹性滚动及安全区域；页面转场延续现有 Cupertino 风格。
 - 操作反馈使用可滚动的 `GlassSheet`、`GlassDialog` 和 `GlassToast`，保留确认、取消与返回结果；折射面板内的持续按钮使用透明样式，避免重复折射。
 - 改动界面时运行 `test/no_material_ui_test.dart`，涉及启动、解锁、相机、拖动或安全遮挡时同时验证相关状态的无 Material 组件树断言。新增页面覆盖加载、空状态、错误、取消和成功反馈，适配深浅色、不同屏幕尺寸、无障碍语义及系统文字缩放。新增用户可见文案纳入现有本地化体系，缺失翻译使用明确的回退规则。
