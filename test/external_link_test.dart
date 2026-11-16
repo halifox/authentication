@@ -119,7 +119,9 @@ void main() {
       ModalRoute.of(tester.element(field))!.settings.name,
       '/external-account',
     );
-    await tester.tap(find.byIcon(CupertinoIcons.check_mark));
+    await tester.ensureVisible(find.text('Save'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
     expect((await db.getAllConfigs()).single.account, 'user');
     await tester.pumpWidget(const SizedBox());
@@ -149,7 +151,9 @@ void main() {
       'otpauth://totp/Example:user?secret=JBSWY3DPEHPK3PXP&issuer=Example',
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.byIcon(CupertinoIcons.check_mark));
+    await tester.ensureVisible(find.text('Save'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('OK'));
     await tester.pumpAndSettle();
@@ -189,7 +193,9 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.byIcon(CupertinoIcons.check_mark));
+    await tester.ensureVisible(find.text('Save'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
     final resultRoute = ModalRoute.of(tester.element(find.text('OK')))!;
     key.currentState!.push(
@@ -248,13 +254,17 @@ void main() {
     );
     expect(pin, findsOneWidget);
     expect(tester.widget<AppTextField>(pin).obscureText, isTrue);
-    await tester.tap(find.byIcon(CupertinoIcons.check_mark));
+    await tester.ensureVisible(find.text('Save'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
     expect(await db.getAllConfigs(), isEmpty);
     await tester.tap(find.text('OK').last);
     await tester.pumpAndSettle();
     await tester.enterText(pin, '7586');
-    await tester.tap(find.byIcon(CupertinoIcons.check_mark));
+    await tester.ensureVisible(find.text('Save'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
     final account = (await db.getAllConfigs()).single;
     expect(account.type, 'yandex');

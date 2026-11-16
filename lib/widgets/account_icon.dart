@@ -6,9 +6,15 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 class AccountIcon extends StatelessWidget {
-  const AccountIcon({required this.icon, super.key, this.size = 28});
+  const AccountIcon({
+    required this.icon,
+    super.key,
+    this.size = 28,
+    this.color,
+  });
   final String icon;
   final double size;
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
@@ -46,7 +52,7 @@ class AccountIcon extends StatelessWidget {
       width: size,
       height: size,
       colorFilter: ColorFilter.mode(
-        AppStyle.of(context).colorScheme.onPrimary,
+        color ?? AppStyle.of(context).colorScheme.onPrimary,
         BlendMode.srcIn,
       ),
     );

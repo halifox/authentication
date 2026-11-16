@@ -135,7 +135,9 @@ void main() {
       await tester.enterText(finder, field.value);
       await tester.pumpAndSettle();
     }
-    await tester.tap(find.byIcon(CupertinoIcons.check_mark));
+    await tester.ensureVisible(find.text('Save'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
     expect((await db.getAllConfigs()).single.icon, 'assets/icons/github.svg');
     await tester.pumpWidget(const SizedBox());
@@ -203,7 +205,9 @@ void main() {
     await tester.tap(find.text('Choose Google'));
     await tester.pumpAndSettle();
     await fill('Issuer', 'GitHub Services');
-    await tester.tap(find.byIcon(CupertinoIcons.check_mark));
+    await tester.ensureVisible(find.text('Save'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
     expect((await db.getAllConfigs()).single.icon, 'assets/icons/google.svg');
     await tester.pumpWidget(const SizedBox());

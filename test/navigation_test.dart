@@ -82,7 +82,9 @@ void main() {
       find.widgetWithText(AppTextField, 'Secret'),
       'JBSWY3DPEHPK3PXP',
     );
-    await tester.tap(find.byIcon(CupertinoIcons.check_mark));
+    await tester.ensureVisible(find.text('Save'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('OK'));
     await tester.pumpAndSettle();

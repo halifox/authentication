@@ -76,51 +76,74 @@ class AppTextField extends StatelessWidget {
     helperText: helperText,
     child: Semantics(
       label: label,
-      child: GlassTextField(
-        placeholder: '$label…',
-        prefixIcon: prefixIcon,
-        controller: controller,
-        focusNode: focusNode,
-        enabled: enabled,
-        autofocus: autofocus,
-        obscureText: obscureText,
-        keyboardType:
-            keyboardType ??
-            (sensitive ? TextInputType.visiblePassword : TextInputType.text),
-        textInputAction: textInputAction,
-        maxLength: maxLength,
-        inputFormatters: inputFormatters,
-        suffixIcon: onSuffixTap == null
-            ? suffixIcon
-            : GlassButton.custom(
-                onTap: onSuffixTap!,
-                enabled: enabled,
-                width: 44,
-                height: 44,
-                style: GlassButtonStyle.transparent,
-                quality: appGlassQuality,
-                label:
-                    suffixTooltip ??
-                    (obscureText
-                        ? AppLocalizations.of(context)!.revealPassword
-                        : AppLocalizations.of(context)!.hidePassword),
-                child: suffixIcon,
-              ),
-        surfaceStyle: glass ? GlassSurfaceStyle.glass : GlassSurfaceStyle.solid,
-        useOwnLayer: false,
-        minHeight: 52,
-        textStyle: AppStyle.of(context).textTheme.bodyLarge,
-        onChanged: onChanged,
-        onSubmitted:
-            onSubmitted ??
-            (_) {
-              if (textInputAction == TextInputAction.next) {
-                FocusScope.of(context).nextFocus();
-              } else {
-                FocusScope.of(context).unfocus();
-              }
-            },
-      ),
+      child: glass && sensitive
+          ? GlassPasswordField(
+              controller: controller,
+              focusNode: focusNode,
+              placeholder: '$label…',
+              enabled: enabled,
+              autofocus: autofocus,
+              textInputAction: textInputAction,
+              inputFormatters: inputFormatters,
+              showPasswordSemanticLabel: AppLocalizations.of(context)!
+                  .revealPassword,
+              hidePasswordSemanticLabel: AppLocalizations.of(context)!
+                  .hidePassword,
+              onChanged: onChanged,
+              onSubmitted:
+                  onSubmitted ?? (_) => FocusScope.of(context).nextFocus(),
+            )
+          : GlassTextField(
+              placeholder: '$label…',
+              prefixIcon: prefixIcon,
+              controller: controller,
+              focusNode: focusNode,
+              enabled: enabled,
+              autofocus: autofocus,
+              obscureText: obscureText,
+              keyboardType:
+                  keyboardType ??
+                  (sensitive
+                      ? TextInputType.visiblePassword
+                      : TextInputType.text),
+              textInputAction: textInputAction,
+              maxLength: maxLength,
+              inputFormatters: inputFormatters,
+              suffixIcon: onSuffixTap == null
+                  ? suffixIcon
+                  : GlassButton.custom(
+                      onTap: onSuffixTap!,
+                      enabled: enabled,
+                      width: 44,
+                      height: 44,
+                      style: GlassButtonStyle.transparent,
+                      quality: appGlassQuality,
+                      label:
+                          suffixTooltip ??
+                          (obscureText
+                              ? AppLocalizations.of(context)!.revealPassword
+                              : AppLocalizations.of(context)!.hidePassword),
+                      child: suffixIcon,
+                    ),
+              surfaceStyle: glass
+                  ? GlassSurfaceStyle.glass
+                  : GlassSurfaceStyle.solid,
+              useOwnLayer: false,
+              minHeight: glass ? null : 52,
+              textStyle: glass
+                  ? null
+                  : AppStyle.of(context).textTheme.bodyLarge,
+              onChanged: onChanged,
+              onSubmitted:
+                  onSubmitted ??
+                  (_) {
+                    if (textInputAction == TextInputAction.next) {
+                      FocusScope.of(context).nextFocus();
+                    } else {
+                      FocusScope.of(context).unfocus();
+                    }
+                  },
+            ),
     ),
   );
 }

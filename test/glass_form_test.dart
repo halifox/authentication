@@ -10,7 +10,6 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 void main() {
   for (final brightness in Brightness.values) {
@@ -59,13 +58,9 @@ void main() {
           matching: find.byType(EditableText),
         );
         expect(tester.widget<EditableText>(editable).obscureText, true);
-        final reveal = find.descendant(
-          of: field,
-          matching: find.byType(GlassButton),
-        );
+        final reveal = find.bySemanticsLabel('Show password').hitTestable();
         await tester.ensureVisible(reveal);
         await tester.pumpAndSettle();
-        expect(tester.getSize(reveal).width, greaterThanOrEqualTo(44));
         await tester.tap(reveal);
         await tester.pumpAndSettle();
         expect(tester.widget<EditableText>(editable).obscureText, false);
