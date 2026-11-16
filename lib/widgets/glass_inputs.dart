@@ -37,6 +37,7 @@ class AppTextField extends StatelessWidget {
     this.obscureText = false,
     this.sensitive = false,
     this.autofocus = false,
+    this.glass = false,
     this.keyboardType,
     this.textInputAction = TextInputAction.next,
     this.maxLength,
@@ -58,6 +59,7 @@ class AppTextField extends StatelessWidget {
   final bool obscureText;
   final bool sensitive;
   final bool autofocus;
+  final bool glass;
   final TextInputType? keyboardType;
   final TextInputAction textInputAction;
   final int? maxLength;
@@ -100,7 +102,9 @@ class AppTextField extends StatelessWidget {
                         : AppLocalizations.of(context)!.hidePassword),
                 child: suffixIcon,
               ),
-        surfaceStyle: GlassSurfaceStyle.solid,
+        surfaceStyle: glass ? GlassSurfaceStyle.glass : GlassSurfaceStyle.solid,
+        useOwnLayer: glass,
+        quality: glass ? appGlassQuality : null,
         minHeight: 52,
         textStyle: AppStyle.of(context).textTheme.bodyLarge,
         onChanged: onChanged,
@@ -192,7 +196,9 @@ class AppPickerField<T> extends StatelessWidget {
     child: GlassPicker(
       value: options[value],
       semanticLabel: label,
-      surfaceStyle: GlassSurfaceStyle.solid,
+      surfaceStyle: GlassSurfaceStyle.glass,
+      useOwnLayer: true,
+      quality: appGlassQuality,
       onTap: () async {
         final selection = await showAppChoiceSheet<T>(
           context: context,

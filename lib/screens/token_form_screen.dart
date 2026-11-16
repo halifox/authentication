@@ -149,9 +149,13 @@ class TokenFormScreen extends HookConsumerWidget {
                 child: Column(
                   spacing: 16,
                   children: [
-                    AppGlassGroup(
-                      header: Text(l10n.formIdentity),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
+                        Text(
+                          l10n.formIdentity,
+                          style: AppStyle.of(context).textTheme.titleMedium,
+                        ),
                         Padding(
                           padding: const EdgeInsets.all(16),
                           child: Column(
@@ -175,9 +179,13 @@ class TokenFormScreen extends HookConsumerWidget {
                         ),
                       ],
                     ),
-                    AppGlassGroup(
-                      header: Text(l10n.formVerification),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
+                        Text(
+                          l10n.formVerification,
+                          style: AppStyle.of(context).textTheme.titleMedium,
+                        ),
                         Padding(
                           padding: const EdgeInsets.all(16),
                           child: Column(
@@ -425,6 +433,7 @@ class TokenFormScreen extends HookConsumerWidget {
     TextInputAction action = TextInputAction.next,
   }) {
     return AppTextField(
+      glass: true,
       textInputAction: action,
       controller: controller,
       keyboardType: TextInputType.number,
@@ -441,6 +450,7 @@ class TokenFormScreen extends HookConsumerWidget {
     Widget? suffixIcon,
   }) {
     return AppTextField(
+      glass: true,
       controller: controller,
       label: label,
       suffixIcon: suffixIcon,
@@ -453,6 +463,7 @@ class TokenFormScreen extends HookConsumerWidget {
     ValueNotifier<bool> obscureText, {
     String? helperText,
   }) => AppTextField(
+    glass: true,
     helperText: helperText,
     controller: controller,
     obscureText: obscureText.value,
