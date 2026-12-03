@@ -158,99 +158,94 @@ class CategoriesScreen extends ConsumerWidget {
                   return Padding(
                     key: ValueKey(category.id),
                     padding: const EdgeInsets.only(bottom: 16),
-                    child: AppGlassCard(
-                      padding: EdgeInsets.zero,
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: GlassListTile(
-                              leading: Icon(
-                                category.isDefault
-                                    ? CupertinoIcons.folder_fill
-                                    : CupertinoIcons.folder,
-                                color: style.colorScheme.primary,
+                    child: AppGlassGroup(
+                      children: [
+                        AppGlassListTile(
+                          label: category.name,
+                          icon: category.isDefault
+                              ? CupertinoIcons.folder_fill
+                              : CupertinoIcons.folder,
+                          muted: busy,
+                          subtitle: category.isDefault || memberships.hasValue
+                              ? Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    if (category.isDefault)
+                                      Text(l10n.categoryDefault),
+                                    if (memberships.hasValue)
+                                      Text(
+                                        l10n.searchAccountCount(
+                                          counts[category.id] ?? 0,
+                                        ),
+                                      ),
+                                  ],
+                                )
+                              : null,
+                          trailing: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              AppMenuButton<int>(
+                                inContent: true,
+                                icon: CupertinoIcons.ellipsis,
+                                tooltip: l10n.categoryActions,
+                                onSelected: busy
+                                    ? null
+                                    : (action) async {
+                                        switch (action) {
+                                          case 0:
+                                            await edit(category);
+                                          case 1:
+                                            await execute(
+                                              () => ref
+                                                  .read(
+                                                    categoryOperationsProvider
+                                                        .notifier,
+                                                  )
+                                                  .setDefault(
+                                                    category.isDefault
+                                                        ? null
+                                                        : category.id,
+                                                  ),
+                                            );
+                                          case 2:
+                                            await delete(category);
+                                          case 3:
+                                            await assignCategoryAccounts(
+                                              context,
+                                              ref,
+                                              category,
+                                            );
+                                        }
+                                      },
+                                options: {
+                                  0: l10n.categoryRename,
+                                  1: category.isDefault
+                                      ? l10n.categoryClearDefault
+                                      : l10n.categorySetDefault,
+                                  3: l10n.assignAccounts,
+                                  2: l10n.categoryDelete,
+                                },
                               ),
-                              title: Text(category.name),
-                              titleStyle: style.textTheme.titleMedium,
-                              subtitle:
-                                  category.isDefault || memberships.hasValue
-                                  ? Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        if (category.isDefault)
-                                          Text(l10n.categoryDefault),
-                                        if (memberships.hasValue)
-                                          Text(
-                                            l10n.searchAccountCount(
-                                              counts[category.id] ?? 0,
-                                            ),
-                                          ),
-                                      ],
-                                    )
-                                  : null,
-                            ),
-                          ),
-                          AppMenuButton<int>(
-                            inContent: true,
-                            icon: CupertinoIcons.ellipsis,
-                            tooltip: l10n.categoryActions,
-                            onSelected: busy
-                                ? null
-                                : (action) async {
-                                    switch (action) {
-                                      case 0:
-                                        await edit(category);
-                                      case 1:
-                                        await execute(
-                                          () => ref
-                                              .read(
-                                                categoryOperationsProvider
-                                                    .notifier,
-                                              )
-                                              .setDefault(
-                                                category.isDefault
-                                                    ? null
-                                                    : category.id,
-                                              ),
-                                        );
-                                      case 2:
-                                        await delete(category);
-                                      case 3:
-                                        await assignCategoryAccounts(
-                                          context,
-                                          ref,
-                                          category,
-                                        );
-                                    }
-                                  },
-                            options: {
-                              0: l10n.categoryRename,
-                              1: category.isDefault
-                                  ? l10n.categoryClearDefault
-                                  : l10n.categorySetDefault,
-                              3: l10n.assignAccounts,
-                              2: l10n.categoryDelete,
-                            },
-                          ),
-                          ReorderableDragStartListener(
-                            index: index,
-                            enabled: !busy,
-                            child: AppTooltip(
-                              message: l10n.dragToReorder,
-                              child: SizedBox(
-                                width: 48,
-                                height: 48,
-                                child: Icon(
-                                  CupertinoIcons.line_horizontal_3,
-                                  color: style.colorScheme.onSurfaceVariant,
-                                  size: 18,
+                              ReorderableDragStartListener(
+                                index: index,
+                                enabled: !busy,
+                                child: AppTooltip(
+                                  message: l10n.dragToReorder,
+                                  child: SizedBox(
+                                    width: 48,
+                                    height: 48,
+                                    child: Icon(
+                                      CupertinoIcons.line_horizontal_3,
+                                      color: style.colorScheme.onSurfaceVariant,
+                                      size: 18,
+                                    ),
+                                  ),
                                 ),
                               ),
-                            ),
+                            ],
                           ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
                   );
                 },

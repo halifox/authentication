@@ -131,31 +131,25 @@ class TokenListScreen extends HookConsumerWidget {
                   AppGlassGroup(
                     children: [
                       if (autoBackupFailed)
-                        GlassListTile(
-                          leading: Icon(
-                            CupertinoIcons.exclamationmark_circle,
-                            color: style.colorScheme.error,
-                          ),
-                          title: Text(
-                            autoBackupStatus ==
-                                    AutomaticBackupStatus.configurationFailed
-                                ? l10n.autoBackupConfigFailed
-                                : l10n.autoBackupFailed,
-                          ),
-                          trailing: GlassListTile.chevron,
+                        AppGlassListTile(
+                          icon: CupertinoIcons.exclamationmark_circle,
+                          iconColor: style.colorScheme.error,
+                          label:
+                              autoBackupStatus ==
+                                  AutomaticBackupStatus.configurationFailed
+                              ? l10n.autoBackupConfigFailed
+                              : l10n.autoBackupFailed,
+                          showChevron: true,
                           onTap: () => Navigator.pushNamed(
                             context,
                             AppRoutes.automaticBackup,
                           ),
                         ),
                       if (backupReminders && backupNeeded)
-                        GlassListTile(
-                          leading: Icon(
-                            CupertinoIcons.arrow_down_doc,
-                            color: style.colorScheme.primary,
-                          ),
-                          title: Text(l10n.backupReminderMessage),
-                          trailing: GlassListTile.chevron,
+                        AppGlassListTile(
+                          icon: CupertinoIcons.arrow_down_doc,
+                          label: l10n.backupReminderMessage,
+                          showChevron: true,
                           onTap: () => Navigator.pushNamed(
                             context,
                             AppRoutes.exportFile,

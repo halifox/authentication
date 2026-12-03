@@ -107,16 +107,16 @@ class IconSelectionScreen extends ConsumerWidget {
                 ),
                 AppGlassGroup(
                   children: [
-                    GlassListTile(
-                      leading: const Icon(CupertinoIcons.photo_on_rectangle),
-                      title: Text(l10n.chooseCustomIcon),
-                      trailing: GlassListTile.chevron,
+                    AppGlassListTile(
+                      icon: CupertinoIcons.photo_on_rectangle,
+                      label: l10n.chooseCustomIcon,
+                      showChevron: !busy,
                       onTap: busy ? null : () => _chooseImage(context, ref),
                     ),
-                    GlassListTile(
-                      leading: const Icon(CupertinoIcons.arrow_up_doc),
-                      title: Text(l10n.importIconPack),
-                      trailing: GlassListTile.chevron,
+                    AppGlassListTile(
+                      icon: CupertinoIcons.arrow_up_doc,
+                      label: l10n.importIconPack,
+                      showChevron: !busy,
                       onTap: busy ? null : () => _importPack(context, ref),
                     ),
                   ],
@@ -144,50 +144,81 @@ class IconSelectionScreen extends ConsumerWidget {
                 ];
                 return SliverMainAxisGroup(
                   slivers: [
-                    for (final (pack: pack, icons: entries) in matchingPacks)
-                      if (entries.isNotEmpty)
-                        SliverPadding(
-                          padding: const EdgeInsets.only(bottom: 16),
-                          sliver: SliverToBoxAdapter(
-                            child: GlassDisclosureGroup.standalone(
-                              key: ValueKey((pack.name, query)),
-                              surfaceStyle: GlassSurfaceStyle.solid,
-                              color: style.colorScheme.surfaceContainerLow,
-                              title: Text(pack.name),
-                              subtitle: pack.description.isEmpty
-                                  ? null
-                                  : Text(pack.description),
-                              leading: const Icon(CupertinoIcons.folder),
-                              initiallyExpanded: query.isNotEmpty,
-                              trailing: AppBarIconButton(
-                                inContent: true,
-                                tooltip: l10n.delete,
-                                onPressed: busy
-                                    ? null
-                                    : () =>
-                                          _deletePack(context, ref, pack.name),
-                                icon: CupertinoIcons.trash,
-                              ),
-                              children: [
-                                Wrap(
-                                  spacing: 8,
-                                  runSpacing: 8,
-                                  children: [
-                                    for (final entry in entries)
-                                      SizedBox(
-                                        width: 80,
-                                        height: itemHeight,
-                                        child: iconOption(
-                                          entry.key,
-                                          entry.value,
+                    if (matchingPacks.any((entry) => entry.icons.isNotEmpty))
+                      SliverPadding(
+                        padding: const EdgeInsets.only(bottom: 16),
+                        sliver: SliverToBoxAdapter(
+                          child: AppGlassGroup(
+                            children: [
+                              for (final (pack: pack, icons: entries)
+                                  in matchingPacks)
+                                if (entries.isNotEmpty)
+                                  GlassDisclosureGroup(
+                                    key: ValueKey((pack.name, query)),
+                                    title: Text(pack.name),
+                                    initiallyExpanded: query.isNotEmpty,
+                                    headerBuilder:
+                                        (
+                                          context,
+                                          expanded,
+                                          toggle,
+                                        ) => AppGlassListTile(
+                                          label: pack.name,
+                                          icon: CupertinoIcons.folder,
+                                          subtitle: pack.description.isEmpty
+                                              ? null
+                                              : Text(pack.description),
+                                          onTap: toggle,
+                                          trailing: Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              AppBarIconButton(
+                                                inContent: true,
+                                                tooltip: l10n.delete,
+                                                onPressed: busy
+                                                    ? null
+                                                    : () => _deletePack(
+                                                        context,
+                                                        ref,
+                                                        pack.name,
+                                                      ),
+                                                icon: CupertinoIcons.trash,
+                                              ),
+                                              if (expanded)
+                                                Icon(
+                                                  CupertinoIcons.chevron_down,
+                                                  color: style
+                                                      .colorScheme
+                                                      .onSurfaceVariant,
+                                                  size: 14,
+                                                )
+                                              else
+                                                GlassListTile.chevron,
+                                            ],
+                                          ),
                                         ),
+                                    children: [
+                                      Wrap(
+                                        spacing: 8,
+                                        runSpacing: 8,
+                                        children: [
+                                          for (final entry in entries)
+                                            SizedBox(
+                                              width: 80,
+                                              height: itemHeight,
+                                              child: iconOption(
+                                                entry.key,
+                                                entry.value,
+                                              ),
+                                            ),
+                                        ],
                                       ),
-                                  ],
-                                ),
-                              ],
-                            ),
+                                    ],
+                                  ),
+                            ],
                           ),
                         ),
+                      ),
                     if (builtIn.isNotEmpty)
                       SliverGrid.builder(
                         gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(

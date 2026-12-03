@@ -46,10 +46,10 @@ class AboutScreen extends StatelessWidget {
                   'https://github.com/halifox/authentication',
                 ),
               ),
-              GlassListTile(
-                leading: const Icon(CupertinoIcons.doc_text),
-                title: Text(l10n.openSourceLicenses),
-                trailing: const Icon(CupertinoIcons.chevron_right, size: 16),
+              AppGlassListTile(
+                icon: CupertinoIcons.doc_text,
+                label: l10n.openSourceLicenses,
+                showChevron: true,
                 onTap: () => Navigator.of(context).push(
                   CupertinoPageRoute<void>(
                     builder: (_) => const LicensesScreen(),
@@ -144,11 +144,24 @@ class MigrationGuideScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final style = AppStyle.of(context);
     final guides = [
-      (title: 'Google Authenticator', body: l10n.googleGuide),
-      (title: 'Authy', body: l10n.authyGuide),
-      (title: 'Steam', body: l10n.steamGuide),
-      (title: 'Blizzard', body: l10n.blizzardGuide),
+      (
+        title: 'Google Authenticator',
+        body: l10n.googleGuide,
+        icon: CupertinoIcons.qrcode,
+      ),
+      (
+        title: 'Authy',
+        body: l10n.authyGuide,
+        icon: CupertinoIcons.person_crop_circle,
+      ),
+      (title: 'Steam', body: l10n.steamGuide, icon: CupertinoIcons.lock),
+      (
+        title: 'Blizzard',
+        body: l10n.blizzardGuide,
+        icon: CupertinoIcons.shield,
+      ),
     ];
     return AppScaffold(
       largeTitle: true,
@@ -159,20 +172,21 @@ class MigrationGuideScreen extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(8, 0, 8, 16),
             child: Text(
               l10n.migrationGuideIntro,
-              style: AppStyle.of(context).textTheme.bodyLarge,
+              style: style.textTheme.bodyLarge,
             ),
           ),
           AppGlassGroup(
             children: [
               for (final guide in guides)
-                GlassDisclosureGroup(
+                _guideDisclosure(
                   key: ValueKey(guide.title),
-                  title: Text(guide.title),
+                  title: guide.title,
+                  icon: guide.icon,
                   childrenPadding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
                   children: [
                     AppSelectableText(
                       guide.body,
-                      style: AppStyle.of(context).textTheme.bodyLarge,
+                      style: style.textTheme.bodyLarge,
                     ),
                   ],
                 ),
@@ -184,6 +198,32 @@ class MigrationGuideScreen extends StatelessWidget {
   }
 }
 
+Widget _guideDisclosure({
+  required Key key,
+  required String title,
+  required IconData icon,
+  required EdgeInsetsGeometry childrenPadding,
+  required List<Widget> children,
+}) => GlassDisclosureGroup(
+  key: key,
+  title: Text(title),
+  headerBuilder: (context, expanded, toggle) => AppGlassListTile(
+    label: title,
+    icon: icon,
+    onTap: toggle,
+    showChevron: !expanded,
+    trailing: expanded
+        ? Icon(
+            CupertinoIcons.chevron_down,
+            size: 16,
+            color: AppStyle.of(context).colorScheme.onSurfaceVariant,
+          )
+        : null,
+  ),
+  childrenPadding: childrenPadding,
+  children: children,
+);
+
 final licensesProvider = FutureProvider.autoDispose<List<LicenseEntry>>(
   (ref) => LicenseRegistry.licenses.toList(),
 );
@@ -194,6 +234,8 @@ class LicensesScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
+    // Keep offscreen license sections lazy while grouping their visible rows.
+    const licensesPerSection = 12;
     return AppScaffold(
       largeTitle: true,
       appBar: CustomAppBar(title: l10n.openSourceLicenses),
@@ -224,18 +266,29 @@ class LicensesScreen extends ConsumerWidget {
                   ),
                 ),
                 data: (entries) => SliverList.builder(
-                  itemCount: entries.length,
+                  itemCount:
+                      (entries.length + licensesPerSection - 1) ~/
+                      licensesPerSection,
                   itemBuilder: (context, index) => Padding(
                     padding: const EdgeInsets.only(bottom: 16),
-                    child: GlassDisclosureGroup.standalone(
-                      surfaceStyle: GlassSurfaceStyle.solid,
-                      title: Text(entries[index].packages.join(', ')),
-                      childrenPadding: const EdgeInsets.all(16),
+                    child: AppGlassGroup(
                       children: [
-                        for (final paragraph in entries[index].paragraphs)
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: 12),
-                            child: AppSelectableText(paragraph.text),
+                        for (final entry
+                            in entries
+                                .skip(index * licensesPerSection)
+                                .take(licensesPerSection))
+                          _guideDisclosure(
+                            key: ObjectKey(entry),
+                            title: entry.packages.join(', '),
+                            icon: CupertinoIcons.doc_text,
+                            childrenPadding: const EdgeInsets.all(16),
+                            children: [
+                              for (final paragraph in entry.paragraphs)
+                                Padding(
+                                  padding: const EdgeInsets.only(bottom: 12),
+                                  child: AppSelectableText(paragraph.text),
+                                ),
+                            ],
                           ),
                       ],
                     ),

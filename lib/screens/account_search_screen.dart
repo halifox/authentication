@@ -185,23 +185,10 @@ class AccountSearchScreen extends ConsumerWidget {
                     header: Text(l10n.recentSearches),
                     children: [
                       for (final query in matches)
-                        GlassListTile(
-                          title: Text(
-                            query,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          leading: Icon(
-                            CupertinoIcons.arrow_up_left,
-                            color: style.colorScheme.onSurfaceVariant,
-                          ),
-                          contentPadding: const EdgeInsetsDirectional.only(
-                            start: 16,
-                            end: 8,
-                            top: 4,
-                            bottom: 4,
-                          ),
-                          titleStyle: style.textTheme.bodyLarge,
+                        AppGlassListTile(
+                          label: query,
+                          icon: CupertinoIcons.arrow_up_left,
+                          maxLines: 2,
                           onTap: busy ? null : () => onQuerySelected(query),
                           trailing: AppBarIconButton(
                             inContent: true,
@@ -250,10 +237,9 @@ class AccountSearchScreen extends ConsumerWidget {
                     for (final category in categories.value!)
                       (category.id, category.name, CupertinoIcons.folder),
                   ])
-                    GlassListTile(
-                      leading: Icon(icon, color: style.colorScheme.primary),
-                      title: Text(name),
-                      titleStyle: style.textTheme.titleMedium,
+                    AppGlassListTile(
+                      icon: icon,
+                      label: name,
                       subtitle: Text(
                         l10n.searchAccountCount(
                           accounts.value!.where((account) {
@@ -266,10 +252,7 @@ class AccountSearchScreen extends ConsumerWidget {
                           }).length,
                         ),
                       ),
-                      subtitleStyle: style.textTheme.bodySmall?.copyWith(
-                        color: style.colorScheme.onSurfaceVariant,
-                      ),
-                      trailing: GlassListTile.chevron,
+                      showChevron: true,
                       onTap: () => onCategorySelected(id),
                     ),
                 ],

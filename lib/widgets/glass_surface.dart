@@ -32,12 +32,13 @@ Future<T?> showAppChoiceSheet<T>({
               ),
             ),
             AppGlassGroup(
+              transparent: true,
               children: [
                 for (final option in options.entries)
                   Semantics(
                     selected: value == option.key,
-                    child: GlassListTile(
-                      title: Text(option.value),
+                    child: AppGlassListTile(
+                      label: option.value,
                       trailing: value == option.key
                           ? Icon(
                               CupertinoIcons.check_mark,
@@ -50,8 +51,8 @@ Future<T?> showAppChoiceSheet<T>({
               ],
             ),
             const SizedBox(height: 8),
-            GlassListTile(
-              title: Text(cancel),
+            AppGlassListTile(
+              label: cancel,
               onTap: () => Navigator.pop(sheetContext),
             ),
           ],
@@ -100,51 +101,51 @@ class AppGlassListTile extends StatelessWidget {
   const AppGlassListTile({
     required this.label,
     this.icon,
+    this.iconColor,
     this.subtitle,
     this.trailing,
     this.showChevron = false,
     this.destructive = false,
+    this.muted,
+    this.maxLines,
+    this.semanticsChecked,
     this.onTap,
     super.key,
   });
 
   final String label;
   final IconData? icon;
+  final Color? iconColor;
   final Widget? subtitle;
   final Widget? trailing;
   final bool showChevron;
   final bool destructive;
+  final bool? muted;
+  final int? maxLines;
+  final bool? semanticsChecked;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final style = AppStyle.of(context);
     final colors = style.colorScheme;
+    final title = Text(
+      label,
+      maxLines: maxLines,
+      overflow: maxLines == null ? null : TextOverflow.ellipsis,
+    );
     return GlassListTile(
-      leading: icon == null
-          ? null
-          : SizedBox.square(
-              dimension: 32,
-              child: DecoratedBox(
-                decoration: ShapeDecoration(
-                  color: colors.surfaceContainer,
-                  shape: const ContinuousRectangleBorder(
-                    borderRadius: BorderRadius.all(Radius.circular(14)),
-                  ),
-                ),
-                child: Icon(icon, size: 17, color: colors.onSurfaceVariant),
-              ),
-            ),
+      leading: icon == null ? null : _AppGlassListIcon(icon!, color: iconColor),
       title: subtitle == null
           ? Container(
               constraints: const BoxConstraints(minHeight: 32),
               alignment: AlignmentDirectional.centerStart,
-              child: Text(label),
+              child: title,
             )
-          : Text(label),
+          : title,
       subtitle: subtitle,
       titleStyle: style.textTheme.bodyLarge?.copyWith(
-        color: onTap == null
+        color: (muted ?? (onTap == null))
             ? colors.onSurfaceVariant
             : destructive
             ? colors.error
@@ -154,7 +155,33 @@ class AppGlassListTile extends StatelessWidget {
         color: colors.onSurfaceVariant,
       ),
       trailing: trailing ?? (showChevron ? GlassListTile.chevron : null),
+      semanticsChecked: semanticsChecked,
       onTap: onTap,
+    );
+  }
+}
+
+/// Compact leading icon for the shared list-row treatment.
+class _AppGlassListIcon extends StatelessWidget {
+  const _AppGlassListIcon(this.icon, {this.color});
+
+  final IconData icon;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = AppStyle.of(context).colorScheme;
+    return SizedBox.square(
+      dimension: 32,
+      child: DecoratedBox(
+        decoration: ShapeDecoration(
+          color: colors.surfaceContainer,
+          shape: const ContinuousRectangleBorder(
+            borderRadius: BorderRadius.all(Radius.circular(14)),
+          ),
+        ),
+        child: Icon(icon, size: 17, color: color ?? colors.onSurfaceVariant),
+      ),
     );
   }
 }
@@ -302,17 +329,20 @@ class AppGlassGroup extends StatelessWidget {
     this.header,
     this.footer,
     this.margin,
+    this.transparent = false,
   });
 
   final List<Widget> children;
   final Widget? header;
   final Widget? footer;
   final EdgeInsetsGeometry? margin;
+  final bool transparent;
 
   @override
   Widget build(BuildContext context) {
     return GlassGroupedSection(
       surfaceStyle: GlassSurfaceStyle.solid,
+      color: transparent ? CupertinoColors.transparent : null,
       margin: margin ?? EdgeInsets.zero,
       dividerIndent: 16,
       header: header == null ? null : Semantics(header: true, child: header),

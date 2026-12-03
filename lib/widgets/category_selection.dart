@@ -2,6 +2,7 @@ import 'package:authentication/l10n/generated/app_localizations.dart';
 import 'package:authentication/otp/category.dart';
 import 'package:authentication/otp/category_provider.dart';
 import 'package:authentication/otp/otp_provider.dart';
+import 'package:authentication/widgets/app_style.dart';
 import 'package:authentication/widgets/glass_inputs.dart';
 import 'package:authentication/widgets/glass_surface.dart';
 import 'package:flutter/cupertino.dart';
@@ -12,8 +13,9 @@ Future<Set<int>?> _choose(
   BuildContext context,
   String title,
   Map<int, String> options,
-  Set<int> initial,
-) {
+  Set<int> initial, {
+  required IconData icon,
+}) {
   final selected = {...initial};
   final l10n = AppLocalizations.of(context)!;
   return showCupertinoDialog<Set<int>>(
@@ -27,25 +29,32 @@ Future<Set<int>?> _choose(
             : SizedBox(
                 width: 360,
                 height: 300,
-                child: ListView(
-                  children: [
-                    for (final option in options.entries)
-                      GlassListTile(
-                        title: Text(option.value),
-                        leading: Icon(
-                          selected.contains(option.key)
-                              ? CupertinoIcons.check_mark_circled
-                              : CupertinoIcons.circle,
+                child: SingleChildScrollView(
+                  primary: false,
+                  child: AppGlassGroup(
+                    transparent: true,
+                    children: [
+                      for (final option in options.entries)
+                        AppGlassListTile(
+                          label: option.value,
+                          icon: icon,
+                          semanticsChecked: selected.contains(option.key),
+                          trailing: selected.contains(option.key)
+                              ? Icon(
+                                  CupertinoIcons.check_mark,
+                                  color: AppStyle.of(context)
+                                      .colorScheme
+                                      .primary,
+                                )
+                              : null,
+                          onTap: () => setState(() {
+                            if (!selected.remove(option.key)) {
+                              selected.add(option.key);
+                            }
+                          }),
                         ),
-                        onTap: () => setState(() {
-                          if (!selected.contains(option.key)) {
-                            selected.add(option.key);
-                          } else {
-                            selected.remove(option.key);
-                          }
-                        }),
-                      ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
         actions: [
@@ -75,9 +84,13 @@ Future<void> assignAccountCategories(
     final memberships = await ref.read(categoryMembershipsProvider.future);
     if (!context.mounted) return;
     final initial = memberships[accountId] ?? <int>{};
-    final selected = await _choose(context, l10n.assignCategories, {
-      for (final category in categories) category.id: category.name,
-    }, initial);
+    final selected = await _choose(
+      context,
+      l10n.assignCategories,
+      {for (final category in categories) category.id: category.name},
+      initial,
+      icon: CupertinoIcons.folder,
+    );
     if (selected == null || !context.mounted) return;
     await ref
         .read(categoryOperationsProvider.notifier)
@@ -103,10 +116,16 @@ Future<void> assignCategoryAccounts(
       for (final entry in memberships.entries)
         if (entry.value.contains(category.id)) entry.key,
     };
-    final selected = await _choose(context, l10n.assignAccounts, {
-      for (final account in accounts)
-        account.id: '${account.issuer} · ${account.account}',
-    }, initial);
+    final selected = await _choose(
+      context,
+      l10n.assignAccounts,
+      {
+        for (final account in accounts)
+          account.id: '${account.issuer} · ${account.account}',
+      },
+      initial,
+      icon: CupertinoIcons.shield,
+    );
     if (selected == null || !context.mounted) return;
     await ref
         .read(categoryOperationsProvider.notifier)

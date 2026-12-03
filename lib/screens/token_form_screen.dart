@@ -144,10 +144,10 @@ class TokenFormScreen extends HookConsumerWidget {
                   if (isSaved) ...[
                     AppGlassGroup(
                       children: [
-                        GlassListTile(
-                          title: Text(l10n.assignCategories),
-                          leading: const Icon(CupertinoIcons.tag),
-                          trailing: busy ? null : GlassListTile.chevron,
+                        AppGlassListTile(
+                          label: l10n.assignCategories,
+                          icon: CupertinoIcons.tag,
+                          showChevron: !busy,
                           onTap: busy
                               ? null
                               : () => assignAccountCategories(
@@ -156,10 +156,10 @@ class TokenFormScreen extends HookConsumerWidget {
                                   args.id,
                                 ),
                         ),
-                        GlassListTile(
-                          title: Text(l10n.showSavedAccountQr),
-                          leading: const Icon(CupertinoIcons.qrcode),
-                          trailing: busy ? null : GlassListTile.chevron,
+                        AppGlassListTile(
+                          label: l10n.showSavedAccountQr,
+                          icon: CupertinoIcons.qrcode,
+                          showChevron: !busy,
                           onTap: busy
                               ? null
                               : () => _showAccountQr(context, ref, args.id),
