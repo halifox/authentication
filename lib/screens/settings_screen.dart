@@ -76,7 +76,9 @@ class SettingsScreen extends ConsumerWidget {
       ],
     );
     ref.listen(settingsOperationsProvider, (previous, next) {
-      if (next.hasError && context.mounted) {
+      if (next.hasError &&
+          context.mounted &&
+          ModalRoute.isCurrentOf(context) != false) {
         showAppToast(context, l10n.saveFailed);
       }
     });
@@ -157,14 +159,9 @@ class SettingsScreen extends ConsumerWidget {
           data: (values) {
             Widget choice(String settingKey) => AppChoiceTile<int>(
               key: ValueKey(settingKey),
-              label: switch (settingKey) {
-                hideCodeAfterKey => l10n.hideCodeAfter,
-                codeGroupingKey => l10n.codeGrouping,
-                themeModeKey => l10n.themeChoice,
-                accentColorKey => l10n.accentChoice,
-                languageKey => l10n.languageChoice,
-                _ => l10n.accountView,
-              },
+              label: settingKey == hideCodeAfterKey
+                  ? l10n.hideCodeAfter
+                  : l10n.codeGrouping,
               value: values[settingKey] ?? 0,
               options: switch (settingKey) {
                 hideCodeAfterKey => {
@@ -172,38 +169,11 @@ class SettingsScreen extends ConsumerWidget {
                   for (final seconds in hideCodeDelayOptions.skip(1))
                     seconds: l10n.seconds(seconds),
                 },
-                codeGroupingKey => {
+                _ => {
                   0: l10n.groupNone,
                   for (final n in [2, 3, 4]) n: l10n.groupEvery(n),
                   5: l10n.groupHalves,
                   6: l10n.groupThirds,
-                },
-                themeModeKey => {
-                  0: l10n.themeSystem,
-                  1: l10n.themeLight,
-                  2: l10n.themeDark,
-                  3: l10n.themeBlack,
-                  4: l10n.themeSystemBlack,
-                },
-                accentColorKey => {
-                  0: l10n.accentDefault,
-                  1: l10n.accentRed,
-                  2: l10n.accentOrange,
-                  3: l10n.accentGreen,
-                  4: l10n.accentTeal,
-                  5: l10n.accentBlue,
-                  6: l10n.accentIndigo,
-                  7: l10n.accentPink,
-                },
-                languageKey => {
-                  0: l10n.languageSystem,
-                  for (var i = 0; i < languageNames.length; i++)
-                    i + 1: languageNames[i],
-                },
-                _ => {
-                  0: l10n.viewDefault,
-                  1: l10n.viewCompact,
-                  2: l10n.viewTiles,
                 },
               },
               onChanged: busy
@@ -248,13 +218,16 @@ class SettingsScreen extends ConsumerWidget {
                   option: option(systemCodeFontKey),
                   enabled: !busy,
                 ),
-                for (final key in [
-                  themeModeKey,
-                  accentColorKey,
-                  languageKey,
-                  accountViewKey,
-                ])
-                  choice(key),
+                for (final setting in AppearanceSetting.values)
+                  AppGlassListTile(
+                    key: ValueKey(setting.key),
+                    label: setting.title(l10n),
+                    subtitle: Text(
+                      setting.options(l10n)[values[setting.key] ?? 0]!,
+                    ),
+                    showChevron: true,
+                    onTap: () => Navigator.pushNamed(context, setting.route),
+                  ),
               ],
             );
             final data = AppGlassGroup(
@@ -355,6 +328,157 @@ class SettingsScreen extends ConsumerWidget {
             );
           },
         ),
+      ),
+    );
+  }
+}
+
+enum AppearanceSetting {
+  theme(themeModeKey, AppRoutes.settingsTheme),
+  accent(accentColorKey, AppRoutes.settingsAccent),
+  language(languageKey, AppRoutes.settingsLanguage),
+  accountView(accountViewKey, AppRoutes.settingsAccountView);
+
+  const AppearanceSetting(this.key, this.route);
+
+  final String key;
+  final String route;
+
+  String title(AppLocalizations l10n) => switch (this) {
+    theme => l10n.themeChoice,
+    accent => l10n.accentChoice,
+    language => l10n.languageChoice,
+    accountView => l10n.accountView,
+  };
+
+  Map<int, String> options(AppLocalizations l10n) => switch (this) {
+    theme => {
+      0: l10n.themeSystem,
+      1: l10n.themeLight,
+      2: l10n.themeDark,
+      3: l10n.themeBlack,
+      4: l10n.themeSystemBlack,
+    },
+    accent => {
+      0: l10n.accentDefault,
+      1: l10n.accentRed,
+      2: l10n.accentOrange,
+      3: l10n.accentGreen,
+      4: l10n.accentTeal,
+      5: l10n.accentBlue,
+      6: l10n.accentIndigo,
+      7: l10n.accentPink,
+    },
+    language => {
+      0: l10n.languageSystem,
+      for (final (index, name) in languageNames.indexed) index + 1: name,
+    },
+    accountView => {
+      0: l10n.viewDefault,
+      1: l10n.viewCompact,
+      2: l10n.viewTiles,
+    },
+  };
+}
+
+class AppearanceSettingsScreen extends ConsumerWidget {
+  const AppearanceSettingsScreen(this.setting, {super.key});
+
+  final AppearanceSetting setting;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final values = ref.watch(integerSettingsProvider);
+    final busy = ref.watch(settingsOperationsProvider).isLoading;
+    final colors = AppStyle.of(context).colorScheme;
+    final isAccent = setting == AppearanceSetting.accent;
+    final dynamicEnabled =
+        isAccent &&
+        (ref.watch(settingsProvider).value?[dynamicColorKey] ?? true);
+
+    ref.listen(settingsOperationsProvider, (_, next) {
+      if (next.hasError &&
+          context.mounted &&
+          ModalRoute.isCurrentOf(context) != false) {
+        showAppToast(context, AppLocalizations.of(context)!.saveFailed);
+      }
+    });
+
+    return AppScaffold(
+      largeTitle: true,
+      appBar: CustomAppBar(title: setting.title(l10n)),
+      body: AppPageScrollView(
+        maxWidth: 560,
+        slivers: [
+          values.when(
+            loading: () => const SliverFillRemaining(
+              hasScrollBody: false,
+              child: Center(child: GlassProgressIndicator.circular()),
+            ),
+            error: (_, _) => SliverToBoxAdapter(
+              child: Column(
+                children: [
+                  Text(l10n.settingsLoadError, textAlign: TextAlign.center),
+                  const SizedBox(height: 16),
+                  AppButton(
+                    onPressed: () => ref.invalidate(integerSettingsProvider),
+                    child: Text(l10n.screenProtectionRetry),
+                  ),
+                ],
+              ),
+            ),
+            data: (settings) {
+              final selected = settings[setting.key] ?? 0;
+              return SliverToBoxAdapter(
+                child: AppGlassGroup(
+                  children: [
+                    for (final MapEntry(key: value, value: label)
+                        in setting.options(l10n).entries)
+                      GlassListTile(
+                        key: ValueKey(value),
+                        leading: isAccent
+                            ? Icon(
+                                CupertinoIcons.circle_fill,
+                                color: appColorScheme(
+                                  colors.brightness,
+                                  null,
+                                  value,
+                                  false,
+                                ).primary,
+                              )
+                            : null,
+                        title: Text(label),
+                        trailing: value == selected
+                            ? Icon(
+                                CupertinoIcons.check_mark,
+                                color: colors.primary,
+                                size: 18,
+                              )
+                            : null,
+                        semanticsChecked: value == selected,
+                        onTap: busy
+                            ? null
+                            : () {
+                                if (value == selected && !dynamicEnabled) {
+                                  return;
+                                }
+                                final operations = ref.read(
+                                  settingsOperationsProvider.notifier,
+                                );
+                                if (isAccent) {
+                                  operations.updateManualAccent(value);
+                                } else {
+                                  operations.updateInteger(setting.key, value);
+                                }
+                              },
+                      ),
+                  ],
+                ),
+              );
+            },
+          ),
+        ],
       ),
     );
   }

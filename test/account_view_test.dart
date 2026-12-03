@@ -1,6 +1,7 @@
 import 'package:authentication/backup/backup.dart';
 import 'package:authentication/l10n/generated/app_localizations.dart';
 import 'package:authentication/otp/account.dart';
+import 'package:authentication/router/app_router.dart';
 import 'package:authentication/screens/settings_screen.dart';
 import 'package:authentication/screens/token_list_screen.dart';
 import 'package:authentication/settings/settings.dart';
@@ -55,6 +56,7 @@ void main() {
           GlobalCupertinoLocalizations.delegate,
         ],
         supportedLocales: AppLocalizations.supportedLocales,
+        onGenerateRoute: onGenerateRoute,
         builder: (context, child) => MediaQuery(
           data: MediaQuery.of(context)
               .copyWith(textScaler: TextScaler.linear(scale)),
@@ -108,7 +110,7 @@ void main() {
     await tester.scrollUntilVisible(
       find.byWidgetPredicate(
         (widget) =>
-            widget is AppChoiceTile<int> &&
+            widget is AppGlassListTile &&
             widget.key == const ValueKey(accountViewKey),
       ),
       200,
@@ -117,7 +119,7 @@ void main() {
     await tester.tap(
       find.byWidgetPredicate(
         (widget) =>
-            widget is AppChoiceTile<int> &&
+            widget is AppGlassListTile &&
             widget.key == const ValueKey(accountViewKey),
       ),
     );
@@ -125,6 +127,7 @@ void main() {
     await tester.tap(find.text('Compact').last);
     await tester.pumpAndSettle();
     expect((await db.getIntegerSettings())[accountViewKey], 1);
+    expect(find.byType(AppearanceSettingsScreen), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(milliseconds: 10));
   });

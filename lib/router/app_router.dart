@@ -23,6 +23,10 @@ class AppRoutes {
   static const importFile = '/add/import';
   static const exportFile = '/settings/export';
   static const settings = '/settings';
+  static const settingsTheme = '/settings/theme';
+  static const settingsAccent = '/settings/accent';
+  static const settingsLanguage = '/settings/language';
+  static const settingsAccountView = '/settings/account-view';
   static const categories = '/categories';
   static const form = '/form';
   static const scan = '/scan';
@@ -89,6 +93,18 @@ Route<dynamic> onGenerateRoute(RouteSettings settings) {
       page: AccountActionPage.exportFile,
     ),
     AppRoutes.settings => const SettingsScreen(),
+    AppRoutes.settingsTheme => const AppearanceSettingsScreen(
+      AppearanceSetting.theme,
+    ),
+    AppRoutes.settingsAccent => const AppearanceSettingsScreen(
+      AppearanceSetting.accent,
+    ),
+    AppRoutes.settingsLanguage => const AppearanceSettingsScreen(
+      AppearanceSetting.language,
+    ),
+    AppRoutes.settingsAccountView => const AppearanceSettingsScreen(
+      AppearanceSetting.accountView,
+    ),
     AppRoutes.categories => const CategoriesScreen(),
     AppRoutes.form => TokenFormScreen(
       initialEntry: settings.arguments as OtpAccount?,

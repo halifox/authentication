@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:authentication/l10n/generated/app_localizations.dart';
 import 'package:authentication/router/app_router.dart';
 import 'package:authentication/screens/migration_guide_screen.dart';
 import 'package:authentication/screens/settings_screen.dart';
 import 'package:authentication/settings/settings.dart';
+import 'package:authentication/settings/settings_provider.dart';
 import 'package:authentication/storage/database.dart';
 import 'package:authentication/storage/database_provider.dart';
 import 'package:authentication/widgets/glass_surface.dart';
@@ -15,6 +18,44 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 void main() {
+  testWidgets('appearance options recover from a settings load error', (
+    tester,
+  ) async {
+    final pending = StreamController<Map<String, int>>();
+    addTearDown(pending.close);
+    var attempts = 0;
+    await tester.pumpWidget(
+      ProviderScope(
+        retry: (_, _) => null,
+        overrides: [
+          integerSettingsProvider.overrideWith(
+            (_) => ++attempts == 1
+                ? pending.stream
+                : Stream.value(defaultIntegerSettings),
+          ),
+        ],
+        child: const CupertinoApp(
+          locale: Locale('en'),
+          localizationsDelegates: [
+            AppLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: AppearanceSettingsScreen(AppearanceSetting.theme),
+        ),
+      ),
+    );
+    expect(find.text('Follow system'), findsNothing);
+    pending.addError(StateError('Unavailable'));
+    await tester.pumpAndSettle();
+    expect(find.text('Settings could not be loaded.'), findsOneWidget);
+    await tester.tap(find.text('Try again'));
+    await tester.pumpAndSettle();
+    expect(find.text('Follow system'), findsOneWidget);
+    expect(attempts, 2);
+  });
+
   testWidgets('settings toggle exposes state and a semantic action', (
     tester,
   ) async {
@@ -255,90 +296,6 @@ void main() {
     await tester.tap(find.text('Every 3 characters').last);
     await tester.pumpAndSettle();
     expect((await db.getIntegerSettings())[codeGroupingKey], 3);
-    await tester.scrollUntilVisible(
-      find.byWidgetPredicate(
-        (widget) =>
-            widget is AppChoiceTile<int> &&
-            widget.key == const ValueKey(themeModeKey),
-      ),
-      150,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.ensureVisible(
-      find.byWidgetPredicate(
-        (widget) =>
-            widget is AppChoiceTile<int> &&
-            widget.key == const ValueKey(themeModeKey),
-      ),
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(
-      find.byWidgetPredicate(
-        (widget) =>
-            widget is AppChoiceTile<int> &&
-            widget.key == const ValueKey(themeModeKey),
-      ),
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Black').last);
-    await tester.pumpAndSettle();
-    expect((await db.getIntegerSettings())[themeModeKey], 3);
-    await tester.scrollUntilVisible(
-      find.byWidgetPredicate(
-        (widget) =>
-            widget is AppChoiceTile<int> &&
-            widget.key == const ValueKey(accentColorKey),
-      ),
-      150,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.ensureVisible(
-      find.byWidgetPredicate(
-        (widget) =>
-            widget is AppChoiceTile<int> &&
-            widget.key == const ValueKey(accentColorKey),
-      ),
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(
-      find.byWidgetPredicate(
-        (widget) =>
-            widget is AppChoiceTile<int> &&
-            widget.key == const ValueKey(accentColorKey),
-      ),
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Blue').last);
-    await tester.pumpAndSettle();
-    expect((await db.getIntegerSettings())[accentColorKey], 5);
-    await tester.scrollUntilVisible(
-      find.byWidgetPredicate(
-        (widget) =>
-            widget is AppChoiceTile<int> &&
-            widget.key == const ValueKey(languageKey),
-      ),
-      150,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.ensureVisible(
-      find.byWidgetPredicate(
-        (widget) =>
-            widget is AppChoiceTile<int> &&
-            widget.key == const ValueKey(languageKey),
-      ),
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(
-      find.byWidgetPredicate(
-        (widget) =>
-            widget is AppChoiceTile<int> &&
-            widget.key == const ValueKey(languageKey),
-      ),
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('日本語').last);
-    await tester.pumpAndSettle();
-    expect((await db.getIntegerSettings())[languageKey], 6);
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(milliseconds: 10));
   });

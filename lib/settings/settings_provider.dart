@@ -86,9 +86,18 @@ class SettingsOperations extends Notifier<AsyncValue<void>> {
   AsyncValue<void> build() => const AsyncData(null);
 
   Future<void> updateInteger(String key, int value) async {
+    if (state.isLoading) return;
     state = const AsyncLoading();
     state = await AsyncValue.guard(
       () => ref.read(appDatabaseProvider).setIntegerSetting(key, value),
+    );
+  }
+
+  Future<void> updateManualAccent(int value) async {
+    if (state.isLoading) return;
+    state = const AsyncLoading();
+    state = await AsyncValue.guard(
+      () => ref.read(appDatabaseProvider).setManualAccent(value),
     );
   }
 

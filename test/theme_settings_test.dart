@@ -1,5 +1,6 @@
 import 'package:authentication/app.dart';
 import 'package:authentication/l10n/generated/app_localizations.dart';
+import 'package:authentication/screens/settings_screen.dart';
 import 'package:authentication/screens/token_list_screen.dart';
 import 'package:authentication/settings/settings.dart';
 import 'package:authentication/settings/settings_provider.dart';
@@ -7,11 +8,13 @@ import 'package:authentication/storage/database.dart';
 import 'package:authentication/storage/database_provider.dart';
 import 'package:authentication/storage/encryption.dart';
 import 'package:authentication/widgets/app_style.dart';
+import 'package:authentication/widgets/glass_surface.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 void main() {
   test(
@@ -106,6 +109,108 @@ void main() {
       db.setIntegerSetting(languageKey, 11),
       throwsFormatException,
     );
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(milliseconds: 10));
+  });
+
+  testWidgets('appearance pages apply choices in place and update settings', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.localesTestValue = const [Locale('en')];
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+    FlutterSecureStorage.setMockInitialValues({});
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    db.encryption = await EncryptionService.initialize(db);
+    final systemLight = colorsFromSeed(0xff64ffda, Brightness.light);
+    final systemDark = colorsFromSeed(0xff64ffda, Brightness.dark);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          appDatabaseProvider.overrideWithValue(db),
+          systemColorsProvider.overrideWith(
+            (_) async => (light: systemLight, dark: systemDark),
+          ),
+          screenProtectionApplyProvider.overrideWithValue((_) async {}),
+        ],
+        child: const AuthApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Settings').hitTestable().last);
+    await tester.pumpAndSettle();
+
+    final page = find.byType(AppearanceSettingsScreen);
+    CupertinoApp app() =>
+        tester.widget<CupertinoApp>(find.byType(CupertinoApp));
+    Future<void> select(
+      AppearanceSetting setting,
+      String label,
+      int value,
+    ) async {
+      final entry = find.byWidgetPredicate(
+        (widget) =>
+            widget is AppGlassListTile && widget.key == ValueKey(setting.key),
+      );
+      await tester.scrollUntilVisible(
+        entry,
+        160,
+        scrollable: find.byType(Scrollable).hitTestable().first,
+      );
+      await tester.ensureVisible(entry);
+      await tester.pumpAndSettle();
+      expect(tester.widget<AppGlassListTile>(entry).showChevron, isTrue);
+      await tester.tap(entry);
+      await tester.pumpAndSettle();
+      expect(ModalRoute.of(tester.element(page))!.settings.name, setting.route);
+      expect(find.byType(GlassMenuItem), findsNothing);
+
+      final option = find.descendant(
+        of: page,
+        matching: find.widgetWithText(GlassListTile, label),
+      );
+      await tester.ensureVisible(option);
+      await tester.pumpAndSettle();
+      if (setting == AppearanceSetting.accent) {
+        final swatch = tester.widget<GlassListTile>(option).leading! as Icon;
+        expect(
+          swatch.color,
+          appColorScheme(app().theme!.brightness!, null, value, false).primary,
+        );
+      }
+      await tester.tap(option);
+      await tester.pumpAndSettle();
+      expect((await db.getIntegerSettings())[setting.key], value);
+      expect(tester.widget<AppearanceSettingsScreen>(page).setting, setting);
+      expect(tester.widget<GlassListTile>(option).semanticsChecked, isTrue);
+      final row = tester.widget<GlassListTile>(option);
+      expect((row.trailing! as Icon).icon, CupertinoIcons.check_mark);
+
+      await tester.tap(find.byIcon(CupertinoIcons.back).hitTestable().first);
+      await tester.pumpAndSettle();
+      expect(page, findsNothing);
+      expect(
+        find.descendant(of: entry, matching: find.text(label)),
+        findsOneWidget,
+      );
+    }
+
+    await select(AppearanceSetting.theme, 'Dark', 2);
+    expect(app().theme!.brightness, Brightness.dark);
+    expect(app().theme!.primaryColor, systemDark.primary);
+    await select(AppearanceSetting.accent, 'Blue', 5);
+    expect((await db.getSettings())[dynamicColorKey], isFalse);
+    expect(
+      app().theme!.primaryColor,
+      appColorScheme(Brightness.dark, null, 5, false).primary,
+    );
+    await select(AppearanceSetting.accountView, 'Compact', 1);
+    await select(AppearanceSetting.language, '中文', 10);
+    expect(app().locale, const Locale('zh'));
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(milliseconds: 10));
   });

@@ -303,6 +303,11 @@ class AppDatabase extends _$AppDatabase {
     );
   }
 
+  Future<void> setManualAccent(int value) => transaction(() async {
+    await setIntegerSetting(accentColorKey, value);
+    await setSetting(dynamicColorKey, false);
+  });
+
   AccountCategory _category(CategoryRow row) => AccountCategory(
     id: row.id,
     name: row.name,
