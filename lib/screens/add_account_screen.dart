@@ -22,7 +22,7 @@ import 'package:authentication/router/app_router.dart';
 import 'package:authentication/screens/auth_error_localization.dart';
 import 'package:authentication/settings/settings.dart';
 import 'package:authentication/settings/settings_provider.dart';
-import 'package:authentication/widgets/action_result_sheet.dart';
+import 'package:authentication/widgets/action_result_dialog.dart';
 import 'package:authentication/widgets/app_scaffold.dart';
 import 'package:authentication/widgets/app_style.dart';
 import 'package:authentication/widgets/custom_app_bar.dart';
@@ -415,11 +415,10 @@ class AddAccountScreen extends ConsumerWidget {
       }
     } catch (_) {
       if (context.mounted) {
-        await _showResult(
-          context,
-          0,
-          AppLocalizations.of(context)!.tip,
-          AppLocalizations.of(context)!.unsupportedQRCode,
+        await showActionResultDialog(
+          context: context,
+          title: AppLocalizations.of(context)!.tip,
+          message: AppLocalizations.of(context)!.unsupportedQRCode,
         );
       }
     }
@@ -437,14 +436,11 @@ class AddAccountScreen extends ConsumerWidget {
       collector.add(parseMigrationUri(code));
       while (!collector.complete) {
         if (next == null || !context.mounted) return;
-        final proceed = await showCupertinoModalPopup<bool>(
+        final proceed = await showActionResultDialog(
           context: context,
-          builder: (_) => ActionResultSheet(
-            state: 0,
-            title: l10n.migrationTitle,
-            message: l10n.migrationNext(collector.received, collector.size),
-            falseButtonVisible: true,
-          ),
+          title: l10n.migrationTitle,
+          message: l10n.migrationNext(collector.received, collector.size),
+          showCancel: true,
         );
         if (proceed != true || !context.mounted) return;
         final nextCode = await next();
@@ -457,42 +453,41 @@ class AddAccountScreen extends ConsumerWidget {
           .read(backupOperationsProvider.notifier)
           .previewAccounts(accounts);
       if (!context.mounted) return;
-      final proceed = await showCupertinoModalPopup<bool>(
+      final proceed = await showActionResultDialog(
         context: context,
-        builder: (_) => ActionResultSheet(
-          state: 0,
-          title: l10n.warning,
-          message:
-              '${l10n.migrationConfirm(accounts.length)}\n\n'
-              '${l10n.importAccountCounts(preview.newCount, preview.updateCount)}',
-          falseButtonVisible: true,
-        ),
+        title: l10n.warning,
+        message:
+            '${l10n.migrationConfirm(accounts.length)}\n\n'
+            '${l10n.importAccountCounts(preview.newCount, preview.updateCount)}',
+        showCancel: true,
       );
       if (proceed != true || !context.mounted) return;
       final count = await ref
           .read(accountOperationsProvider.notifier)
           .importMigration(accounts, expectedRevision: preview.revision);
       if (context.mounted) {
-        await _showResult(
-          context,
-          1,
-          l10n.importSuccess,
-          l10n.migrationImported(count),
+        await showActionResultDialog(
+          context: context,
+          title: l10n.importSuccess,
+          message: l10n.migrationImported(count),
         );
         if (context.mounted) Navigator.pop(context);
       }
     } on ImportPreviewExpired {
       if (context.mounted) {
-        await _showResult(
-          context,
-          0,
-          l10n.importFailed,
-          l10n.importPreviewExpired,
+        await showActionResultDialog(
+          context: context,
+          title: l10n.importFailed,
+          message: l10n.importPreviewExpired,
         );
       }
     } catch (_) {
       if (context.mounted) {
-        await _showResult(context, 0, l10n.importFailed, l10n.migrationInvalid);
+        await showActionResultDialog(
+          context: context,
+          title: l10n.importFailed,
+          message: l10n.migrationInvalid,
+        );
       }
     }
   }
@@ -523,22 +518,23 @@ class AddAccountScreen extends ConsumerWidget {
 
     if (result is QrProcessSuccess) {
       if (context.mounted) {
-        await _showResult(context, 1, l10n.tip, l10n.addSuccess);
+        await showActionResultDialog(
+          context: context,
+          title: l10n.tip,
+          message: l10n.addSuccess,
+        );
         if (context.mounted) Navigator.pop(context);
       }
     } else if (result is QrProcessConflict) {
       if (context.mounted) {
-        final confirm = await showCupertinoModalPopup<bool>(
+        final confirm = await showActionResultDialog(
           context: context,
-          builder: (ctx) => ActionResultSheet(
-            state: 0,
-            title: l10n.warning,
-            message: l10n.tokenExists(
-              result.pending.issuer,
-              result.pending.account,
-            ),
-            falseButtonVisible: true,
+          title: l10n.warning,
+          message: l10n.tokenExists(
+            result.pending.issuer,
+            result.pending.account,
           ),
+          showCancel: true,
         );
         if (confirm == true && context.mounted) {
           await _processQrCode(context, ref, code, forceUpdate: true);
@@ -546,11 +542,10 @@ class AddAccountScreen extends ConsumerWidget {
       }
     } else if (result is QrProcessError) {
       if (context.mounted) {
-        await _showResult(
-          context,
-          0,
-          l10n.tip,
-          result.code.getLocalizedMessage(context),
+        await showActionResultDialog(
+          context: context,
+          title: l10n.tip,
+          message: result.code.getLocalizedMessage(context),
         );
       }
     }
@@ -590,36 +585,40 @@ class AddAccountScreen extends ConsumerWidget {
           .read(backupOperationsProvider.notifier)
           .previewAccounts(document.accounts);
       if (!context.mounted) return;
-      final proceed = await showCupertinoModalPopup<bool>(
+      final proceed = await showActionResultDialog(
         context: context,
-        builder: (_) => ActionResultSheet(
-          state: 0,
-          title: l10n.warning,
-          message:
-              '${l10n.backupSettingsWarning}\n\n'
-              '${l10n.importAccountCounts(preview.newCount, preview.updateCount)}',
-          falseButtonVisible: true,
-        ),
+        title: l10n.warning,
+        message:
+            '${l10n.backupSettingsWarning}\n\n'
+            '${l10n.importAccountCounts(preview.newCount, preview.updateCount)}',
+        showCancel: true,
       );
       if (proceed != true || !context.mounted) return;
       await ref
           .read(backupOperationsProvider.notifier)
           .importDocument(document, expectedRevision: preview.revision);
       if (context.mounted) {
-        await _showResult(context, 1, l10n.importSuccess, l10n.backupImported);
+        await showActionResultDialog(
+          context: context,
+          title: l10n.importSuccess,
+          message: l10n.backupImported,
+        );
       }
     } on ImportPreviewExpired {
       if (context.mounted) {
-        await _showResult(
-          context,
-          0,
-          l10n.importFailed,
-          l10n.importPreviewExpired,
+        await showActionResultDialog(
+          context: context,
+          title: l10n.importFailed,
+          message: l10n.importPreviewExpired,
         );
       }
     } catch (_) {
       if (context.mounted) {
-        await _showResult(context, 0, l10n.importFailed, l10n.backupFileError);
+        await showActionResultDialog(
+          context: context,
+          title: l10n.importFailed,
+          message: l10n.backupFileError,
+        );
       }
     }
   }
@@ -644,25 +643,27 @@ class AddAccountScreen extends ConsumerWidget {
             useAppPassword: choice.useAppPassword,
           );
       if (context.mounted && saved) {
-        await _showResult(
-          context,
-          1,
-          l10n.exportSuccess,
-          kIsWeb ? l10n.backupDownloadStarted : l10n.backupSaved,
+        await showActionResultDialog(
+          context: context,
+          title: l10n.exportSuccess,
+          message: kIsWeb ? l10n.backupDownloadStarted : l10n.backupSaved,
         );
       }
     } on InvalidAppPassword {
       if (context.mounted) {
-        await _showResult(
-          context,
-          0,
-          l10n.exportFailed,
-          l10n.backupAppPasswordInvalid,
+        await showActionResultDialog(
+          context: context,
+          title: l10n.exportFailed,
+          message: l10n.backupAppPasswordInvalid,
         );
       }
     } catch (_) {
       if (context.mounted) {
-        await _showResult(context, 0, l10n.exportFailed, l10n.exportFailed);
+        await showActionResultDialog(
+          context: context,
+          title: l10n.exportFailed,
+          message: l10n.exportFailed,
+        );
       }
     }
   }
@@ -694,11 +695,10 @@ class AddAccountScreen extends ConsumerWidget {
       await _confirmImportedAccounts(context, ref, document);
     } catch (_) {
       if (context.mounted) {
-        await _showResult(
-          context,
-          0,
-          l10n.importFailed,
-          l10n.legacyImportError,
+        await showActionResultDialog(
+          context: context,
+          title: l10n.importFailed,
+          message: l10n.legacyImportError,
         );
       }
     }
@@ -718,11 +718,10 @@ class AddAccountScreen extends ConsumerWidget {
       await _confirmImportedAccounts(context, ref, document);
     } catch (_) {
       if (context.mounted) {
-        await _showResult(
-          context,
-          0,
-          l10n.importFailed,
-          l10n.tokenListImportError,
+        await showActionResultDialog(
+          context: context,
+          title: l10n.importFailed,
+          message: l10n.tokenListImportError,
         );
       }
     }
@@ -759,11 +758,10 @@ class AddAccountScreen extends ConsumerWidget {
       );
     } catch (_) {
       if (context.mounted) {
-        await _showResult(
-          context,
-          0,
-          l10n.importFailed,
-          l10n.uriBackupImportError,
+        await showActionResultDialog(
+          context: context,
+          title: l10n.importFailed,
+          message: l10n.uriBackupImportError,
         );
       }
     }
@@ -795,11 +793,10 @@ class AddAccountScreen extends ConsumerWidget {
       );
     } catch (_) {
       if (context.mounted) {
-        await _showResult(
-          context,
-          0,
-          l10n.importFailed,
-          l10n.groupedImportError,
+        await showActionResultDialog(
+          context: context,
+          title: l10n.importFailed,
+          message: l10n.groupedImportError,
         );
       }
     }
@@ -827,11 +824,10 @@ class AddAccountScreen extends ConsumerWidget {
       );
     } catch (_) {
       if (context.mounted) {
-        await _showResult(
-          context,
-          0,
-          l10n.importFailed,
-          l10n.freeOtpImportError,
+        await showActionResultDialog(
+          context: context,
+          title: l10n.importFailed,
+          message: l10n.freeOtpImportError,
         );
       }
     }
@@ -858,11 +854,10 @@ class AddAccountScreen extends ConsumerWidget {
       );
     } catch (_) {
       if (context.mounted) {
-        await _showResult(
-          context,
-          0,
-          l10n.importFailed,
-          l10n.totpAuthImportError,
+        await showActionResultDialog(
+          context: context,
+          title: l10n.importFailed,
+          message: l10n.totpAuthImportError,
         );
       }
     }
@@ -890,7 +885,11 @@ class AddAccountScreen extends ConsumerWidget {
       );
     } catch (_) {
       if (context.mounted) {
-        await _showResult(context, 0, l10n.importFailed, l10n.kdbxImportError);
+        await showActionResultDialog(
+          context: context,
+          title: l10n.importFailed,
+          message: l10n.kdbxImportError,
+        );
       }
     }
   }
@@ -932,11 +931,10 @@ class AddAccountScreen extends ConsumerWidget {
       );
     } catch (_) {
       if (context.mounted) {
-        await _showResult(
-          context,
-          0,
-          l10n.importFailed,
-          l10n.winAuthImportError,
+        await showActionResultDialog(
+          context: context,
+          title: l10n.importFailed,
+          message: l10n.winAuthImportError,
         );
       }
     }
@@ -961,11 +959,10 @@ class AddAccountScreen extends ConsumerWidget {
       );
     } catch (_) {
       if (context.mounted) {
-        await _showResult(
-          context,
-          0,
-          l10n.importFailed,
-          l10n.lastPassImportError,
+        await showActionResultDialog(
+          context: context,
+          title: l10n.importFailed,
+          message: l10n.lastPassImportError,
         );
       }
     }
@@ -999,11 +996,10 @@ class AddAccountScreen extends ConsumerWidget {
       );
     } catch (_) {
       if (context.mounted) {
-        await _showResult(
-          context,
-          0,
-          l10n.importFailed,
-          l10n.twoFasImportError,
+        await showActionResultDialog(
+          context: context,
+          title: l10n.importFailed,
+          message: l10n.twoFasImportError,
         );
       }
     }
@@ -1039,11 +1035,10 @@ class AddAccountScreen extends ConsumerWidget {
       );
     } catch (_) {
       if (context.mounted) {
-        await _showResult(
-          context,
-          0,
-          l10n.importFailed,
-          l10n.authproImportError,
+        await showActionResultDialog(
+          context: context,
+          title: l10n.importFailed,
+          message: l10n.authproImportError,
         );
       }
     }
@@ -1068,7 +1063,11 @@ class AddAccountScreen extends ConsumerWidget {
       );
     } catch (_) {
       if (context.mounted) {
-        await _showResult(context, 0, l10n.importFailed, l10n.vaultImportError);
+        await showActionResultDialog(
+          context: context,
+          title: l10n.importFailed,
+          message: l10n.vaultImportError,
+        );
       }
     }
   }
@@ -1084,16 +1083,13 @@ class AddAccountScreen extends ConsumerWidget {
         .read(backupOperationsProvider.notifier)
         .previewLegacyImport(document);
     if (!context.mounted) return;
-    final proceed = await showCupertinoModalPopup<bool>(
+    final proceed = await showActionResultDialog(
       context: context,
-      builder: (_) => ActionResultSheet(
-        state: 0,
-        title: l10n.warning,
-        message:
-            '${warning ?? l10n.legacyImportWarning(document.accounts.length)}\n\n'
-            '${l10n.importAccountCounts(preview.newCount, preview.updateCount)}',
-        falseButtonVisible: true,
-      ),
+      title: l10n.warning,
+      message:
+          '${warning ?? l10n.legacyImportWarning(document.accounts.length)}\n\n'
+          '${l10n.importAccountCounts(preview.newCount, preview.updateCount)}',
+      showCancel: true,
     );
     if (proceed != true || !context.mounted) return;
     late final int count;
@@ -1103,21 +1099,19 @@ class AddAccountScreen extends ConsumerWidget {
           .importLegacyAccounts(document, expectedRevision: preview.revision);
     } on ImportPreviewExpired {
       if (context.mounted) {
-        await _showResult(
-          context,
-          0,
-          l10n.importFailed,
-          l10n.importPreviewExpired,
+        await showActionResultDialog(
+          context: context,
+          title: l10n.importFailed,
+          message: l10n.importPreviewExpired,
         );
       }
       return;
     }
     if (context.mounted) {
-      await _showResult(
-        context,
-        1,
-        l10n.importSuccess,
-        l10n.migrationImported(count),
+      await showActionResultDialog(
+        context: context,
+        title: l10n.importSuccess,
+        message: l10n.migrationImported(count),
       );
     }
   }
@@ -1185,17 +1179,14 @@ class AddAccountScreen extends ConsumerWidget {
           .read(backupOperationsProvider.notifier)
           .previewAccounts(accounts);
       if (!context.mounted) return;
-      final proceed = await showCupertinoModalPopup<bool>(
+      final proceed = await showActionResultDialog(
         context: context,
-        builder: (_) => ActionResultSheet(
-          state: 0,
-          title: l10n.warning,
-          message:
-              '${l10n.backupReplaceWarning}\n\n'
-              '${encrypted ? '${l10n.encryptedUriWarning}\n\n' : ''}'
-              '${l10n.importAccountCounts(preview.newCount, preview.updateCount)}',
-          falseButtonVisible: true,
-        ),
+        title: l10n.warning,
+        message:
+            '${l10n.backupReplaceWarning}\n\n'
+            '${encrypted ? '${l10n.encryptedUriWarning}\n\n' : ''}'
+            '${l10n.importAccountCounts(preview.newCount, preview.updateCount)}',
+        showCancel: true,
       );
       if (proceed != true || !context.mounted) return;
       await ref
@@ -1206,34 +1197,38 @@ class AddAccountScreen extends ConsumerWidget {
             detectSteam: encrypted,
           );
       if (context.mounted) {
-        await _showResult(context, 1, l10n.importSuccess, l10n.backupImported);
+        await showActionResultDialog(
+          context: context,
+          title: l10n.importSuccess,
+          message: l10n.backupImported,
+        );
       }
     } on ImportPreviewExpired {
       if (context.mounted) {
-        await _showResult(
-          context,
-          0,
-          l10n.importFailed,
-          l10n.importPreviewExpired,
+        await showActionResultDialog(
+          context: context,
+          title: l10n.importFailed,
+          message: l10n.importPreviewExpired,
         );
       }
     } catch (_) {
       if (context.mounted) {
-        await _showResult(context, 0, l10n.importFailed, l10n.backupFileError);
+        await showActionResultDialog(
+          context: context,
+          title: l10n.importFailed,
+          message: l10n.backupFileError,
+        );
       }
     }
   }
 
   Future<void> _handleUriExport(BuildContext context, WidgetRef ref) async {
     final l10n = AppLocalizations.of(context)!;
-    final proceed = await showCupertinoModalPopup<bool>(
+    final proceed = await showActionResultDialog(
       context: context,
-      builder: (_) => ActionResultSheet(
-        state: 0,
-        title: l10n.warning,
-        message: l10n.uriPlainWarning,
-        falseButtonVisible: true,
-      ),
+      title: l10n.warning,
+      message: l10n.uriPlainWarning,
+      showCancel: true,
     );
     if (proceed != true || !context.mounted) return;
     try {
@@ -1241,30 +1236,30 @@ class AddAccountScreen extends ConsumerWidget {
           .read(backupOperationsProvider.notifier)
           .exportUriFile();
       if (context.mounted && saved) {
-        await _showResult(
-          context,
-          1,
-          l10n.exportSuccess,
-          kIsWeb ? l10n.backupDownloadStarted : l10n.backupSaved,
+        await showActionResultDialog(
+          context: context,
+          title: l10n.exportSuccess,
+          message: kIsWeb ? l10n.backupDownloadStarted : l10n.backupSaved,
         );
       }
     } catch (_) {
       if (context.mounted) {
-        await _showResult(context, 0, l10n.exportFailed, l10n.exportFailed);
+        await showActionResultDialog(
+          context: context,
+          title: l10n.exportFailed,
+          message: l10n.exportFailed,
+        );
       }
     }
   }
 
   Future<void> _handleHtmlExport(BuildContext context, WidgetRef ref) async {
     final l10n = AppLocalizations.of(context)!;
-    final proceed = await showCupertinoModalPopup<bool>(
+    final proceed = await showActionResultDialog(
       context: context,
-      builder: (_) => ActionResultSheet(
-        state: 0,
-        title: l10n.warning,
-        message: l10n.htmlPlainWarning,
-        falseButtonVisible: true,
-      ),
+      title: l10n.warning,
+      message: l10n.htmlPlainWarning,
+      showCancel: true,
     );
     if (proceed != true || !context.mounted) return;
     try {
@@ -1275,39 +1270,28 @@ class AddAccountScreen extends ConsumerWidget {
             warning: l10n.htmlPlainWarning,
           );
       if (context.mounted && saved) {
-        await _showResult(
-          context,
-          1,
-          l10n.exportSuccess,
-          kIsWeb ? l10n.backupDownloadStarted : l10n.backupSaved,
+        await showActionResultDialog(
+          context: context,
+          title: l10n.exportSuccess,
+          message: kIsWeb ? l10n.backupDownloadStarted : l10n.backupSaved,
         );
       }
     } catch (_) {
       if (context.mounted) {
-        await _showResult(context, 0, l10n.exportFailed, l10n.htmlExportFailed);
+        await showActionResultDialog(
+          context: context,
+          title: l10n.exportFailed,
+          message: l10n.htmlExportFailed,
+        );
       }
     }
   }
 
-  Future<void> _showResult(
-    BuildContext context,
-    int state,
-    String title,
-    String message,
-  ) async {
-    return await showCupertinoModalPopup(
-      context: context,
-      builder: (ctx) =>
-          ActionResultSheet(state: state, title: title, message: message),
-    );
-  }
-
   Future<void> _showNotSupported(BuildContext context) async {
-    await _showResult(
-      context,
-      0,
-      AppLocalizations.of(context)!.tip,
-      AppLocalizations.of(context)!.platformNotSupported,
+    await showActionResultDialog(
+      context: context,
+      title: AppLocalizations.of(context)!.tip,
+      message: AppLocalizations.of(context)!.platformNotSupported,
     );
   }
 }

@@ -8,7 +8,7 @@ import 'package:authentication/router/app_router.dart';
 import 'package:authentication/settings/settings.dart';
 import 'package:authentication/settings/settings_provider.dart';
 import 'package:authentication/widgets/account_icon.dart';
-import 'package:authentication/widgets/action_result_sheet.dart';
+import 'package:authentication/widgets/action_result_dialog.dart';
 import 'package:authentication/widgets/app_style.dart';
 import 'package:authentication/widgets/custom_app_bar.dart';
 import 'package:authentication/widgets/glass_inputs.dart';
@@ -95,14 +95,11 @@ class TokenListItem extends ConsumerWidget {
 
   Future<void> _onReset(BuildContext context, WidgetRef ref) async {
     final l10n = AppLocalizations.of(context)!;
-    final result = await showCupertinoModalPopup<bool>(
+    final result = await showActionResultDialog(
       context: context,
-      builder: (_) => ActionResultSheet(
-        state: 0,
-        title: l10n.warning,
-        message: l10n.resetCopyCountWarning,
-        falseButtonVisible: true,
-      ),
+      title: l10n.warning,
+      message: l10n.resetCopyCountWarning,
+      showCancel: true,
     );
     if (result == true && context.mounted) {
       try {
@@ -115,14 +112,12 @@ class TokenListItem extends ConsumerWidget {
 
   Future<void> _onDelete(BuildContext context, WidgetRef ref) async {
     final l10n = AppLocalizations.of(context)!;
-    final bool? result = await showCupertinoModalPopup<bool>(
+    final bool? result = await showActionResultDialog(
       context: context,
-      builder: (ctx) => ActionResultSheet(
-        state: 0,
-        title: l10n.warning,
-        message: l10n.deleteWarning,
-        falseButtonVisible: true,
-      ),
+      title: l10n.warning,
+      message: l10n.deleteWarning,
+      showCancel: true,
+      isDestructive: true,
     );
     if (result != true || !context.mounted) return;
     try {

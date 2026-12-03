@@ -8,7 +8,7 @@ import 'package:authentication/router/app_router.dart';
 import 'package:authentication/screens/auth_error_localization.dart';
 import 'package:authentication/widgets/account_icon.dart';
 import 'package:authentication/widgets/account_qr.dart';
-import 'package:authentication/widgets/action_result_sheet.dart';
+import 'package:authentication/widgets/action_result_dialog.dart';
 import 'package:authentication/widgets/app_scaffold.dart';
 import 'package:authentication/widgets/app_style.dart';
 import 'package:authentication/widgets/category_selection.dart';
@@ -94,13 +94,10 @@ class TokenFormScreen extends HookConsumerWidget {
             if (type.value == 'yandex' &&
                 expectedPinLength != null &&
                 pinController.text.length != expectedPinLength) {
-              await showCupertinoModalPopup<void>(
+              await showActionResultDialog(
                 context: context,
-                builder: (_) => ActionResultSheet(
-                  state: 0,
-                  title: l10n.saveFailed,
-                  message: l10n.pinLengthRequired(expectedPinLength!),
-                ),
+                title: l10n.saveFailed,
+                message: l10n.pinLengthRequired(expectedPinLength!),
               );
               return;
             }
@@ -353,14 +350,11 @@ class TokenFormScreen extends HookConsumerWidget {
         return;
       }
       if (!context.mounted) return;
-      final proceed = await showCupertinoModalPopup<bool>(
+      final proceed = await showActionResultDialog(
         context: context,
-        builder: (_) => ActionResultSheet(
-          state: 0,
-          title: l10n.warning,
-          message: l10n.qrSecretWarning,
-          falseButtonVisible: true,
-        ),
+        title: l10n.warning,
+        message: l10n.qrSecretWarning,
+        showCancel: true,
       );
       if (proceed != true || !context.mounted) return;
       await showCupertinoDialog<void>(
@@ -522,13 +516,10 @@ class TokenFormScreen extends HookConsumerWidget {
 
       if (result is TokenFormSuccess) {
         if (context.mounted) {
-          await showCupertinoModalPopup(
+          await showActionResultDialog(
             context: context,
-            builder: (ctx) => ActionResultSheet(
-              state: 1,
-              title: l10n.tip,
-              message: id == null ? l10n.addSuccess : l10n.updateSuccess,
-            ),
+            title: l10n.tip,
+            message: id == null ? l10n.addSuccess : l10n.updateSuccess,
           );
           if (context.mounted) {
             final navigator = Navigator.of(context);
@@ -546,17 +537,14 @@ class TokenFormScreen extends HookConsumerWidget {
         }
       } else if (result is TokenFormConflict) {
         if (context.mounted) {
-          final confirm = await showCupertinoModalPopup<bool>(
+          final confirm = await showActionResultDialog(
             context: context,
-            builder: (ctx) => ActionResultSheet(
-              state: 0,
-              title: l10n.warning,
-              message: l10n.tokenExists(
-                result.pending.issuer,
-                result.pending.account,
-              ),
-              falseButtonVisible: true,
+            title: l10n.warning,
+            message: l10n.tokenExists(
+              result.pending.issuer,
+              result.pending.account,
             ),
+            showCancel: true,
           );
 
           if (confirm == true && context.mounted) {
@@ -581,25 +569,19 @@ class TokenFormScreen extends HookConsumerWidget {
         }
       } else if (result is TokenFormError) {
         if (context.mounted) {
-          await showCupertinoModalPopup(
+          await showActionResultDialog(
             context: context,
-            builder: (ctx) => ActionResultSheet(
-              state: 0,
-              title: l10n.saveFailed,
-              message: result.code.getLocalizedMessage(context),
-            ),
+            title: l10n.saveFailed,
+            message: result.code.getLocalizedMessage(context),
           );
         }
       }
     } catch (_) {
       if (context.mounted) {
-        await showCupertinoModalPopup(
+        await showActionResultDialog(
           context: context,
-          builder: (ctx) => ActionResultSheet(
-            state: 0,
-            title: l10n.saveFailed,
-            message: AuthErrorCode.unknown.getLocalizedMessage(context),
-          ),
+          title: l10n.saveFailed,
+          message: AuthErrorCode.unknown.getLocalizedMessage(context),
         );
       }
     }
