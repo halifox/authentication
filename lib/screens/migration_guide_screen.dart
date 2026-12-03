@@ -70,7 +70,13 @@ class UserGuideScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final textTheme = AppStyle.of(context).textTheme;
+    final style = AppStyle.of(context);
+    final bodyStyle = CupertinoTheme.of(context).textTheme.textStyle.copyWith(
+      color: style.colorScheme.onSurface,
+      fontSize: 17,
+      height: 22 / 17,
+    );
+    final headlineStyle = bodyStyle.copyWith(fontWeight: FontWeight.w600);
     final sections = [
       (title: l10n.guideAddTitle, body: l10n.guideAddBody),
       (title: l10n.guideCodesTitle, body: l10n.guideCodesBody),
@@ -78,39 +84,32 @@ class UserGuideScreen extends StatelessWidget {
       (title: l10n.guideMigrationTitle, body: l10n.guideMigrationBody),
     ];
     return AppScaffold(
+      largeTitle: true,
       appBar: CustomAppBar(title: l10n.userGuide),
-      body: AppPageScrollView(
+      body: AppPageScrollView.filling(
         maxWidth: 580,
-        slivers: [
-          SliverPadding(
-            padding: const EdgeInsets.only(top: 12),
-            sliver: SliverList.separated(
-              itemCount: sections.length,
-              separatorBuilder: (_, _) => const SizedBox(height: 24),
-              itemBuilder: (context, index) {
-                final section = sections[index];
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Semantics(
-                      container: true,
-                      header: true,
-                      child: Text(section.title, style: textTheme.titleMedium),
-                    ),
-                    const SizedBox(height: 8),
-                    Semantics(
-                      container: true,
-                      child: Text(
-                        section.body,
-                        style: textTheme.bodyLarge?.copyWith(height: 1.5),
-                      ),
-                    ),
-                  ],
-                );
-              },
-            ),
+        content: Padding(
+          padding: const EdgeInsets.only(top: 8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (final (index, section) in sections.indexed) ...[
+                if (index > 0) const SizedBox(height: 24),
+                Semantics(
+                  container: true,
+                  header: true,
+                  headingLevel: 2,
+                  child: Text(section.title, style: headlineStyle),
+                ),
+                const SizedBox(height: 8),
+                Semantics(
+                  container: true,
+                  child: Text(section.body, style: bodyStyle),
+                ),
+              ],
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
@@ -142,6 +141,7 @@ class MigrationGuideScreen extends StatelessWidget {
       ),
     ];
     return AppScaffold(
+      scrollUnder: true,
       appBar: CustomAppBar(title: l10n.migrationGuides),
       body: AppPageList(
         children: [

@@ -13,12 +13,14 @@ class AppScaffold extends HookWidget {
     required this.appBar,
     required this.body,
     this.largeTitle = false,
+    this.scrollUnder = false,
     super.key,
   });
 
   final CustomAppBar appBar;
   final Widget body;
   final bool largeTitle;
+  final bool scrollUnder;
 
   @override
   Widget build(BuildContext context) {
@@ -28,11 +30,12 @@ class AppScaffold extends HookWidget {
     final page = _PageScope(
       title: appBar.title,
       controller: largeTitle ? controller : null,
+      scrollUnder: scrollUnder,
       child: GlassScaffold(
         statusBarStyle: GlassStatusBarStyle.auto,
         backgroundColor: colors.surface,
-        extendBody: largeTitle,
-        edgeFade: largeTitle,
+        extendBody: largeTitle || scrollUnder,
+        edgeFade: largeTitle || scrollUnder,
         appBar: appBar.buildBar(
           context,
           titleController: largeTitle ? controller : null,
@@ -62,15 +65,19 @@ class _PageScope extends InheritedWidget {
   const _PageScope({
     required this.title,
     required this.controller,
+    required this.scrollUnder,
     required super.child,
   });
 
   final String title;
   final GlassLargeTitleController? controller;
+  final bool scrollUnder;
 
   @override
   bool updateShouldNotify(_PageScope oldWidget) =>
-      title != oldWidget.title || controller != oldWidget.controller;
+      title != oldWidget.title ||
+      controller != oldWidget.controller ||
+      scrollUnder != oldWidget.scrollUnder;
 }
 
 /// One scroll owner for the large title and page content, with readable width.
@@ -79,10 +86,19 @@ class AppPageScrollView extends StatelessWidget {
     required this.slivers,
     this.maxWidth = 760,
     super.key,
-  });
+  }) : fillContent = null;
+
+  /// A short article still scrolls far enough to collapse its large title.
+  const AppPageScrollView.filling({
+    required Widget content,
+    this.maxWidth = 760,
+    super.key,
+  }) : slivers = const [],
+       fillContent = content;
 
   final List<Widget> slivers;
   final double maxWidth;
+  final Widget? fillContent;
 
   @override
   Widget build(BuildContext context) {
@@ -90,6 +106,19 @@ class AppPageScrollView extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final inset = math.max(16.0, (constraints.maxWidth - maxWidth) / 2);
+        final verticalBar = page.scrollUnder || fillContent != null
+            ? GlassVerticalBar.maybeOf(context)
+            : null;
+        final hasClearance =
+            page.scrollUnder ||
+            (page.controller != null && verticalBar == null);
+        final clearance = hasClearance
+            ? MediaQuery.paddingOf(context).top +
+                  (verticalBar == null
+                      ? appToolbarHeight
+                      : verticalBar.rowTop + GlassVerticalBarMetrics.rowHeight)
+            : 0.0;
+        const bottomInset = 32.0;
         return CustomScrollView(
           controller: page.controller?.scrollController,
           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
@@ -97,23 +126,38 @@ class AppPageScrollView extends StatelessWidget {
             parent: AlwaysScrollableScrollPhysics(),
           ),
           slivers: [
-            if (page.controller != null)
+            if (hasClearance)
               SliverPersistentHeader(
                 pinned: true,
-                delegate: _NavigationClearance(
-                  MediaQuery.paddingOf(context).top + appToolbarHeight,
-                ),
+                delegate: _NavigationClearance(clearance),
               ),
             if (page.controller != null)
               GlassLargeTitle(
                 text: page.title,
                 controller: page.controller!,
                 color: AppStyle.of(context).colorScheme.onSurface,
-                padding: EdgeInsets.fromLTRB(inset, 8, inset, 24),
+                padding: EdgeInsets.fromLTRB(
+                  inset,
+                  8,
+                  inset,
+                  fillContent == null ? 24 : 16,
+                ),
               ),
             SliverPadding(
-              padding: EdgeInsets.fromLTRB(inset, 0, inset, 32),
-              sliver: SliverMainAxisGroup(slivers: slivers),
+              padding: EdgeInsets.fromLTRB(inset, 0, inset, bottomInset),
+              sliver: fillContent == null
+                  ? SliverMainAxisGroup(slivers: slivers)
+                  : SliverToBoxAdapter(
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          minHeight: math.max(
+                            0,
+                            constraints.maxHeight - clearance - bottomInset,
+                          ),
+                        ),
+                        child: fillContent,
+                      ),
+                    ),
             ),
           ],
         );
