@@ -295,24 +295,18 @@ class AddAccountScreen extends ConsumerWidget {
                         const GlassDivider(indent: 16, endIndent: 16),
                       GlassListTile(
                         leading: SizedBox.square(
-                          dimension: group == 0 ? 42 : 32,
+                          dimension: 32,
                           child: DecoratedBox(
                             decoration: ShapeDecoration(
-                              color: group == 0 && !busy
-                                  ? colors.primary
-                                  : colors.surfaceContainer,
+                              color: colors.surfaceContainer,
                               shape: ContinuousRectangleBorder(
-                                borderRadius: BorderRadius.circular(
-                                  group == 0 ? 20 : 14,
-                                ),
+                                borderRadius: BorderRadius.circular(14),
                               ),
                             ),
                             child: Icon(
                               option.icon,
-                              size: group == 0 ? 22 : 17,
-                              color: group == 0 && !busy
-                                  ? colors.onPrimary
-                                  : colors.onSurfaceVariant,
+                              size: 17,
+                              color: colors.onSurfaceVariant,
                             ),
                           ),
                         ),
@@ -321,8 +315,6 @@ class AddAccountScreen extends ConsumerWidget {
                             ? style.textTheme.bodyLarge?.copyWith(
                                 color: colors.onSurfaceVariant,
                               )
-                            : group == 0
-                            ? style.textTheme.titleMedium
                             : style.textTheme.bodyLarge,
                         trailing: busy ? null : GlassListTile.chevron,
                         onTap: busy ? null : option.onTap,

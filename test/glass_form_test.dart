@@ -13,7 +13,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 void main() {
-  testWidgets('wide account form reveals a full 56-point save capsule', (
+  testWidgets('wide account form reveals a full save capsule without a card', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(1280, 900);
@@ -44,11 +44,17 @@ void main() {
     final bounds = tester.getRect(save);
     final button = tester.widget<GlassButton>(save);
     final canTap = save.hitTestable().evaluate().length == 1;
+    final hasOuterCard = find
+        .ancestor(of: save, matching: find.byType(GlassContainer))
+        .evaluate()
+        .isNotEmpty;
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(milliseconds: 10));
     expect(bounds.height, 56);
     expect(bounds.bottom, lessThanOrEqualTo(900));
+    expect(bounds.center.dx, 640);
     expect(canTap, isTrue);
+    expect(hasOuterCard, isFalse);
     expect(button.shape, isA<LiquidRoundedSuperellipse>());
     expect(button.surfaceStyle, GlassSurfaceStyle.glass);
     expect(button.style, GlassButtonStyle.filled);

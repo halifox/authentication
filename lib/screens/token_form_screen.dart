@@ -148,7 +148,7 @@ class TokenFormScreen extends HookConsumerWidget {
       largeTitle: true,
       appBar: CustomAppBar(title: title),
       body: AppPageScrollView(
-        maxWidth: 656,
+        maxWidth: 624,
         slivers: [
           SliverPadding(
             padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -185,9 +185,8 @@ class TokenFormScreen extends HookConsumerWidget {
                   ],
                   AdaptiveLiquidGlassLayer(
                     settings: _inputGlassSettings,
-                    child: GlassContainer.card(
+                    child: InheritedGlassSurfaceStyle(
                       surfaceStyle: GlassSurfaceStyle.solid,
-                      color: style.colorScheme.surfaceContainerLow,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         spacing: 16,
