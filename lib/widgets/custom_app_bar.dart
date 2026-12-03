@@ -28,30 +28,18 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String? leftTooltip;
   final String? rightTooltip;
 
+  bool get hasActions => leftIcon != null || rightIcon != null;
+
   static void _defaultLeftOnPressed(BuildContext context) =>
       Navigator.pop(context);
 
   @override
   Widget build(BuildContext context) => buildBar(context);
 
-  GlassAppBar buildBar(
-    BuildContext context, {
-    GlassLargeTitleController? titleController,
-  }) => GlassAppBar.pinned(
+  GlassAppBar buildBar(BuildContext context) => GlassAppBar.pinned(
     toolbarHeight: appToolbarHeight,
     backButton: false,
-    largeTitleController: titleController,
-    title: Text(
-      title,
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-      textAlign: TextAlign.center,
-      style: TextStyle(
-        fontSize: 17,
-        fontWeight: FontWeight.w600,
-        color: CupertinoColors.label.resolveFrom(context),
-      ),
-    ),
+    surfaceStyle: GlassAppBarSurfaceStyle.transparent,
     leading: [
       if (leftIcon case final icon?)
         GlassBarItem.icon(

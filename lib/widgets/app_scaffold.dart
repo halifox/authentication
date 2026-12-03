@@ -4,47 +4,34 @@ import 'dart:ui' show DisplayFeatureType;
 import 'package:authentication/widgets/app_style.dart';
 import 'package:authentication/widgets/custom_app_bar.dart';
 import 'package:flutter/cupertino.dart';
-import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 /// Shared page chrome. Scrolling content stays opaque beneath floating controls.
-class AppScaffold extends HookWidget {
+class AppScaffold extends StatelessWidget {
   const AppScaffold({
     required this.appBar,
     required this.body,
-    this.largeTitle = false,
-    this.scrollUnder = false,
     this.embedded = false,
     super.key,
   });
 
   final CustomAppBar appBar;
   final Widget body;
-  final bool largeTitle;
-  final bool scrollUnder;
   final bool embedded;
 
   @override
   Widget build(BuildContext context) {
-    final controller = useMemoized(GlassLargeTitleController.new);
-    useEffect(() => controller.dispose, [controller]);
     final colors = AppStyle.of(context).colorScheme;
     final page = _PageScope(
       title: appBar.title,
-      controller: largeTitle ? controller : null,
-      scrollUnder: scrollUnder,
       child: GlassScaffold(
         statusBarStyle: GlassStatusBarStyle.auto,
         backgroundColor: AppPageBackground.baseColorOf(context),
         background: embedded
             ? const SizedBox.expand()
             : const AppPageBackground(),
-        extendBody: largeTitle || scrollUnder,
-        edgeFade: largeTitle || scrollUnder,
-        appBar: appBar.buildBar(
-          context,
-          titleController: largeTitle ? controller : null,
-        ),
+        topEdgeFade: true,
+        appBar: appBar.hasActions ? appBar.buildBar(context) : null,
         body: DefaultTextStyle(
           style: AppStyle.of(context).textTheme.bodyLarge!
               .copyWith(color: colors.onSurface),
@@ -89,22 +76,61 @@ class TabBarClearance extends InheritedWidget {
 }
 
 class _PageScope extends InheritedWidget {
-  const _PageScope({
-    required this.title,
-    required this.controller,
-    required this.scrollUnder,
-    required super.child,
-  });
+  const _PageScope({required this.title, required super.child});
 
   final String title;
-  final GlassLargeTitleController? controller;
-  final bool scrollUnder;
 
   @override
-  bool updateShouldNotify(_PageScope oldWidget) =>
-      title != oldWidget.title ||
-      controller != oldWidget.controller ||
-      scrollUnder != oldWidget.scrollUnder;
+  bool updateShouldNotify(_PageScope oldWidget) => title != oldWidget.title;
+}
+
+/// The page heading scrolls away under the scaffold's top-edge fade.
+class AppPageHeader extends StatelessWidget {
+  const AppPageHeader({this.inset = 24, this.fontSize = 34, super.key})
+    : _includesToolbarInset = true;
+
+  const AppPageHeader._belowToolbar({
+    required this.inset,
+    required this.fontSize,
+  }) : _includesToolbarInset = false;
+
+  final double inset;
+  final double fontSize;
+  final bool _includesToolbarInset;
+
+  static double _toolbarInset(BuildContext context) {
+    final verticalBar = GlassVerticalBar.maybeOf(context);
+    return MediaQuery.paddingOf(context).top +
+        (verticalBar == null
+            ? appToolbarHeight
+            : verticalBar.rowTop + GlassVerticalBarMetrics.rowHeight);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final title = context
+        .dependOnInheritedWidgetOfExactType<_PageScope>()!
+        .title;
+    final top = _includesToolbarInset ? _toolbarInset(context) : 0.0;
+    return SliverToBoxAdapter(
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(inset, top, inset, 16),
+        child: Semantics(
+          header: true,
+          headingLevel: 1,
+          child: Text(
+            title,
+            style: TextStyle(
+              fontSize: fontSize,
+              fontWeight: FontWeight.w700,
+              letterSpacing: -0.5,
+              color: CupertinoColors.label.resolveFrom(context),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// One scroll owner for the large title and page content, with readable width.
@@ -122,43 +148,26 @@ class AppPageScrollView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final page = context.dependOnInheritedWidgetOfExactType<_PageScope>()!;
     return LayoutBuilder(
       builder: (context, constraints) {
         final inset = math.max(24.0, (constraints.maxWidth - maxWidth) / 2);
-        final verticalBar = page.scrollUnder
-            ? GlassVerticalBar.maybeOf(context)
-            : null;
-        final hasClearance = page.scrollUnder || page.controller != null;
-        final clearance = hasClearance
-            ? MediaQuery.paddingOf(context).top +
-                  (verticalBar == null
-                      ? appToolbarHeight
-                      : verticalBar.rowTop + GlassVerticalBarMetrics.rowHeight)
-            : 0.0;
         final bottomInset = math.max(
           32.0,
           (TabBarClearance.maybeOf(context) ?? 0.0) + 8,
         );
         return CustomScrollView(
-          controller: page.controller?.scrollController,
           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           physics: const BouncingScrollPhysics(
             parent: AlwaysScrollableScrollPhysics(),
           ),
           slivers: [
-            if (hasClearance)
-              SliverPersistentHeader(
-                pinned: true,
-                delegate: _NavigationClearance(clearance),
+            SliverPersistentHeader(
+              pinned: true,
+              delegate: _NavigationClearance(
+                AppPageHeader._toolbarInset(context),
               ),
-            if (page.controller != null)
-              GlassLargeTitle(
-                text: page.title,
-                controller: page.controller!,
-                fontSize: titleFontSize,
-                padding: EdgeInsets.fromLTRB(inset, 0, inset, 16),
-              ),
+            ),
+            AppPageHeader._belowToolbar(inset: inset, fontSize: titleFontSize),
             SliverPadding(
               padding: EdgeInsets.fromLTRB(inset, 0, inset, bottomInset),
               sliver: SliverMainAxisGroup(slivers: slivers),
@@ -170,7 +179,7 @@ class AppPageScrollView extends StatelessWidget {
   }
 }
 
-/// Tell scrolling and focus reveal calculations about the floating toolbar.
+/// Keep focus and scroll-to-visible destinations below the floating toolbar.
 class _NavigationClearance extends SliverPersistentHeaderDelegate {
   const _NavigationClearance(this.extent);
 

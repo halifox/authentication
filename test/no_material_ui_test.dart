@@ -143,6 +143,12 @@ void main() {
       navigator.pushNamed(route);
       await tester.pumpAndSettle();
       expectNoMaterialWidgets(tester);
+      for (final bar in tester.widgetList<GlassAppBar>(
+        find.byType(GlassAppBar),
+      )) {
+        expect(bar.title, isNull);
+        expect(bar.surfaceStyle, GlassAppBarSurfaceStyle.transparent);
+      }
       if (route == AppRoutes.categories) {
         await tester.tap(find.byIcon(CupertinoIcons.add).hitTestable().last);
         await tester.pumpAndSettle();

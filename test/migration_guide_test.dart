@@ -46,10 +46,17 @@ void main() {
       await tester.pumpAndSettle();
 
       final title = find.text(english.userGuide);
-      final titleCenter = tester.getCenter(title);
       expect(find.byType(GlassLargeTitle), findsNothing);
-      expect(tester.widget<Text>(title).style?.fontSize, 17);
-      expect(tester.widget<Text>(title).style?.fontWeight, FontWeight.w600);
+      expect(tester.widget<Text>(title).style?.fontSize, 34);
+      expect(tester.widget<Text>(title).style?.fontWeight, FontWeight.w700);
+      expect(
+        tester.widget<GlassAppBar>(find.byType(GlassAppBar)).title,
+        isNull,
+      );
+      expect(
+        find.ancestor(of: title, matching: find.byType(CustomScrollView)),
+        findsOneWidget,
+      );
 
       final group = find.byType(GlassGroupedSection);
       final section = tester.widget<GlassGroupedSection>(group);
@@ -89,7 +96,6 @@ void main() {
           containsAllInOrder([(heading, 2), (body, 0)]),
         );
       }
-      expect(tester.getCenter(title), titleCenter);
       expect(tester.takeException(), isNull);
     });
   }
@@ -138,7 +144,7 @@ void main() {
 
     await tapVisibleLabel('Migration guides');
     final migrationTitle = find.text('Migration guides');
-    final titleCenter = tester.getCenter(migrationTitle);
+    expect(migrationTitle.hitTestable(), findsOneWidget);
     expect(find.byType(GlassLargeTitle), findsNothing);
     expect(
       find.textContaining('Keep your existing access and recovery options'),
@@ -176,11 +182,16 @@ void main() {
         .state<ScrollableState>(find.byType(Scrollable).first)
         .position;
     expect(position.pixels, greaterThan(0));
-    expect(tester.getCenter(migrationTitle), titleCenter);
+    expect(migrationTitle.hitTestable(), findsNothing);
+    final back = find.byIcon(CupertinoIcons.back).hitTestable();
+    expect(back, findsOneWidget);
     expect(
       find.textContaining('does not extract or import its secret'),
       findsOneWidget,
     );
+    await tester.tap(back);
+    await tester.pumpAndSettle();
+    expect(find.byType(AddAccountScreen), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

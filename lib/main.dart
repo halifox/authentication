@@ -371,12 +371,12 @@ class _AppBootstrapState extends State<AppBootstrap>
 
           return AppScaffold(
             appBar: CustomAppBar(title: l10n.unlockTitle, leftIcon: null),
-            body: SafeArea(
-              child: Center(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.all(24),
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 480),
+            body: AppPageScrollView(
+              maxWidth: 480,
+              slivers: [
+                SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: Center(
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -449,7 +449,7 @@ class _AppBootstrapState extends State<AppBootstrap>
                     ),
                   ),
                 ),
-              ),
+              ],
             ),
           );
         },

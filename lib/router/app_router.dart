@@ -61,8 +61,18 @@ Route<void> externalAccountRoute(String name) {
             appBar: CustomAppBar(
               title: AppLocalizations.of(context)!.externalAccount,
             ),
-            body: Center(
-              child: Text(AppLocalizations.of(context)!.externalAccountInvalid),
+            body: AppPageScrollView(
+              slivers: [
+                SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: Center(
+                    child: Text(
+                      AppLocalizations.of(context)!.externalAccountInvalid,
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                ),
+              ],
             ),
           )
         : TokenFormScreen(
@@ -156,21 +166,27 @@ class _UnavailableRouteScreen extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     return AppScaffold(
       appBar: CustomAppBar(title: l10n.tip, leftOnPressed: _leave),
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(l10n.pageUnavailable, textAlign: TextAlign.center),
-              const SizedBox(height: 16),
-              AppButton(
-                onPressed: () => _leave(context),
-                child: Text(CupertinoLocalizations.of(context).backButtonLabel),
+      body: AppPageScrollView(
+        slivers: [
+          SliverFillRemaining(
+            hasScrollBody: false,
+            child: Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(l10n.pageUnavailable, textAlign: TextAlign.center),
+                  const SizedBox(height: 16),
+                  AppButton(
+                    onPressed: () => _leave(context),
+                    child: Text(
+                      CupertinoLocalizations.of(context).backButtonLabel,
+                    ),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
-        ),
+        ],
       ),
     );
   }

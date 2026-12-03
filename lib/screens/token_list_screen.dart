@@ -114,7 +114,6 @@ class TokenListScreen extends HookConsumerWidget {
 
     return AppScaffold(
       embedded: embedded,
-      largeTitle: true,
       appBar: CustomAppBar(
         title: searchQuery == null ? l10n.accountsTab : l10n.searchResults,
         leftIcon: searchQuery == null ? null : CupertinoIcons.back,

@@ -17,7 +17,6 @@ class AboutScreen extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final style = AppStyle.of(context);
     return AppScaffold(
-      largeTitle: true,
       appBar: CustomAppBar(title: l10n.aboutApp),
       body: AppPageList(
         children: [
@@ -84,7 +83,6 @@ class UserGuideScreen extends StatelessWidget {
       (title: l10n.guideMigrationTitle, body: l10n.guideMigrationBody),
     ];
     return AppScaffold(
-      scrollUnder: true,
       appBar: CustomAppBar(title: l10n.userGuide),
       body: AppPageList(
         children: [
@@ -148,7 +146,6 @@ class MigrationGuideScreen extends StatelessWidget {
       ),
     ];
     return AppScaffold(
-      scrollUnder: true,
       appBar: CustomAppBar(title: l10n.migrationGuides),
       body: AppPageList(
         children: [
@@ -213,7 +210,6 @@ class LicensesScreen extends ConsumerWidget {
     // Keep offscreen license sections lazy while grouping their visible rows.
     const licensesPerSection = 12;
     return AppScaffold(
-      largeTitle: true,
       appBar: CustomAppBar(title: l10n.openSourceLicenses),
       body: AppPageScrollView(
         slivers: [

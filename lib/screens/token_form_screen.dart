@@ -123,7 +123,6 @@ class TokenFormScreen extends HookConsumerWidget {
         : l10n.addAccount;
 
     return AppScaffold(
-      largeTitle: true,
       appBar: CustomAppBar(title: title),
       body: AppPageScrollView(
         maxWidth: 624,

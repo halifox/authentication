@@ -82,34 +82,45 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
                   }
                 },
         ),
-        body: MobileScanner(
-          controller: controller,
-          placeholderBuilder: (context) => startupFailed
-              ? const _ScannerUnavailable()
-              : Center(
-                  child: GlassProgressIndicator.circular(
-                    size: 24,
-                    strokeWidth: 3,
-                    color: AppStyle.of(context).colorScheme.primary,
-                    semanticLabel: l10n.scanQRCode,
+        body: CustomScrollView(
+          physics: const BouncingScrollPhysics(),
+          slivers: [
+            const AppPageHeader(),
+            SliverFillRemaining(
+              child: MobileScanner(
+                controller: controller,
+                placeholderBuilder: (context) => startupFailed
+                    ? const _ScannerUnavailable()
+                    : Center(
+                        child: GlassProgressIndicator.circular(
+                          size: 24,
+                          strokeWidth: 3,
+                          color: AppStyle.of(context).colorScheme.primary,
+                          semanticLabel: l10n.scanQRCode,
+                        ),
+                      ),
+                errorBuilder: (_, _) => const _ScannerUnavailable(),
+                overlayBuilder: (_, _) => const ExcludeSemantics(
+                  child: IgnorePointer(
+                    child: CustomPaint(
+                      painter: _ScannerGuide(),
+                      size: Size.infinite,
+                    ),
                   ),
                 ),
-          errorBuilder: (_, _) => const _ScannerUnavailable(),
-          overlayBuilder: (_, _) => const ExcludeSemantics(
-            child: IgnorePointer(
-              child: CustomPaint(painter: _ScannerGuide(), size: Size.infinite),
+                onDetect: (capture) {
+                  if (detected ||
+                      !mounted ||
+                      ModalRoute.of(context)?.isCurrent != true ||
+                      capture.barcodes.isEmpty) {
+                    return;
+                  }
+                  detected = true;
+                  Navigator.pop(context, capture);
+                },
+              ),
             ),
-          ),
-          onDetect: (capture) {
-            if (detected ||
-                !mounted ||
-                ModalRoute.of(context)?.isCurrent != true ||
-                capture.barcodes.isEmpty) {
-              return;
-            }
-            detected = true;
-            Navigator.pop(context, capture);
-          },
+          ],
         ),
       ),
     );

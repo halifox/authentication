@@ -133,10 +133,8 @@ class AccountSearchScreen extends ConsumerWidget {
 
     return AppScaffold(
       embedded: true,
-      largeTitle: true,
       appBar: CustomAppBar(
-        // In Duo the native search bar occupies the compact title row.
-        title: hasVerticalSearchBar ? '' : l10n.search,
+        title: l10n.search,
         leftIcon: hasVerticalSearchBar ? null : CupertinoIcons.xmark,
         leftTooltip: l10n.cancel,
         leftOnPressed: (_) => onDismiss(),

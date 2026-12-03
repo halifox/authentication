@@ -89,7 +89,6 @@ class IconSelectionScreen extends ConsumerWidget {
     );
 
     return AppScaffold(
-      largeTitle: true,
       appBar: CustomAppBar(title: l10n.selectIcon),
       body: AppPageScrollView(
         slivers: [

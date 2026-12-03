@@ -193,7 +193,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(actions, findsNothing);
 
-    final viewport = find.byType(Scrollable);
+    final viewport = find.descendant(
+      of: find.byType(GlassReorderableList),
+      matching: find.byType(Scrollable),
+    );
     final scroll = tester.state<ScrollableState>(viewport).position;
     final handle = tester.getRect(handles.first);
     final start = Offset(handle.right - 2, handle.center.dy);

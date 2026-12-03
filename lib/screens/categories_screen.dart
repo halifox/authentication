@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:authentication/l10n/generated/app_localizations.dart';
 import 'package:authentication/otp/category.dart';
 import 'package:authentication/otp/category_provider.dart';
@@ -168,27 +170,23 @@ class CategoriesScreen extends ConsumerWidget {
       ],
     );
 
-    Widget feedback(String message, {Widget? action}) => SingleChildScrollView(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 24),
-        child: Column(
-          children: [
-            Text(
-              message,
-              style: style.textTheme.bodyLarge?.copyWith(
-                color: style.colorScheme.onSurfaceVariant,
-              ),
-              textAlign: TextAlign.center,
+    Widget feedback(String message, {Widget? action}) => Padding(
+      padding: const EdgeInsets.symmetric(vertical: 24),
+      child: Column(
+        children: [
+          Text(
+            message,
+            style: style.textTheme.bodyLarge?.copyWith(
+              color: style.colorScheme.onSurfaceVariant,
             ),
-            if (action != null) ...[const SizedBox(height: 16), action],
-          ],
-        ),
+            textAlign: TextAlign.center,
+          ),
+          if (action != null) ...[const SizedBox(height: 16), action],
+        ],
       ),
     );
 
     Widget categoryList(List<AccountCategory> items) {
-      if (items.isEmpty) return feedback(l10n.categoryEmpty);
-
       Future<void> reorder(int oldIndex, int newIndex) async {
         if (busy || oldIndex == newIndex) return;
         final ids = items.map((item) => item.id).toList();
@@ -275,26 +273,43 @@ class CategoriesScreen extends ConsumerWidget {
         rightTooltip: l10n.add,
         rightOnPressed: busy ? null : (_) => edit(),
       ),
-      body: Padding(
-        padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
-        child: Align(
-          alignment: Alignment.topCenter,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints.tightFor(width: 640),
-            child: categories.when(
-              loading: () =>
-                  const Center(child: GlassProgressIndicator.circular()),
-              error: (_, _) => feedback(
-                l10n.categoryLoadFailed,
-                action: AppButton(
-                  onPressed: () => ref.invalidate(categoriesProvider),
-                  child: Text(l10n.screenProtectionRetry),
+      body: categories.when(
+        loading: () => const AppPageList(
+          children: [Center(child: GlassProgressIndicator.circular())],
+        ),
+        error: (_, _) => AppPageList(
+          children: [
+            feedback(
+              l10n.categoryLoadFailed,
+              action: AppButton(
+                onPressed: () => ref.invalidate(categoriesProvider),
+                child: Text(l10n.screenProtectionRetry),
+              ),
+            ),
+          ],
+        ),
+        data: (items) => items.isEmpty
+            ? AppPageList(children: [feedback(l10n.categoryEmpty)])
+            : LayoutBuilder(
+                builder: (context, constraints) => NestedScrollView(
+                  physics: const BouncingScrollPhysics(),
+                  headerSliverBuilder: (context, _) => [
+                    AppPageHeader(
+                      inset: math.max(24.0, (constraints.maxWidth - 640) / 2),
+                    ),
+                  ],
+                  body: Padding(
+                    padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+                    child: Align(
+                      alignment: Alignment.topCenter,
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints.tightFor(width: 640),
+                        child: categoryList(items),
+                      ),
+                    ),
+                  ),
                 ),
               ),
-              data: categoryList,
-            ),
-          ),
-        ),
       ),
     );
   }

@@ -145,7 +145,6 @@ class SettingsScreen extends ConsumerWidget {
 
     return AppScaffold(
       embedded: root,
-      largeTitle: true,
       appBar: CustomAppBar(
         title: l10n.settings,
         leftIcon: root ? null : CupertinoIcons.back,
@@ -406,7 +405,6 @@ class AppearanceSettingsScreen extends ConsumerWidget {
     });
 
     return AppScaffold(
-      largeTitle: true,
       appBar: CustomAppBar(title: setting.title(l10n)),
       body: AppPageScrollView(
         maxWidth: 560,
@@ -719,7 +717,6 @@ class AutomaticBackupScreen extends HookConsumerWidget {
       _ => CupertinoIcons.info_circle,
     };
     return AppScaffold(
-      largeTitle: true,
       appBar: CustomAppBar(title: l10n.automaticBackup),
       body: AppPageList(
         children: [
