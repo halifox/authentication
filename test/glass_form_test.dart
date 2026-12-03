@@ -42,14 +42,16 @@ void main() {
     await tester.ensureVisible(save);
     await tester.pumpAndSettle();
     final bounds = tester.getRect(save);
-    final shape = tester.widget<GlassButton>(save).shape;
+    final button = tester.widget<GlassButton>(save);
     final canTap = save.hitTestable().evaluate().length == 1;
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(milliseconds: 10));
     expect(bounds.height, 56);
     expect(bounds.bottom, lessThanOrEqualTo(900));
     expect(canTap, isTrue);
-    expect(shape, isA<LiquidRoundedSuperellipse>());
+    expect(button.shape, isA<LiquidRoundedSuperellipse>());
+    expect(button.surfaceStyle, GlassSurfaceStyle.glass);
+    expect(button.style, GlassButtonStyle.filled);
   });
 
   for (final brightness in Brightness.values) {

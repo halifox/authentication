@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:authentication/actions/account_actions.dart';
 import 'package:authentication/actions/icon_selection_provider.dart';
 import 'package:authentication/l10n/generated/app_localizations.dart';
@@ -20,6 +22,20 @@ import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
+
+// RecommendedGlassSettings.input from the liquid_glass_widgets v1.25.0 catalog.
+// The package publishes the preset in example/lib/constants/glass_settings.dart.
+const _inputGlassSettings = LiquidGlassSettings(
+  blur: 20,
+  thickness: 10,
+  glassColor: Color.fromRGBO(255, 255, 255, 0.12),
+  lightAngle: 0.75 * math.pi,
+  lightIntensity: 0.7,
+  ambientStrength: 0.4,
+  saturation: 1.2,
+  refractiveIndex: 0.7,
+  chromaticAberration: 0,
+);
 
 /// 令牌编辑/表单页面，用于手动输入或编辑 2FA 账号的详细配置信息。
 class TokenFormScreen extends HookConsumerWidget {
@@ -168,30 +184,34 @@ class TokenFormScreen extends HookConsumerWidget {
                     const SizedBox(height: 16),
                   ],
                   AdaptiveLiquidGlassLayer(
-                    // The account editor follows the GlassCard form in AGENTS.md.
-                    // ignore: deprecated_member_use
-                    child: GlassCard(
+                    settings: _inputGlassSettings,
+                    child: GlassContainer.card(
+                      surfaceStyle: GlassSurfaceStyle.solid,
+                      color: style.colorScheme.surfaceContainerLow,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         spacing: 16,
                         children: [
-                          GlassFormField(
-                            label: l10n.selectIcon,
-                            child: _buildIcon(
+                          AppTextField(
+                            label: l10n.issuer,
+                            controller: issuerController,
+                            prefixIcon: _fieldIcon(
+                              context,
+                              CupertinoIcons.building_2_fill,
+                            ),
+                            suffixIcon: _buildIcon(
                               context,
                               chosenIcon,
                               (value) => icon.value = value,
                             ),
                           ),
                           AppTextField(
-                            glass: true,
-                            label: l10n.issuer,
-                            controller: issuerController,
-                          ),
-                          AppTextField(
-                            glass: true,
                             label: l10n.account,
                             controller: accountController,
+                            prefixIcon: _fieldIcon(
+                              context,
+                              CupertinoIcons.person,
+                            ),
                           ),
                           _buildPasswordTextField(
                             secretController,
@@ -230,19 +250,25 @@ class TokenFormScreen extends HookConsumerWidget {
                                   : l10n.pin,
                             ),
                           _buildDigitsOnlyTextField(
+                            context,
                             digitsController,
                             l10n.digits,
+                            CupertinoIcons.number_circle,
                           ),
                           if (type.value == 'hotp')
                             _buildDigitsOnlyTextField(
+                              context,
                               counterController,
                               l10n.counter,
+                              CupertinoIcons.dial,
                               action: TextInputAction.done,
                             )
                           else
                             _buildDigitsOnlyTextField(
+                              context,
                               periodController,
                               l10n.period,
+                              CupertinoIcons.timer,
                               action: TextInputAction.done,
                             ),
                           GlassButton.custom(
@@ -252,13 +278,12 @@ class TokenFormScreen extends HookConsumerWidget {
                             shape: const LiquidRoundedSuperellipse(
                               borderRadius: saveButtonHeight / 2,
                             ),
-                            style: GlassButtonStyle.prominent,
+                            surfaceStyle: GlassSurfaceStyle.glass,
+                            style: GlassButtonStyle.filled,
                             child: Center(
                               child: Text(
                                 l10n.save,
-                                style: style.textTheme.titleMedium?.copyWith(
-                                  color: style.colorScheme.onPrimary,
-                                ),
+                                style: style.textTheme.titleMedium,
                               ),
                             ),
                           ),
@@ -400,13 +425,21 @@ class TokenFormScreen extends HookConsumerWidget {
     }
   }
 
+  Widget _fieldIcon(BuildContext context, IconData icon) => Icon(
+    icon,
+    size: 20,
+    color: AppStyle.of(context).colorScheme.onSurfaceVariant,
+  );
+
   Widget _buildDigitsOnlyTextField(
+    BuildContext context,
     TextEditingController controller,
-    String label, {
+    String label,
+    IconData icon, {
     TextInputAction action = TextInputAction.next,
   }) {
     return AppTextField(
-      glass: true,
+      prefixIcon: _fieldIcon(context, icon),
       textInputAction: action,
       controller: controller,
       keyboardType: TextInputType.number,
@@ -422,8 +455,7 @@ class TokenFormScreen extends HookConsumerWidget {
     String label, {
     String? helperText,
   }) => AppTextField(
-    glass: true,
-    prefixIcon: const Icon(CupertinoIcons.lock, size: 20),
+    nativePassword: true,
     helperText: helperText,
     controller: controller,
     obscureText: true,
@@ -435,10 +467,10 @@ class TokenFormScreen extends HookConsumerWidget {
     BuildContext context,
     String icon,
     ValueChanged<String> onChange,
-  ) => Align(
-    alignment: AlignmentDirectional.centerStart,
+  ) => AppTooltip(
+    message: AppLocalizations.of(context)!.selectIcon,
     child: GlassButton.custom(
-      style: GlassButtonStyle.filled,
+      style: GlassButtonStyle.transparent,
       label: AppLocalizations.of(context)!.selectIcon,
       onTap: () async {
         final iconPath = await Navigator.pushNamed<String>(
@@ -447,9 +479,13 @@ class TokenFormScreen extends HookConsumerWidget {
         );
         if (context.mounted && iconPath != null) onChange(iconPath);
       },
-      width: 56,
-      height: 56,
-      child: AccountIcon(icon: icon, size: 28),
+      width: 44,
+      height: 44,
+      child: AccountIcon(
+        icon: icon,
+        size: 24,
+        color: AppStyle.of(context).colorScheme.onSurfaceVariant,
+      ),
     ),
   );
 
