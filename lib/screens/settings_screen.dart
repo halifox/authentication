@@ -488,7 +488,8 @@ class PasswordScreen extends HookConsumerWidget {
               ),
               const SizedBox(height: 16),
             ],
-            AppGlassCard(
+            Padding(
+              padding: const EdgeInsets.all(16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -659,7 +660,8 @@ class AutomaticBackupScreen extends HookConsumerWidget {
           ),
           if (supported) ...[
             const SizedBox(height: 16),
-            AppGlassCard(
+            Padding(
+              padding: const EdgeInsets.all(16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [

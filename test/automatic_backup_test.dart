@@ -15,6 +15,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:saf/saf.dart';
 
 class MemorySaf extends SafPlatform {
@@ -137,6 +138,13 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    expect(
+      find.ancestor(
+        of: find.byType(AppTextField),
+        matching: find.byType(GlassContainer),
+      ),
+      findsNothing,
+    );
     final button = find.widgetWithText(AppButton, 'Choose folder and enable');
     expect(tester.widget<AppButton>(button).onPressed, isNull);
     await tester.enterText(find.byType(AppTextField).first, 'secure-password');

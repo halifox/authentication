@@ -1395,20 +1395,16 @@ class _BackupPasswordDialog extends HookWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (canUseAppPassword) ...[
-              AppGlassGroup(
-                children: [
-                  AppSwitchTile(
-                    label: l10n.backupUseAppPassword,
-                    subtitle: Text(l10n.backupUseAppPasswordHint),
-                    value: useAppPassword.value,
-                    onChanged: (value) {
-                      useAppPassword.value = value;
-                      obscured.value = true;
-                      password.clear();
-                      confirmation.clear();
-                    },
-                  ),
-                ],
+              AppSwitchTile(
+                label: l10n.backupUseAppPassword,
+                subtitle: Text(l10n.backupUseAppPasswordHint),
+                value: useAppPassword.value,
+                onChanged: (value) {
+                  useAppPassword.value = value;
+                  obscured.value = true;
+                  password.clear();
+                  confirmation.clear();
+                },
               ),
               const SizedBox(height: 16),
             ],

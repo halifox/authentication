@@ -228,6 +228,13 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    expect(
+      find.ancestor(
+        of: find.byType(AppTextField),
+        matching: find.byType(GlassContainer),
+      ),
+      findsNothing,
+    );
     await tester.enterText(
       find.widgetWithText(AppTextField, 'New password'),
       'first-password',

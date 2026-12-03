@@ -27,28 +27,25 @@ Future<Set<int>?> _choose(
             : SizedBox(
                 width: 360,
                 height: 300,
-                child: AppGlassCard(
-                  padding: EdgeInsets.zero,
-                  child: ListView(
-                    children: [
-                      for (final option in options.entries)
-                        GlassListTile(
-                          title: Text(option.value),
-                          leading: Icon(
-                            selected.contains(option.key)
-                                ? CupertinoIcons.check_mark_circled
-                                : CupertinoIcons.circle,
-                          ),
-                          onTap: () => setState(() {
-                            if (!selected.contains(option.key)) {
-                              selected.add(option.key);
-                            } else {
-                              selected.remove(option.key);
-                            }
-                          }),
+                child: ListView(
+                  children: [
+                    for (final option in options.entries)
+                      GlassListTile(
+                        title: Text(option.value),
+                        leading: Icon(
+                          selected.contains(option.key)
+                              ? CupertinoIcons.check_mark_circled
+                              : CupertinoIcons.circle,
                         ),
-                    ],
-                  ),
+                        onTap: () => setState(() {
+                          if (!selected.contains(option.key)) {
+                            selected.add(option.key);
+                          } else {
+                            selected.remove(option.key);
+                          }
+                        }),
+                      ),
+                  ],
                 ),
               ),
         actions: [
