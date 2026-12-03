@@ -260,7 +260,12 @@ class TokenListScreen extends HookConsumerWidget {
                 );
               }
               if (data.isEmpty && isUnfilteredHome) {
-                return const SliverToBoxAdapter();
+                return SliverToBoxAdapter(
+                  child: AppPageStatus(
+                    title: l10n.noData,
+                    icon: CupertinoIcons.tray,
+                  ),
+                );
               }
               final search = query.trim().toLowerCase();
               final filtered = sortAccounts(data, sortMode).where((entry) {

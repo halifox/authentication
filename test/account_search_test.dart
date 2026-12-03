@@ -10,6 +10,7 @@ import 'package:authentication/settings/settings.dart';
 import 'package:authentication/settings/settings_provider.dart';
 import 'package:authentication/storage/database.dart';
 import 'package:authentication/storage/database_provider.dart';
+import 'package:authentication/widgets/app_scaffold.dart';
 import 'package:authentication/widgets/glass_surface.dart';
 import 'package:authentication/widgets/token_list_item.dart';
 import 'package:drift/native.dart';
@@ -110,13 +111,16 @@ void main() {
     expect(find.text('Accounts'), findsOneWidget);
     expect(find.byIcon(CupertinoIcons.add).hitTestable(), findsOneWidget);
     expect(find.bySemanticsLabel('Unlock custom order'), findsNothing);
-    expect(find.text('No data'), findsNothing);
+    final emptyHome = find.widgetWithText(AppPageStatus, 'No data');
+    expect(emptyHome, findsOneWidget);
+    expect(find.byType(AppGlassCard), findsNothing);
     expect(find.text('No matching accounts'), findsNothing);
 
     await tester.tap(find.bySemanticsLabel('Filter categories'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Uncategorized'));
     await tester.pumpAndSettle();
+    expect(emptyHome, findsNothing);
     expect(find.text('No matching accounts'), findsOneWidget);
     await tester.tap(find.byIcon(CupertinoIcons.xmark));
     await tester.pumpAndSettle();
@@ -130,6 +134,7 @@ void main() {
     entries.add([alice]);
     await tester.pumpAndSettle();
     expect(find.byType(TokenListItem), findsOneWidget);
+    expect(emptyHome, findsNothing);
     expect(find.bySemanticsLabel('Sort accounts'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(milliseconds: 10));
