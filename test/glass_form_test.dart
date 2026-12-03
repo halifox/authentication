@@ -13,7 +13,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 void main() {
-  testWidgets('wide account form reveals a full save capsule without a card', (
+  testWidgets('wide account form uses the catalog input group and save button', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(1280, 900);
@@ -44,15 +44,15 @@ void main() {
     final bounds = tester.getRect(save);
     final button = tester.widget<GlassButton>(save);
     final canTap = save.hitTestable().evaluate().length == 1;
-    final hasOuterCard = find
-        .ancestor(of: save, matching: find.byType(GlassContainer))
-        .evaluate()
-        .isNotEmpty;
+    final form = find.byType(AppFormFields);
+    final formBounds = tester.getRect(form);
+    expect(find.ancestor(of: save, matching: form), findsNothing);
     final issuer = find.descendant(
       of: find.widgetWithText(AppTextField, 'Issuer'),
       matching: find.byType(GlassTextField),
     );
     final inputSurface = tester.widget<GlassTextField>(issuer).surfaceStyle;
+    final issuerBounds = tester.getRect(issuer);
     final password = tester.widget<GlassPasswordField>(
       find.byType(GlassPasswordField),
     );
@@ -71,11 +71,12 @@ void main() {
     expect(bounds.bottom, lessThanOrEqualTo(900));
     expect(bounds.center.dx, 640);
     expect(canTap, isTrue);
-    expect(hasOuterCard, isFalse);
+    expect(issuerBounds.left - formBounds.left, 20);
+    expect(formBounds.right - issuerBounds.right, 20);
     expect(inputSurface, GlassSurfaceStyle.glass);
-    expect(passwordSurface, GlassSurfaceStyle.glass);
-    expect(pickerSurface, GlassSurfaceStyle.glass);
-    expect(button.shape, isA<LiquidRoundedSuperellipse>());
+    expect(passwordSurface, isNull);
+    expect(pickerSurface, isNull);
+    expect(button.shape, isA<LiquidRoundedRectangle>());
     expect(button.surfaceStyle, GlassSurfaceStyle.glass);
     expect(button.style, GlassButtonStyle.filled);
   });

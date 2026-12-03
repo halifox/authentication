@@ -22,6 +22,33 @@ void showAppToast(
   );
 }
 
+/// The input-form layout from the component catalog's Inputs page.
+class AppFormFields extends StatelessWidget {
+  const AppFormFields({required this.children, super.key});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => AdaptiveLiquidGlassLayer(
+    settings: appInputGlassSettings,
+    quality: appGlassQuality,
+    child: DecoratedBox(
+      decoration: BoxDecoration(
+        color: CupertinoColors.systemFill.resolveFrom(context),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 16,
+          children: children,
+        ),
+      ),
+    ),
+  );
+}
+
 /// Shared labels and validation around the library's native input well.
 class AppTextField extends StatelessWidget {
   const AppTextField({
@@ -84,6 +111,7 @@ class AppTextField extends StatelessWidget {
               focusNode: focusNode,
               placeholder: '$label…',
               surfaceStyle: glass ? null : GlassSurfaceStyle.solid,
+              quality: glass ? appGlassQuality : null,
               enabled: enabled,
               autofocus: autofocus,
               textInputAction: textInputAction,
@@ -131,11 +159,8 @@ class AppTextField extends StatelessWidget {
               surfaceStyle: glass
                   ? GlassSurfaceStyle.glass
                   : GlassSurfaceStyle.solid,
-              useOwnLayer: false,
-              minHeight: glass ? null : 52,
-              textStyle: glass
-                  ? null
-                  : AppStyle.of(context).textTheme.bodyLarge,
+              useOwnLayer: glass,
+              quality: glass ? appGlassQuality : null,
               onChanged: onChanged,
               onSubmitted:
                   onSubmitted ??
@@ -242,16 +267,17 @@ class AppPickerField<T> extends StatelessWidget {
     required this.value,
     required this.options,
     required this.onChanged,
+    this.icon,
     super.key,
   });
   final String label;
   final T value;
   final Map<T, String> options;
   final ValueChanged<T> onChanged;
+  final IconData? icon;
 
   @override
   Widget build(BuildContext context) {
-    final style = AppStyle.of(context);
     return GlassFormField(
       label: label,
       child: GlassMenu(
@@ -264,7 +290,11 @@ class AppPickerField<T> extends StatelessWidget {
           value: options[value],
           placeholder: '$label…',
           semanticLabel: label,
-          textStyle: style.textTheme.bodyLarge,
+          icon: icon == null ? null : Icon(icon),
+          useOwnLayer: true,
+          quality: appGlassQuality == GlassQuality.minimal
+              ? GlassQuality.minimal
+              : GlassQuality.premium,
           onTap: () {
             FocusManager.instance.primaryFocus?.unfocus();
             toggle();

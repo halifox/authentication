@@ -415,30 +415,31 @@ class _AppBootstrapState extends State<AppBootstrap>
                               child: Text(l10n.screenProtectionRetry),
                             ),
                           ] else if (locked || sessionLocked) ...[
-                            AdaptiveLiquidGlassLayer(
-                              settings: appInputGlassSettings,
-                              quality: appGlassQuality,
-                              child: AppTextField(
-                                controller: password,
-                                focusNode: passwordFocus,
-                                enabled: !busy,
-                                onSubmitted: submitPassword,
-                                label: l10n.unlockPassword,
-                                errorText: failed ? l10n.unlockInvalid : null,
-                                obscureText: hidden.value,
-                                suffixIcon: Icon(
-                                  hidden.value
-                                      ? CupertinoIcons.eye_slash
-                                      : CupertinoIcons.eye,
+                            AppFormFields(
+                              children: [
+                                AppTextField(
+                                  controller: password,
+                                  focusNode: passwordFocus,
+                                  enabled: !busy,
+                                  onSubmitted: submitPassword,
+                                  label: l10n.unlockPassword,
+                                  errorText: failed ? l10n.unlockInvalid : null,
+                                  obscureText: hidden.value,
+                                  suffixIcon: Icon(
+                                    hidden.value
+                                        ? CupertinoIcons.eye_slash
+                                        : CupertinoIcons.eye,
+                                  ),
+                                  onSuffixTap: () =>
+                                      hidden.value = !hidden.value,
+                                  suffixTooltip: hidden.value
+                                      ? l10n.revealPassword
+                                      : l10n.hidePassword,
+                                  sensitive: true,
+                                  glass: true,
+                                  textInputAction: TextInputAction.go,
                                 ),
-                                onSuffixTap: () => hidden.value = !hidden.value,
-                                suffixTooltip: hidden.value
-                                    ? l10n.revealPassword
-                                    : l10n.hidePassword,
-                                sensitive: true,
-                                glass: true,
-                                textInputAction: TextInputAction.go,
-                              ),
+                              ],
                             ),
                             const SizedBox(height: 16),
                             AppButton(
