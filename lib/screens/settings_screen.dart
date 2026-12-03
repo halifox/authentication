@@ -484,68 +484,65 @@ class PasswordScreen extends HookConsumerWidget {
               ),
               const SizedBox(height: 16),
             ],
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              child: AppFormFields(
-                children: [
-                  if (hasPassword) ...[
-                    AppTextField(
-                      controller: current,
-                      obscureText: hidden.value,
-                      maxLength: 1024,
-                      label: l10n.passwordCurrent,
-                      sensitive: true,
-                      glass: true,
-                    ),
-                  ],
+            AppFormFields(
+              children: [
+                if (hasPassword) ...[
                   AppTextField(
-                    controller: next,
+                    controller: current,
                     obscureText: hidden.value,
                     maxLength: 1024,
-                    label: l10n.passwordNew,
-                    suffixIcon: Icon(
-                      hidden.value
-                          ? CupertinoIcons.eye_slash
-                          : CupertinoIcons.eye,
-                    ),
-                    onSuffixTap: () => hidden.value = !hidden.value,
-                    suffixTooltip: hidden.value
-                        ? l10n.revealPassword
-                        : l10n.hidePassword,
+                    label: l10n.passwordCurrent,
                     sensitive: true,
                     glass: true,
-                  ),
-                  AppTextField(
-                    controller: confirmation,
-                    obscureText: hidden.value,
-                    maxLength: 1024,
-                    label: l10n.passwordConfirm,
-                    errorText:
-                        confirmation.text.isNotEmpty &&
-                            confirmation.text != next.text
-                        ? l10n.backupPasswordMismatch
-                        : null,
-                    sensitive: true,
-                    glass: true,
-                    textInputAction: TextInputAction.done,
-                  ),
-                  Align(
-                    alignment: AlignmentDirectional.centerEnd,
-                    child: AppButton(
-                      onPressed:
-                          operation.isLoading ||
-                              (hasPassword && current.text.isEmpty) ||
-                              next.text.isEmpty ||
-                              next.text != confirmation.text
-                          ? null
-                          : () => change(false),
-                      child: Text(
-                        hasPassword ? l10n.passwordChange : l10n.passwordSet,
-                      ),
-                    ),
                   ),
                 ],
-              ),
+                AppTextField(
+                  controller: next,
+                  obscureText: hidden.value,
+                  maxLength: 1024,
+                  label: l10n.passwordNew,
+                  suffixIcon: Icon(
+                    hidden.value
+                        ? CupertinoIcons.eye_slash
+                        : CupertinoIcons.eye,
+                  ),
+                  onSuffixTap: () => hidden.value = !hidden.value,
+                  suffixTooltip: hidden.value
+                      ? l10n.revealPassword
+                      : l10n.hidePassword,
+                  sensitive: true,
+                  glass: true,
+                ),
+                AppTextField(
+                  controller: confirmation,
+                  obscureText: hidden.value,
+                  maxLength: 1024,
+                  label: l10n.passwordConfirm,
+                  errorText:
+                      confirmation.text.isNotEmpty &&
+                          confirmation.text != next.text
+                      ? l10n.backupPasswordMismatch
+                      : null,
+                  sensitive: true,
+                  glass: true,
+                  textInputAction: TextInputAction.done,
+                ),
+                Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: AppButton(
+                    onPressed:
+                        operation.isLoading ||
+                            (hasPassword && current.text.isEmpty) ||
+                            next.text.isEmpty ||
+                            next.text != confirmation.text
+                        ? null
+                        : () => change(false),
+                    child: Text(
+                      hasPassword ? l10n.passwordChange : l10n.passwordSet,
+                    ),
+                  ),
+                ),
+              ],
             ),
             if (hasPassword) ...[
               const SizedBox(height: 16),
@@ -651,62 +648,59 @@ class AutomaticBackupScreen extends HookConsumerWidget {
           ),
           if (supported) ...[
             const SizedBox(height: 16),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              child: AppFormFields(
-                children: [
-                  AppTextField(
-                    controller: password,
-                    obscureText: obscure.value,
-                    label: l10n.backupPasswordRequired,
-                    suffixIcon: Icon(
-                      obscure.value
-                          ? CupertinoIcons.eye_slash
-                          : CupertinoIcons.eye,
-                    ),
-                    onSuffixTap: () => obscure.value = !obscure.value,
-                    suffixTooltip: obscure.value
-                        ? l10n.revealPassword
-                        : l10n.hidePassword,
-                    sensitive: true,
-                    glass: true,
+            AppFormFields(
+              children: [
+                AppTextField(
+                  controller: password,
+                  obscureText: obscure.value,
+                  label: l10n.backupPasswordRequired,
+                  suffixIcon: Icon(
+                    obscure.value
+                        ? CupertinoIcons.eye_slash
+                        : CupertinoIcons.eye,
                   ),
-                  AppTextField(
-                    controller: confirmation,
-                    obscureText: obscure.value,
-                    label: l10n.backupPasswordConfirm,
-                    errorText:
-                        confirmation.text.isNotEmpty &&
-                            confirmation.text != password.text
-                        ? l10n.backupPasswordMismatch
-                        : null,
-                    sensitive: true,
-                    glass: true,
-                    textInputAction: TextInputAction.done,
+                  onSuffixTap: () => obscure.value = !obscure.value,
+                  suffixTooltip: obscure.value
+                      ? l10n.revealPassword
+                      : l10n.hidePassword,
+                  sensitive: true,
+                  glass: true,
+                ),
+                AppTextField(
+                  controller: confirmation,
+                  obscureText: obscure.value,
+                  label: l10n.backupPasswordConfirm,
+                  errorText:
+                      confirmation.text.isNotEmpty &&
+                          confirmation.text != password.text
+                      ? l10n.backupPasswordMismatch
+                      : null,
+                  sensitive: true,
+                  glass: true,
+                  textInputAction: TextInputAction.done,
+                ),
+                Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: AppButton(
+                    onPressed:
+                        busy ||
+                            password.text.isEmpty ||
+                            password.text.length > 1024 ||
+                            password.text != confirmation.text
+                        ? null
+                        : () async {
+                            final success = await ref
+                                .read(automaticBackupProvider.notifier)
+                                .configure(password.text);
+                            if (success && context.mounted) {
+                              password.clear();
+                              confirmation.clear();
+                            }
+                          },
+                    child: Text(l10n.autoBackupConfigure),
                   ),
-                  Align(
-                    alignment: AlignmentDirectional.centerEnd,
-                    child: AppButton(
-                      onPressed:
-                          busy ||
-                              password.text.isEmpty ||
-                              password.text.length > 1024 ||
-                              password.text != confirmation.text
-                          ? null
-                          : () async {
-                              final success = await ref
-                                  .read(automaticBackupProvider.notifier)
-                                  .configure(password.text);
-                              if (success && context.mounted) {
-                                password.clear();
-                                confirmation.clear();
-                              }
-                            },
-                      child: Text(l10n.autoBackupConfigure),
-                    ),
-                  ),
-                ],
-              ),
+                ),
+              ],
             ),
             const SizedBox(height: 16),
             AppGlassGroup(

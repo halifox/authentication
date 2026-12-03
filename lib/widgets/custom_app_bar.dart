@@ -5,7 +5,7 @@ import 'package:authentication/widgets/glass_surface.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
-const appToolbarHeight = 56.0;
+const appToolbarHeight = 44.0;
 
 /// Shared navigation bar with balanced leading and trailing controls.
 class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
@@ -39,19 +39,17 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
     GlassLargeTitleController? titleController,
   }) => GlassAppBar.pinned(
     toolbarHeight: appToolbarHeight,
-    buttonSize: 44,
     backButton: false,
     largeTitleController: titleController,
-    padding: const EdgeInsets.symmetric(horizontal: 16),
     title: Text(
       title,
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
       textAlign: TextAlign.center,
-      style: AppStyle.of(context).textTheme.titleMedium?.copyWith(
+      style: TextStyle(
         fontSize: 17,
         fontWeight: FontWeight.w600,
-        color: AppStyle.of(context).colorScheme.onSurface,
+        color: CupertinoColors.label.resolveFrom(context),
       ),
     ),
     leading: [
@@ -107,7 +105,7 @@ class AppBarIconButton extends StatelessWidget {
       onPressed: onPressed,
       semanticLabel: tooltip,
       size: 44,
-      iconSize: inContent ? 20 : 22,
+      iconSize: inContent ? 20 : 18,
       shape: GlassIconButtonShape.circle,
       style: inContent ? GlassButtonStyle.transparent : GlassButtonStyle.filled,
       surfaceStyle: inContent
@@ -168,7 +166,7 @@ class AppMenuButton<T> extends StatelessWidget {
         child: GlassPullDownButton(
           icon: Icon(
             icon,
-            size: 22,
+            size: 18,
             color: AppStyle.of(context).colorScheme.onSurface,
           ),
           semanticLabel: tooltip,

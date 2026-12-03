@@ -129,146 +129,143 @@ class TokenFormScreen extends HookConsumerWidget {
       body: AppPageScrollView(
         maxWidth: 624,
         slivers: [
-          SliverPadding(
-            padding: const EdgeInsets.symmetric(horizontal: 8),
-            sliver: SliverToBoxAdapter(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (isSaved) ...[
-                    AppGlassGroup(
-                      children: [
-                        AppGlassListTile(
-                          label: l10n.assignCategories,
-                          icon: CupertinoIcons.tag,
-                          showChevron: !busy,
-                          onTap: busy
-                              ? null
-                              : () => assignAccountCategories(
-                                  context,
-                                  ref,
-                                  args.id,
-                                ),
-                        ),
-                        AppGlassListTile(
-                          label: l10n.showSavedAccountQr,
-                          icon: CupertinoIcons.qrcode,
-                          showChevron: !busy,
-                          onTap: busy
-                              ? null
-                              : () => _showAccountQr(context, ref, args.id),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 16),
-                  ],
-                  AppFormFields(
+          SliverToBoxAdapter(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (isSaved) ...[
+                  AppGlassGroup(
                     children: [
-                      AppTextField(
-                        glass: true,
-                        label: l10n.issuer,
-                        controller: issuerController,
-                        prefixIcon: _fieldIcon(
-                          context,
-                          CupertinoIcons.building_2_fill,
-                        ),
-                        suffixIcon: _buildIcon(
-                          context,
-                          chosenIcon,
-                          (value) => icon.value = value,
-                          enabled: !busy,
-                        ),
+                      AppGlassListTile(
+                        label: l10n.assignCategories,
+                        icon: CupertinoIcons.tag,
+                        showChevron: !busy,
+                        onTap: busy
+                            ? null
+                            : () => assignAccountCategories(
+                                context,
+                                ref,
+                                args.id,
+                              ),
                       ),
-                      AppTextField(
-                        glass: true,
-                        label: l10n.account,
-                        controller: accountController,
-                        prefixIcon: _fieldIcon(context, CupertinoIcons.person),
+                      AppGlassListTile(
+                        label: l10n.showSavedAccountQr,
+                        icon: CupertinoIcons.qrcode,
+                        showChevron: !busy,
+                        onTap: busy
+                            ? null
+                            : () => _showAccountQr(context, ref, args.id),
                       ),
-                      _buildPasswordTextField(
-                        secretController,
-                        l10n.secret,
-                        helperText: l10n.manualSecretHint,
-                      ),
-                      AppPickerField<String>(
-                        label: l10n.type,
-                        icon: CupertinoIcons.square_grid_2x2,
-                        value: type.value,
-                        options: typeLabels,
-                        onChanged: (value) {
-                          type.value = value;
-                          digitsController.text = switch (value) {
-                            'steam' => '5',
-                            'yandex' => '8',
-                            _ => '6',
-                          };
-                          if (value == 'steam' || value == 'yandex') {
-                            periodController.text = '30';
-                          }
-                        },
-                      ),
-                      if (type.value == 'totp' || type.value == 'hotp')
-                        AppPickerField<String>(
-                          label: l10n.algorithm,
-                          icon: CupertinoIcons.number,
-                          value: algorithm.value,
-                          options: algorithmLabels,
-                          onChanged: (value) => algorithm.value = value,
-                        ),
-                      if (type.value == 'motp' || type.value == 'yandex')
-                        _buildPasswordTextField(
-                          pinController,
-                          expectedPinLength != null && type.value == 'yandex'
-                              ? l10n.pinLengthRequired(expectedPinLength!)
-                              : l10n.pin,
-                        ),
-                      _buildDigitsOnlyTextField(
-                        context,
-                        digitsController,
-                        l10n.digits,
-                        CupertinoIcons.number_circle,
-                      ),
-                      if (type.value == 'hotp')
-                        _buildDigitsOnlyTextField(
-                          context,
-                          counterController,
-                          l10n.counter,
-                          CupertinoIcons.dial,
-                          action: TextInputAction.done,
-                        )
-                      else
-                        _buildDigitsOnlyTextField(
-                          context,
-                          periodController,
-                          l10n.period,
-                          CupertinoIcons.timer,
-                          action: TextInputAction.done,
-                        ),
                     ],
                   ),
                   const SizedBox(height: 16),
-                  GlassButton.custom(
-                    onTap: () => save?.call(),
-                    enabled: save != null,
-                    height: saveButtonHeight,
-                    shape: const LiquidRoundedRectangle(
-                      borderRadius: saveButtonHeight / 2,
+                ],
+                AppFormFields(
+                  children: [
+                    AppTextField(
+                      glass: true,
+                      label: l10n.issuer,
+                      controller: issuerController,
+                      prefixIcon: _fieldIcon(
+                        context,
+                        CupertinoIcons.building_2_fill,
+                      ),
+                      suffixIcon: _buildIcon(
+                        context,
+                        chosenIcon,
+                        (value) => icon.value = value,
+                        enabled: !busy,
+                      ),
                     ),
-                    surfaceStyle: GlassSurfaceStyle.glass,
-                    style: GlassButtonStyle.filled,
-                    child: Center(
-                      child: Text(
-                        l10n.save,
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w600,
-                          color: CupertinoColors.label.resolveFrom(context),
-                        ),
+                    AppTextField(
+                      glass: true,
+                      label: l10n.account,
+                      controller: accountController,
+                      prefixIcon: _fieldIcon(context, CupertinoIcons.person),
+                    ),
+                    _buildPasswordTextField(
+                      secretController,
+                      l10n.secret,
+                      helperText: l10n.manualSecretHint,
+                    ),
+                    AppPickerField<String>(
+                      label: l10n.type,
+                      icon: CupertinoIcons.square_grid_2x2,
+                      value: type.value,
+                      options: typeLabels,
+                      onChanged: (value) {
+                        type.value = value;
+                        digitsController.text = switch (value) {
+                          'steam' => '5',
+                          'yandex' => '8',
+                          _ => '6',
+                        };
+                        if (value == 'steam' || value == 'yandex') {
+                          periodController.text = '30';
+                        }
+                      },
+                    ),
+                    if (type.value == 'totp' || type.value == 'hotp')
+                      AppPickerField<String>(
+                        label: l10n.algorithm,
+                        icon: CupertinoIcons.number,
+                        value: algorithm.value,
+                        options: algorithmLabels,
+                        onChanged: (value) => algorithm.value = value,
+                      ),
+                    if (type.value == 'motp' || type.value == 'yandex')
+                      _buildPasswordTextField(
+                        pinController,
+                        expectedPinLength != null && type.value == 'yandex'
+                            ? l10n.pinLengthRequired(expectedPinLength!)
+                            : l10n.pin,
+                      ),
+                    _buildDigitsOnlyTextField(
+                      context,
+                      digitsController,
+                      l10n.digits,
+                      CupertinoIcons.number_circle,
+                    ),
+                    if (type.value == 'hotp')
+                      _buildDigitsOnlyTextField(
+                        context,
+                        counterController,
+                        l10n.counter,
+                        CupertinoIcons.dial,
+                        action: TextInputAction.done,
+                      )
+                    else
+                      _buildDigitsOnlyTextField(
+                        context,
+                        periodController,
+                        l10n.period,
+                        CupertinoIcons.timer,
+                        action: TextInputAction.done,
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                GlassButton.custom(
+                  onTap: () => save?.call(),
+                  enabled: save != null,
+                  height: saveButtonHeight,
+                  shape: const LiquidRoundedRectangle(
+                    borderRadius: saveButtonHeight / 2,
+                  ),
+                  surfaceStyle: GlassSurfaceStyle.glass,
+                  style: GlassButtonStyle.filled,
+                  child: Center(
+                    child: Text(
+                      l10n.save,
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                        color: CupertinoColors.label.resolveFrom(context),
                       ),
                     ),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         ],

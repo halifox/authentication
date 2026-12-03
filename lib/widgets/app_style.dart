@@ -45,12 +45,12 @@ class AppStyle extends InheritedWidget {
       colorScheme: colors,
       textTheme: (
         bodyLarge: text.copyWith(fontSize: 16),
-        bodyMedium: text.copyWith(fontSize: 14),
+        bodyMedium: text.copyWith(fontSize: 13),
         bodySmall: text.copyWith(fontSize: 12),
-        titleMedium: text.copyWith(fontSize: 16, fontWeight: FontWeight.w600),
-        titleLarge: text.copyWith(fontSize: 22),
-        headlineSmall: text.copyWith(fontSize: 24),
-        labelLarge: text.copyWith(fontSize: 14, fontWeight: FontWeight.w600),
+        titleMedium: text.copyWith(fontSize: 17, fontWeight: FontWeight.w600),
+        titleLarge: text.copyWith(fontSize: 20, fontWeight: FontWeight.w700),
+        headlineSmall: text.copyWith(fontSize: 28, fontWeight: FontWeight.w700),
+        labelLarge: text.copyWith(fontSize: 15, fontWeight: FontWeight.w600),
       ),
     );
   }

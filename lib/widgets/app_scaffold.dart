@@ -96,7 +96,7 @@ class AppPageScrollView extends StatelessWidget {
     final page = context.dependOnInheritedWidgetOfExactType<_PageScope>()!;
     return LayoutBuilder(
       builder: (context, constraints) {
-        final inset = math.max(16.0, (constraints.maxWidth - maxWidth) / 2);
+        final inset = math.max(24.0, (constraints.maxWidth - maxWidth) / 2);
         final verticalBar = page.scrollUnder
             ? GlassVerticalBar.maybeOf(context)
             : null;
@@ -124,8 +124,7 @@ class AppPageScrollView extends StatelessWidget {
               GlassLargeTitle(
                 text: page.title,
                 controller: page.controller!,
-                color: AppStyle.of(context).colorScheme.onSurface,
-                padding: EdgeInsets.fromLTRB(inset, 8, inset, 24),
+                padding: EdgeInsets.fromLTRB(inset, 0, inset, 16),
               ),
             SliverPadding(
               padding: EdgeInsets.fromLTRB(inset, 0, inset, bottomInset),

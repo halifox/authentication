@@ -236,12 +236,12 @@ class AppButton extends StatelessWidget {
           child: DefaultTextStyle.merge(
             style: TextStyle(
               color: foreground,
-              fontSize: 16,
+              fontSize: 15,
               fontWeight: FontWeight.w600,
             ),
             textAlign: TextAlign.center,
             child: IconTheme.merge(
-              data: IconThemeData(color: foreground),
+              data: IconThemeData(size: 18, color: foreground),
               child: icon == null
                   ? child
                   : Row(

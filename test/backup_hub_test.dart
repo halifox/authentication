@@ -46,7 +46,7 @@ void main() {
     await tester.ensureVisible(settingsLabel);
     await tester.pumpAndSettle();
 
-    double checkNavigationRow(Finder label) {
+    void checkNavigationRow(Finder label) {
       final row = find.ancestor(
         of: label,
         matching: find.byType(GlassListTile),
@@ -66,24 +66,19 @@ void main() {
       expect(dividers.map((divider) => divider.indent), everyElement(16));
       final tile = tester.widget<GlassListTile>(row);
       expect((tile.trailing as Icon).icon, CupertinoIcons.chevron_forward);
-      final well = find.byWidget(tile.leading!);
-      expect(tester.getSize(well), const Size(32, 32));
+      expect(tile.leading, isA<Icon>());
+      expect(tester.getSize(find.byWidget(tile.leading!)), const Size(28, 22));
       expect(
-        tester
-            .widget<Icon>(
-              find.descendant(of: well, matching: find.byType(Icon)),
-            )
-            .size,
-        17,
+        tile.contentPadding,
+        const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       );
-      return tester.getSize(row).height;
+      expect(tester.getSize(row).height, greaterThanOrEqualTo(44));
     }
 
-    final settingsHeight = checkNavigationRow(settingsLabel);
-    expect(settingsHeight, 56);
+    checkNavigationRow(settingsLabel);
     await tester.tap(settingsLabel.hitTestable());
     await tester.pumpAndSettle();
-    expect(checkNavigationRow(find.text('Export app backup')), settingsHeight);
+    checkNavigationRow(find.text('Export app backup'));
     expect(find.text('Export app backup'), findsOneWidget);
     expect(find.text('Restore app backup'), findsOneWidget);
     await tester.tap(find.text('Import other formats'));

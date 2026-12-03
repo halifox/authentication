@@ -133,7 +133,7 @@ class AppGlassCard extends StatelessWidget {
       style: TextStyle(color: style.colorScheme.onSurface),
       child: GlassContainer.card(
         surfaceStyle: GlassSurfaceStyle.solid,
-        color: style.colorScheme.surfaceContainerLow,
+        shape: const LiquidRoundedSuperellipse(borderRadius: 16),
         padding: padding,
         margin: margin,
         clipBehavior: repeated ? Clip.hardEdge : Clip.antiAlias,
@@ -174,61 +174,33 @@ class AppGlassListTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = AppStyle.of(context);
-    final colors = style.colorScheme;
-    final title = Text(
-      label,
-      maxLines: maxLines,
-      overflow: maxLines == null ? null : TextOverflow.ellipsis,
-    );
+    final colors = AppStyle.of(context).colorScheme;
+    final disabled = muted ?? onTap == null;
     return GlassListTile(
-      leading: icon == null ? null : _AppGlassListIcon(icon!, color: iconColor),
-      title: subtitle == null
-          ? Container(
-              constraints: const BoxConstraints(minHeight: 32),
-              alignment: AlignmentDirectional.centerStart,
-              child: title,
-            )
-          : title,
+      leading: icon == null
+          ? null
+          : Icon(
+              icon,
+              color: iconColor ?? (destructive ? colors.error : colors.primary),
+            ),
+      title: Text(
+        label,
+        maxLines: maxLines,
+        overflow: maxLines == null ? null : TextOverflow.ellipsis,
+      ),
       subtitle: subtitle,
-      titleStyle: style.textTheme.bodyLarge?.copyWith(
-        color: (muted ?? (onTap == null))
-            ? colors.onSurfaceVariant
-            : destructive
-            ? colors.error
-            : colors.onSurface,
-      ),
-      subtitleStyle: style.textTheme.bodyMedium?.copyWith(
-        color: colors.onSurfaceVariant,
-      ),
+      titleStyle: disabled || destructive
+          ? TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w500,
+              color: disabled
+                  ? CupertinoColors.secondaryLabel.resolveFrom(context)
+                  : colors.error,
+            )
+          : null,
       trailing: trailing ?? (showChevron ? GlassListTile.chevron : null),
       semanticsChecked: semanticsChecked,
       onTap: onTap,
-    );
-  }
-}
-
-/// Compact leading icon for the shared list-row treatment.
-class _AppGlassListIcon extends StatelessWidget {
-  const _AppGlassListIcon(this.icon, {this.color});
-
-  final IconData icon;
-  final Color? color;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = AppStyle.of(context).colorScheme;
-    return SizedBox.square(
-      dimension: 32,
-      child: DecoratedBox(
-        decoration: ShapeDecoration(
-          color: colors.surfaceContainer,
-          shape: const ContinuousRectangleBorder(
-            borderRadius: BorderRadius.all(Radius.circular(14)),
-          ),
-        ),
-        child: Icon(icon, size: 17, color: color ?? colors.onSurfaceVariant),
-      ),
     );
   }
 }
@@ -348,7 +320,6 @@ class AppDialog extends StatelessWidget {
             content: content,
             actions: actions,
             quality: appGlassQuality,
-            maxWidth: 440,
           ),
         )
       : SafeArea(
@@ -396,11 +367,37 @@ class AppGlassGroup extends StatelessWidget {
   Widget build(BuildContext context) {
     return GlassGroupedSection(
       surfaceStyle: GlassSurfaceStyle.solid,
+      shape: const LiquidRoundedSuperellipse(borderRadius: 16),
       color: transparent ? CupertinoColors.transparent : null,
       margin: margin ?? EdgeInsets.zero,
-      dividerIndent: 16,
-      header: header == null ? null : Semantics(header: true, child: header),
-      footer: footer,
+      header: header == null
+          ? null
+          : Padding(
+              padding: const EdgeInsets.only(bottom: 2),
+              child: DefaultTextStyle.merge(
+                style: TextStyle(
+                  color: CupertinoColors.label
+                      .resolveFrom(context)
+                      .withValues(alpha: 0.5),
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: 0.5,
+                ),
+                child: Semantics(header: true, child: header),
+              ),
+            ),
+      footer: footer == null
+          ? null
+          : Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: DefaultTextStyle.merge(
+                style: TextStyle(
+                  color: CupertinoColors.secondaryLabel.resolveFrom(context),
+                  fontSize: 12,
+                ),
+                child: footer!,
+              ),
+            ),
       children: children,
     );
   }
