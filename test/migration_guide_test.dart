@@ -3,7 +3,6 @@ import 'package:authentication/router/app_router.dart';
 import 'package:authentication/screens/add_account_screen.dart';
 import 'package:authentication/screens/migration_guide_screen.dart';
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/semantics.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -23,7 +22,7 @@ void main() {
   });
 
   for (final size in [const Size(390, 844), const Size(1280, 900)]) {
-    testWidgets('short user guide collapses and restores its title at $size', (
+    testWidgets('user guide presents four static chapters at $size', (
       tester,
     ) async {
       tester.view.physicalSize = size;
@@ -45,44 +44,53 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      final title = tester.widget<GlassLargeTitle>(
-        find.byType(GlassLargeTitle),
-      );
-      final scrollView = find.byType(CustomScrollView);
-      Iterable<SemanticsNode> pageHeadings() =>
-          tester.semantics.simulatedAccessibilityTraversal().where(
-            (node) => node.label == english.userGuide && node.headingLevel == 1,
-          );
 
-      expect(title.controller.collapseProgress, 0);
-      expect(pageHeadings(), hasLength(1));
-      expect(
-        tester.semantics.simulatedAccessibilityTraversal().map(
-          (node) => (node.label, node.headingLevel),
-        ),
-        containsAllInOrder([
-          (english.guideAddTitle, 2),
-          (english.guideAddBody, 0),
-        ]),
-      );
-      final largeTitle = find.descendant(
-        of: find.byType(GlassLargeTitle),
-        matching: find.text(english.userGuide),
-      );
-      expect(
-        tester.getTopLeft(largeTitle).dx,
-        tester.getTopLeft(find.text(english.guideAddTitle)).dx,
-      );
+      final title = find.text(english.userGuide);
+      final titleCenter = tester.getCenter(title);
+      expect(find.byType(GlassLargeTitle), findsNothing);
+      expect(tester.widget<Text>(title).style?.fontSize, 17);
+      expect(tester.widget<Text>(title).style?.fontWeight, FontWeight.w600);
 
-      await tester.drag(scrollView, const Offset(0, -180));
-      await tester.pumpAndSettle();
-      expect(title.controller.collapseProgress, 1);
-      expect(pageHeadings(), hasLength(1));
+      final group = find.byType(GlassGroupedSection);
+      final section = tester.widget<GlassGroupedSection>(group);
+      expect(section.surfaceStyle, GlassSurfaceStyle.solid);
+      expect(section.children, hasLength(4));
+      expect(find.byType(GlassDivider), findsNWidgets(3));
+      expect(find.byType(GlassDisclosureGroup), findsNothing);
+      expect(find.byType(GlassListTile), findsNothing);
 
-      await tester.drag(scrollView, const Offset(0, 180));
-      await tester.pumpAndSettle();
-      expect(title.controller.collapseProgress, 0);
-      expect(pageHeadings(), hasLength(1));
+      final chapters = [
+        (english.guideAddTitle, english.guideAddBody),
+        (english.guideCodesTitle, english.guideCodesBody),
+        (english.guideBackupTitle, english.guideBackupBody),
+        (english.guideMigrationTitle, english.guideMigrationBody),
+      ];
+      double previousBodyTop = 0;
+      for (final (heading, body) in chapters) {
+        final headingText = find.descendant(
+          of: group,
+          matching: find.text(heading),
+        );
+        final bodyText = find.descendant(of: group, matching: find.text(body));
+        final headingTop = tester.getTopLeft(headingText).dy;
+        final bodyTop = tester.getTopLeft(bodyText).dy;
+        expect(headingTop, greaterThan(previousBodyTop));
+        expect(bodyTop, greaterThan(headingTop));
+        previousBodyTop = bodyTop;
+      }
+
+      for (final (heading, body) in chapters) {
+        await tester.ensureVisible(find.text(heading));
+        await tester.pumpAndSettle();
+        expect(
+          tester.semantics.simulatedAccessibilityTraversal().map(
+            (node) => (node.label, node.headingLevel),
+          ),
+          containsAllInOrder([(heading, 2), (body, 0)]),
+        );
+      }
+      expect(tester.getCenter(title), titleCenter);
+      expect(tester.takeException(), isNull);
     });
   }
 

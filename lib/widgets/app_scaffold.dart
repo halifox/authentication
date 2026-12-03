@@ -86,19 +86,10 @@ class AppPageScrollView extends StatelessWidget {
     required this.slivers,
     this.maxWidth = 760,
     super.key,
-  }) : fillContent = null;
-
-  /// A short article still scrolls far enough to collapse its large title.
-  const AppPageScrollView.filling({
-    required Widget content,
-    this.maxWidth = 760,
-    super.key,
-  }) : slivers = const [],
-       fillContent = content;
+  });
 
   final List<Widget> slivers;
   final double maxWidth;
-  final Widget? fillContent;
 
   @override
   Widget build(BuildContext context) {
@@ -106,12 +97,10 @@ class AppPageScrollView extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final inset = math.max(16.0, (constraints.maxWidth - maxWidth) / 2);
-        final verticalBar = page.scrollUnder || fillContent != null
+        final verticalBar = page.scrollUnder
             ? GlassVerticalBar.maybeOf(context)
             : null;
-        final hasClearance =
-            page.scrollUnder ||
-            (page.controller != null && verticalBar == null);
+        final hasClearance = page.scrollUnder || page.controller != null;
         final clearance = hasClearance
             ? MediaQuery.paddingOf(context).top +
                   (verticalBar == null
@@ -136,28 +125,11 @@ class AppPageScrollView extends StatelessWidget {
                 text: page.title,
                 controller: page.controller!,
                 color: AppStyle.of(context).colorScheme.onSurface,
-                padding: EdgeInsets.fromLTRB(
-                  inset,
-                  8,
-                  inset,
-                  fillContent == null ? 24 : 16,
-                ),
+                padding: EdgeInsets.fromLTRB(inset, 8, inset, 24),
               ),
             SliverPadding(
               padding: EdgeInsets.fromLTRB(inset, 0, inset, bottomInset),
-              sliver: fillContent == null
-                  ? SliverMainAxisGroup(slivers: slivers)
-                  : SliverToBoxAdapter(
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(
-                          minHeight: math.max(
-                            0,
-                            constraints.maxHeight - clearance - bottomInset,
-                          ),
-                        ),
-                        child: fillContent,
-                      ),
-                    ),
+              sliver: SliverMainAxisGroup(slivers: slivers),
             ),
           ],
         );

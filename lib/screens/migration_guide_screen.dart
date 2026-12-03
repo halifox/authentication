@@ -84,32 +84,36 @@ class UserGuideScreen extends StatelessWidget {
       (title: l10n.guideMigrationTitle, body: l10n.guideMigrationBody),
     ];
     return AppScaffold(
-      largeTitle: true,
+      scrollUnder: true,
       appBar: CustomAppBar(title: l10n.userGuide),
-      body: AppPageScrollView.filling(
-        maxWidth: 580,
-        content: Padding(
-          padding: const EdgeInsets.only(top: 8),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+      body: AppPageList(
+        children: [
+          const SizedBox(height: 12),
+          AppGlassGroup(
             children: [
-              for (final (index, section) in sections.indexed) ...[
-                if (index > 0) const SizedBox(height: 24),
-                Semantics(
-                  container: true,
-                  header: true,
-                  headingLevel: 2,
-                  child: Text(section.title, style: headlineStyle),
+              for (final section in sections)
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Semantics(
+                        container: true,
+                        header: true,
+                        headingLevel: 2,
+                        child: Text(section.title, style: headlineStyle),
+                      ),
+                      const SizedBox(height: 8),
+                      Semantics(
+                        container: true,
+                        child: Text(section.body, style: bodyStyle),
+                      ),
+                    ],
+                  ),
                 ),
-                const SizedBox(height: 8),
-                Semantics(
-                  container: true,
-                  child: Text(section.body, style: bodyStyle),
-                ),
-              ],
             ],
           ),
-        ),
+        ],
       ),
     );
   }
