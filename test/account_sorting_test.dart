@@ -15,6 +15,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 import 'ui_contract.dart';
 
@@ -194,6 +195,14 @@ void main() {
     await tester.tap(find.bySemanticsLabel('Sort accounts'));
     await tester.pumpAndSettle();
     expectNoMaterialWidgets(tester);
+    expect(find.byType(GlassModalSheet), findsNothing);
+    final selectedChoice = find.byWidgetPredicate(
+      (widget) =>
+          widget is GlassMenuItem &&
+          (widget.semanticsSelected == true || widget.semanticsChecked == true),
+    );
+    expect(tester.widget<GlassMenuItem>(selectedChoice).title, 'Custom order');
+    expect(find.byIcon(CupertinoIcons.check_mark), findsOneWidget);
     await tester.tap(find.text('Name A–Z'));
     await tester.pumpAndSettle();
     expectNoMaterialWidgets(tester);
@@ -205,6 +214,7 @@ void main() {
     await tester.tap(find.bySemanticsLabel('Sort accounts'));
     await tester.pumpAndSettle();
     expectNoMaterialWidgets(tester);
+    expect(tester.widget<GlassMenuItem>(selectedChoice).title, 'Name A–Z');
     await tester.tap(find.text('Custom order'));
     await tester.pumpAndSettle();
     expectNoMaterialWidgets(tester);

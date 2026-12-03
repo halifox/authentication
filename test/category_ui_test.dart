@@ -13,6 +13,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 import 'ui_contract.dart';
 
@@ -64,6 +65,21 @@ void main() {
     await tester.tap(find.text('Work'));
     await tester.pumpAndSettle();
     expectNoMaterialWidgets(tester);
+    expect(find.byType(GlassModalSheet), findsNothing);
+    expect(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is GlassMenuItem &&
+            widget.title == 'Delete category' &&
+            widget.isDestructive,
+      ),
+      findsOneWidget,
+    );
+    await tester.tapAt(const Offset(4, 4));
+    await tester.pumpAndSettle();
+    expect(find.text('Rename category'), findsNothing);
+    await tester.tap(find.text('Work'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Set as default'));
     await tester.pumpAndSettle();
     expect(find.text('Default'), findsOneWidget);
@@ -140,8 +156,12 @@ void main() {
   testWidgets('a held category drag scrolls and persists beyond the viewport', (
     tester,
   ) async {
-    await tester.binding.setSurfaceSize(const Size(320, 520));
-    addTearDown(() => tester.binding.setSurfaceSize(null));
+    tester.view.physicalSize = const Size(320, 520);
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     FlutterSecureStorage.setMockInitialValues({});
     final db = AppDatabase(NativeDatabase.memory());
     addTearDown(db.close);
@@ -156,7 +176,21 @@ void main() {
     expect(handles.evaluate().length, lessThan(20));
     await tester.tap(handles.first);
     await tester.pumpAndSettle();
-    expect(find.text('Category actions'), findsNothing);
+    expect(find.byType(GlassMenuItem), findsNothing);
+    await tester.tap(find.text('Category number 0'));
+    await tester.pumpAndSettle();
+    final actions = find.byType(GlassMenuItem);
+    expect(actions, findsNWidgets(4));
+    for (final action in actions.evaluate()) {
+      final bounds = tester.getRect(find.byWidget(action.widget));
+      expect(bounds.left, greaterThanOrEqualTo(12));
+      expect(bounds.right, lessThanOrEqualTo(308));
+      expect(bounds.top, greaterThanOrEqualTo(12));
+      expect(bounds.bottom, lessThanOrEqualTo(508));
+    }
+    await tester.tapAt(const Offset(4, 4));
+    await tester.pumpAndSettle();
+    expect(actions, findsNothing);
 
     final viewport = find.byType(Scrollable);
     final scroll = tester.state<ScrollableState>(viewport).position;
@@ -167,7 +201,7 @@ void main() {
     await gesture.moveBy(const Offset(0, 20));
     await tester.pump();
     await gesture.moveTo(end);
-    for (var frame = 0; frame < 40; frame++) {
+    for (var frame = 0; frame < 52; frame++) {
       await tester.pump(const Duration(milliseconds: 32));
     }
     expect(scroll.pixels, greaterThan(0));
@@ -213,6 +247,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.bySemanticsLabel('Filter categories'));
       await tester.pumpAndSettle();
+      expect(find.byType(GlassModalSheet), findsOneWidget);
       await tester.tap(find.text('Work').last);
       await tester.pumpAndSettle();
       expect(find.text('alice'), findsOneWidget);

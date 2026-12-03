@@ -3,6 +3,7 @@ import 'package:authentication/widgets/glass_inputs.dart';
 import 'package:authentication/widgets/glass_quality.dart';
 import 'package:authentication/widgets/glass_surface.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 const appToolbarHeight = 56.0;
@@ -122,7 +123,7 @@ class AppBarIconButton extends StatelessWidget {
   }
 }
 
-/// A floating control that opens a scrollable glass action sheet.
+/// An icon control that opens an anchored menu of compact choices.
 class AppMenuButton<T> extends StatelessWidget {
   const AppMenuButton({
     required this.icon,
@@ -130,6 +131,7 @@ class AppMenuButton<T> extends StatelessWidget {
     required this.options,
     required this.onSelected,
     this.value,
+    this.destructiveValue,
     this.inContent = false,
     super.key,
   });
@@ -138,26 +140,55 @@ class AppMenuButton<T> extends StatelessWidget {
   final String tooltip;
   final Map<T, String> options;
   final T? value;
+  final T? destructiveValue;
   final bool inContent;
   final ValueChanged<T>? onSelected;
 
   @override
-  Widget build(BuildContext context) => AppBarIconButton(
-    icon: icon,
-    tooltip: tooltip,
-    inContent: inContent,
-    onPressed: onSelected == null
-        ? null
-        : () async {
-            final selection = await showAppChoiceSheet<T>(
-              context: context,
-              title: tooltip,
-              value: value,
-              options: options,
-            );
-            if (context.mounted && selection != null) {
-              onSelected?.call(selection);
-            }
-          },
-  );
+  Widget build(BuildContext context) {
+    final select = onSelected;
+    if (select == null) {
+      return AppBarIconButton(
+        icon: icon,
+        tooltip: tooltip,
+        inContent: inContent,
+      );
+    }
+    final useCheckedSemantics = defaultTargetPlatform == TargetPlatform.macOS;
+    return GlassMenu(
+      menuSemanticLabel: tooltip,
+      menuPadding: appMenuPadding,
+      menuWidth: appMenuWidth(context),
+      autoAdjustToScreen: true,
+      quality: appGlassQuality,
+      triggerBuilder: (context, toggle) => AppBarIconButton(
+        icon: icon,
+        tooltip: tooltip,
+        inContent: inContent,
+        onPressed: toggle,
+      ),
+      items: [
+        for (final option in options.entries)
+          GlassMenuItem(
+            title: option.value,
+            maxLines: appMenuTitleLines(
+              context,
+              option.value,
+              hasCheckmark: value == option.key,
+            ),
+            isDestructive: destructiveValue == option.key,
+            semanticsSelected: value == null || useCheckedSemantics
+                ? null
+                : value == option.key,
+            semanticsChecked: value == null || !useCheckedSemantics
+                ? null
+                : value == option.key,
+            trailing: value == option.key
+                ? const Icon(CupertinoIcons.check_mark, size: 18)
+                : null,
+            onTap: () => select(option.key),
+          ),
+      ],
+    );
+  }
 }

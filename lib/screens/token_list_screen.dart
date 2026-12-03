@@ -202,15 +202,23 @@ class TokenListScreen extends HookConsumerWidget {
                         icon: CupertinoIcons.xmark,
                         onPressed: () => categoryFilter.value = -1,
                       ),
-                    AppMenuButton<int>(
+                    AppBarIconButton(
                       tooltip: l10n.categoryFilter,
                       icon: selectedCategory == -1
                           ? CupertinoIcons.line_horizontal_3_decrease
                           : CupertinoIcons
                                 .line_horizontal_3_decrease_circle_fill,
-                      value: selectedCategory,
-                      onSelected: (value) => categoryFilter.value = value,
-                      options: categoryOptions,
+                      onPressed: () async {
+                        final selection = await showAppChoiceSheet<int>(
+                          context: context,
+                          title: l10n.categoryFilter,
+                          value: selectedCategory,
+                          options: categoryOptions,
+                        );
+                        if (context.mounted && selection != null) {
+                          categoryFilter.value = selection;
+                        }
+                      },
                     ),
                     const SizedBox(width: 8),
                     AppMenuButton<int>(

@@ -3,6 +3,47 @@ import 'package:authentication/widgets/glass_quality.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
+const appMenuPadding = EdgeInsets.all(12);
+
+double appMenuWidth(BuildContext context) {
+  final viewport = MediaQuery.sizeOf(context).width;
+  final safeInsets = MediaQuery.viewPaddingOf(context).horizontal;
+  return (viewport - safeInsets - appMenuPadding.horizontal).clamp(0, 280);
+}
+
+int appMenuTitleLines(
+  BuildContext context,
+  String title, {
+  bool hasIcon = false,
+  bool hasCheckmark = false,
+}) {
+  // GlassMenu estimates its height from maxLines. Reserve a second line only
+  // if the title exceeds the room left by the menu and item padding.
+  const horizontalMenuInsets = 2.0 * (12 + 16);
+  const iconAndGap = 20.0 + 12;
+  const checkmarkAllowance = 24.0;
+  final availableWidth =
+      appMenuWidth(context) -
+      horizontalMenuInsets -
+      (hasIcon ? iconAndGap : 0) -
+      (hasCheckmark ? checkmarkAllowance : 0);
+  final painter = TextPainter(
+    text: TextSpan(
+      text: title,
+      style: DefaultTextStyle.of(context).style
+          .merge(const TextStyle(fontSize: 17, fontWeight: FontWeight.w400)),
+    ),
+    textDirection: Directionality.of(context),
+    textScaler: MediaQuery.textScalerOf(context),
+    locale: Localizations.maybeLocaleOf(context),
+    maxLines: 1,
+    ellipsis: '…',
+  )..layout(maxWidth: availableWidth < 0 ? 0 : availableWidth);
+  final lines = painter.didExceedMaxLines ? 2 : 1;
+  painter.dispose();
+  return lines;
+}
+
 Future<T?> showAppChoiceSheet<T>({
   required BuildContext context,
   required String title,

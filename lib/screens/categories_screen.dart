@@ -7,6 +7,7 @@ import 'package:authentication/widgets/app_style.dart';
 import 'package:authentication/widgets/category_selection.dart';
 import 'package:authentication/widgets/custom_app_bar.dart';
 import 'package:authentication/widgets/glass_inputs.dart';
+import 'package:authentication/widgets/glass_quality.dart';
 import 'package:authentication/widgets/glass_surface.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
@@ -84,35 +85,85 @@ class CategoriesScreen extends ConsumerWidget {
       }
     }
 
-    Future<void> showActions(AccountCategory category) async {
-      final action = await showAppChoiceSheet<int>(
-        context: context,
-        title: l10n.categoryActions,
-        options: {
-          0: l10n.categoryRename,
-          1: category.isDefault
+    final actionLines = {
+      for (final label in [
+        l10n.categoryRename,
+        l10n.categorySetDefault,
+        l10n.categoryClearDefault,
+        l10n.assignAccounts,
+        l10n.categoryDelete,
+      ])
+        label: appMenuTitleLines(context, label, hasIcon: true),
+    };
+
+    Widget categoryActionsTile(AccountCategory category) => GlassMenu(
+      menuSemanticLabel: l10n.categoryActions,
+      autoAdjustToScreen: true,
+      menuPadding: appMenuPadding,
+      menuWidth: appMenuWidth(context),
+      quality: appGlassQuality,
+      triggerBuilder: (context, toggle) => AppGlassListTile(
+        label: category.name,
+        icon: category.isDefault
+            ? CupertinoIcons.folder_fill
+            : CupertinoIcons.folder,
+        onTap: busy ? null : toggle,
+        subtitle: category.isDefault || memberships.hasValue
+            ? Wrap(
+                spacing: 8,
+                children: [
+                  if (category.isDefault) Text(l10n.categoryDefault),
+                  if (memberships.hasValue)
+                    Text(l10n.searchAccountCount(counts[category.id] ?? 0)),
+                ],
+              )
+            : null,
+      ),
+      items: [
+        GlassMenuItem(
+          title: l10n.categoryRename,
+          icon: const Icon(CupertinoIcons.pencil),
+          maxLines: actionLines[l10n.categoryRename]!,
+          enabled: !busy,
+          onTap: () => edit(category),
+        ),
+        GlassMenuItem(
+          title: category.isDefault
               ? l10n.categoryClearDefault
               : l10n.categorySetDefault,
-          3: l10n.assignAccounts,
-          2: l10n.categoryDelete,
-        },
-      );
-      if (action == null || !context.mounted) return;
-      switch (action) {
-        case 0:
-          await edit(category);
-        case 1:
-          await execute(
+          icon: Icon(
+            category.isDefault
+                ? CupertinoIcons.star_slash
+                : CupertinoIcons.star,
+          ),
+          maxLines:
+              actionLines[category.isDefault
+                  ? l10n.categoryClearDefault
+                  : l10n.categorySetDefault]!,
+          enabled: !busy,
+          onTap: () => execute(
             () => ref
                 .read(categoryOperationsProvider.notifier)
                 .setDefault(category.isDefault ? null : category.id),
-          );
-        case 2:
-          await delete(category);
-        case 3:
-          await assignCategoryAccounts(context, ref, category);
-      }
-    }
+          ),
+        ),
+        GlassMenuItem(
+          title: l10n.assignAccounts,
+          icon: const Icon(CupertinoIcons.person_2),
+          maxLines: actionLines[l10n.assignAccounts]!,
+          enabled: !busy,
+          onTap: () => assignCategoryAccounts(context, ref, category),
+        ),
+        GlassMenuItem(
+          title: l10n.categoryDelete,
+          icon: const Icon(CupertinoIcons.trash),
+          maxLines: actionLines[l10n.categoryDelete]!,
+          enabled: !busy,
+          isDestructive: true,
+          onTap: () => delete(category),
+        ),
+      ],
+    );
 
     Widget feedback(String message, {Widget? action}) => SingleChildScrollView(
       child: Padding(
@@ -169,33 +220,7 @@ class CategoriesScreen extends ConsumerWidget {
                           padding: const EdgeInsetsDirectional.only(end: 16),
                           child: Row(
                             children: [
-                              Expanded(
-                                child: AppGlassListTile(
-                                  label: category.name,
-                                  icon: category.isDefault
-                                      ? CupertinoIcons.folder_fill
-                                      : CupertinoIcons.folder,
-                                  onTap: busy
-                                      ? null
-                                      : () => showActions(category),
-                                  subtitle:
-                                      category.isDefault || memberships.hasValue
-                                      ? Wrap(
-                                          spacing: 8,
-                                          children: [
-                                            if (category.isDefault)
-                                              Text(l10n.categoryDefault),
-                                            if (memberships.hasValue)
-                                              Text(
-                                                l10n.searchAccountCount(
-                                                  counts[category.id] ?? 0,
-                                                ),
-                                              ),
-                                          ],
-                                        )
-                                      : null,
-                                ),
-                              ),
+                              Expanded(child: categoryActionsTile(category)),
                               Semantics(
                                 container: true,
                                 label: l10n.dragToReorder,

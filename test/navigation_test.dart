@@ -13,6 +13,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 void main() {
   testWidgets(
@@ -165,8 +166,19 @@ void main() {
     expect(find.bySemanticsLabel('Account actions'), findsOneWidget);
     await tester.tap(find.bySemanticsLabel('Account actions'));
     await tester.pumpAndSettle();
-    expect(find.text('Edit'), findsOneWidget);
-    await tester.tap(find.text('Edit'));
+    expect(find.byType(GlassModalSheet), findsNothing);
+    expect(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is GlassMenuItem &&
+            widget.title == 'Delete' &&
+            widget.isDestructive,
+      ),
+      findsOneWidget,
+    );
+    final edit = find.widgetWithText(GlassMenuItem, 'Edit');
+    expect(tester.widget<GlassMenuItem>(edit).maxLines, 1);
+    await tester.tap(edit);
     await tester.pumpAndSettle();
     expect(find.widgetWithText(AppTextField, 'Issuer'), findsOneWidget);
     expect(tester.takeException(), isNull);

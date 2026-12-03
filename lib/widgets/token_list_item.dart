@@ -267,6 +267,7 @@ class _TokenHeader extends ConsumerWidget {
           tooltip: l10n.accountActions,
           icon: CupertinoIcons.ellipsis,
           inContent: true,
+          destructiveValue: 2,
           onSelected: (value) {
             switch (value) {
               case 0:
