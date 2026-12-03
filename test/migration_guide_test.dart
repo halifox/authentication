@@ -53,7 +53,7 @@ void main() {
 
       final group = find.byType(GlassGroupedSection);
       final section = tester.widget<GlassGroupedSection>(group);
-      expect(section.surfaceStyle, GlassSurfaceStyle.solid);
+      expect(section.surfaceStyle, GlassSurfaceStyle.glass);
       expect(section.children, hasLength(4));
       expect(find.byType(GlassDivider), findsNWidgets(3));
       expect(find.byType(GlassDisclosureGroup), findsNothing);

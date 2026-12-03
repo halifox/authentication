@@ -210,52 +210,55 @@ class CategoriesScreen extends ConsumerWidget {
                 shrinkWrap: true,
                 physics: const BouncingScrollPhysics(),
                 onReorderItem: reorder,
+                proxyDecorator: (row, _, _) => GlassContainer.card(
+                  surfaceStyle: GlassSurfaceStyle.glass,
+                  padding: EdgeInsets.zero,
+                  useOwnLayer: true,
+                  quality: appGlassQuality,
+                  child: row,
+                ),
                 itemBuilder: (context, index) {
                   final category = items[index];
-                  return ColoredBox(
+                  return Column(
                     key: ValueKey(category.id),
-                    // The dragged row is lifted out of the solid group.
-                    color: resolveGlassSolidSurfaceColor(context),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Padding(
-                          padding: const EdgeInsetsDirectional.only(end: 16),
-                          child: Row(
-                            children: [
-                              Expanded(child: categoryActionsTile(category)),
-                              Semantics(
-                                container: true,
-                                label: l10n.dragToReorder,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsetsDirectional.only(end: 16),
+                        child: Row(
+                          children: [
+                            Expanded(child: categoryActionsTile(category)),
+                            Semantics(
+                              container: true,
+                              label: l10n.dragToReorder,
+                              enabled: !busy,
+                              onDecrease: busy || index == 0
+                                  ? null
+                                  : () => reorder(index, index - 1),
+                              onIncrease: busy || index == items.length - 1
+                                  ? null
+                                  : () => reorder(index, index + 1),
+                              child: ReorderableDragStartListener(
+                                index: index,
                                 enabled: !busy,
-                                onDecrease: busy || index == 0
-                                    ? null
-                                    : () => reorder(index, index - 1),
-                                onIncrease: busy || index == items.length - 1
-                                    ? null
-                                    : () => reorder(index, index + 1),
-                                child: ReorderableDragStartListener(
-                                  index: index,
-                                  enabled: !busy,
-                                  child: Container(
-                                    width: 44,
-                                    height: 44,
-                                    color: CupertinoColors.transparent,
-                                    child: Icon(
-                                      CupertinoIcons.line_horizontal_3,
-                                      color: style.colorScheme.onSurfaceVariant,
-                                      size: 18,
-                                    ),
+                                child: Container(
+                                  width: 44,
+                                  height: 44,
+                                  color: CupertinoColors.transparent,
+                                  child: Icon(
+                                    CupertinoIcons.line_horizontal_3,
+                                    color: style.colorScheme.onSurfaceVariant,
+                                    size: 18,
                                   ),
                                 ),
                               ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
-                        if (index < items.length - 1)
-                          const GlassDivider(indent: 56, endIndent: 16),
-                      ],
-                    ),
+                      ),
+                      if (index < items.length - 1)
+                        const GlassDivider(indent: 56, endIndent: 16),
+                    ],
                   );
                 },
               ),

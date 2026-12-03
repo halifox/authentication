@@ -31,10 +31,13 @@ Future<Set<int>?> _choose(
                 height: 300,
                 child: SingleChildScrollView(
                   primary: false,
-                  child: AppGlassGroup(
-                    transparent: true,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      for (final option in options.entries)
+                      for (final (index, option)
+                          in options.entries.indexed) ...[
+                        if (index > 0)
+                          const GlassDivider(indent: 16, endIndent: 16),
                         AppGlassListTile(
                           label: option.value,
                           icon: icon,
@@ -53,6 +56,7 @@ Future<Set<int>?> _choose(
                             }
                           }),
                         ),
+                      ],
                     ],
                   ),
                 ),

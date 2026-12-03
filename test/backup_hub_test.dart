@@ -57,7 +57,7 @@ void main() {
       );
       expect(
         tester.widget<GlassGroupedSection>(section).surfaceStyle,
-        GlassSurfaceStyle.solid,
+        GlassSurfaceStyle.glass,
       );
       final dividers = tester.widgetList<GlassDivider>(
         find.descendant(of: section, matching: find.byType(GlassDivider)),

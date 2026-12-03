@@ -168,6 +168,14 @@ void main() {
       await tester.pumpAndSettle();
       expect(ModalRoute.of(tester.element(page))!.settings.name, setting.route);
       expect(find.byType(GlassMenuItem), findsNothing);
+      final section = find.descendant(
+        of: page,
+        matching: find.byType(GlassGroupedSection),
+      );
+      expect(
+        tester.widget<GlassGroupedSection>(section).surfaceStyle,
+        GlassSurfaceStyle.glass,
+      );
 
       final option = find.descendant(
         of: page,

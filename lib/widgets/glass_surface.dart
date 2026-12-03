@@ -346,7 +346,7 @@ class AppDialog extends StatelessWidget {
         );
 }
 
-/// Inset grouped content. Controls can lift above this non-refracting surface.
+/// Inset list rows that share one glass surface.
 class AppGlassGroup extends StatelessWidget {
   const AppGlassGroup({
     required this.children,
@@ -354,21 +354,20 @@ class AppGlassGroup extends StatelessWidget {
     this.header,
     this.footer,
     this.margin,
-    this.transparent = false,
   });
 
   final List<Widget> children;
   final Widget? header;
   final Widget? footer;
   final EdgeInsetsGeometry? margin;
-  final bool transparent;
 
   @override
   Widget build(BuildContext context) {
     return GlassGroupedSection(
-      surfaceStyle: GlassSurfaceStyle.solid,
+      surfaceStyle: GlassSurfaceStyle.glass,
       shape: const LiquidRoundedSuperellipse(borderRadius: 16),
-      color: transparent ? CupertinoColors.transparent : null,
+      quality: appGlassQuality,
+      clipBehavior: Clip.antiAlias,
       margin: margin ?? EdgeInsets.zero,
       header: header == null
           ? null
