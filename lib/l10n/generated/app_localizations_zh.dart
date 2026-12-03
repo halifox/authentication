@@ -283,6 +283,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get advanceHotpOnCopy => '复制后前进 HOTP 计数器';
 
   @override
+  String get advanceHotp => '生成下一个 HOTP 验证码';
+
+  @override
   String get resetCopyCount => '重置复制次数';
 
   @override

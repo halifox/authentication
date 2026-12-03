@@ -648,6 +648,12 @@ abstract class AppLocalizations {
   /// **'Advance HOTP after copying'**
   String get advanceHotpOnCopy;
 
+  /// No description provided for @advanceHotp.
+  ///
+  /// In en, this message translates to:
+  /// **'Advance HOTP code'**
+  String get advanceHotp;
+
   /// No description provided for @resetCopyCount.
   ///
   /// In en, this message translates to:

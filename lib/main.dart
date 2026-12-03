@@ -16,6 +16,7 @@ import 'package:authentication/widgets/glass_quality.dart';
 import 'package:authentication/widgets/glass_surface.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_web_plugins/url_strategy.dart';
@@ -348,9 +349,26 @@ class _AppBootstrapState extends State<AppBootstrap>
               .where((item) => item.languageCode == locale?.languageCode)
               .firstOrNull ??
           const Locale('en'),
-      home: Builder(
+      home: HookBuilder(
         builder: (context) {
           final l10n = AppLocalizations.of(context)!;
+          final passwordFocus = useFocusNode();
+          final hidden = useState(true);
+
+          void submitPassword(String value) {
+            if (busy) return;
+            if (value.isEmpty) {
+              passwordFocus.requestFocus();
+              return;
+            }
+            setState(() {
+              busy = true;
+              failed = false;
+            });
+            hidden.value = true;
+            _open(value);
+          }
+
           return AppScaffold(
             appBar: CustomAppBar(title: l10n.unlockTitle, leftIcon: null),
             body: SafeArea(
@@ -398,35 +416,29 @@ class _AppBootstrapState extends State<AppBootstrap>
                           ] else if (locked || sessionLocked) ...[
                             AppTextField(
                               controller: password,
+                              focusNode: passwordFocus,
                               enabled: !busy,
-                              onSubmitted: (value) {
-                                if (!busy && value.isNotEmpty) {
-                                  setState(() {
-                                    busy = true;
-                                    failed = false;
-                                  });
-                                  _open(value);
-                                }
-                              },
+                              onSubmitted: submitPassword,
                               label: l10n.unlockPassword,
                               errorText: failed ? l10n.unlockInvalid : null,
+                              obscureText: hidden.value,
+                              suffixIcon: Icon(
+                                hidden.value
+                                    ? CupertinoIcons.eye_slash
+                                    : CupertinoIcons.eye,
+                              ),
+                              onSuffixTap: () => hidden.value = !hidden.value,
+                              suffixTooltip: hidden.value
+                                  ? l10n.revealPassword
+                                  : l10n.hidePassword,
                               sensitive: true,
-                              nativePassword: true,
                               textInputAction: TextInputAction.go,
                             ),
                             const SizedBox(height: 16),
                             AppButton(
                               onPressed: busy
                                   ? null
-                                  : () {
-                                      if (password.text.isNotEmpty) {
-                                        setState(() {
-                                          busy = true;
-                                          failed = false;
-                                        });
-                                        _open(password.text);
-                                      }
-                                    },
+                                  : () => submitPassword(password.text),
                               child: Text(l10n.unlockButton),
                             ),
                           ],

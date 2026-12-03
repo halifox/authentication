@@ -35,14 +35,21 @@ class IconSelectionScreen extends ConsumerWidget {
       message: name,
       child: GlassButton.custom(
         style: GlassButtonStyle.transparent,
+        surfaceStyle: GlassSurfaceStyle.solid,
+        shape: const LiquidRoundedSuperellipse(borderRadius: 16),
         label: name,
+        enabled: !busy,
         onTap: () => Navigator.pop(context, icon),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              AccountIcon(icon: icon, size: 36),
+              AccountIcon(
+                icon: icon,
+                size: 36,
+                color: style.colorScheme.onSurfaceVariant,
+              ),
               const SizedBox(height: 8),
               ExcludeSemantics(
                 child: Text(
@@ -266,6 +273,7 @@ class IconSelectionScreen extends ConsumerWidget {
             GlassDialogAction(
               onPressed: () => Navigator.pop(dialogContext, true),
               label: l10n.ok,
+              isPrimary: true,
             ),
           ],
         ),
@@ -302,6 +310,7 @@ class IconSelectionScreen extends ConsumerWidget {
           GlassDialogAction(
             onPressed: () => Navigator.pop(dialogContext, true),
             label: l10n.delete,
+            isDestructive: true,
           ),
         ],
       ),

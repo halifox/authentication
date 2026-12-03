@@ -290,6 +290,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get advanceHotpOnCopy => 'Advance HOTP after copying';
 
   @override
+  String get advanceHotp => 'HOTP-Zähler erhöhen';
+
+  @override
   String get resetCopyCount => 'Reset copy count';
 
   @override

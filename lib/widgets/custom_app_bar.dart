@@ -100,27 +100,22 @@ class AppBarIconButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (icon == null) return const SizedBox(width: 44, height: 44);
-    final foreground = AppStyle.of(context).colorScheme.onSurface;
-    final button = inContent
-        ? GlassButton.custom(
-            onTap: onPressed ?? () {},
-            enabled: onPressed != null,
-            label: tooltip ?? '',
-            width: 44,
-            height: 44,
-            style: GlassButtonStyle.transparent,
-            child: Icon(icon, size: 20, color: foreground),
-          )
-        : GlassIconButton(
-            icon: Icon(icon, color: foreground),
-            onPressed: onPressed,
-            semanticLabel: tooltip,
-            size: 44,
-            iconSize: 22,
-            shape: GlassIconButtonShape.circle,
-            useOwnLayer: true,
-            quality: appGlassQuality,
-          );
+    final colors = AppStyle.of(context).colorScheme;
+    final button = GlassIconButton(
+      icon: Icon(icon),
+      iconColor: onPressed == null ? colors.onSurfaceVariant : colors.onSurface,
+      onPressed: onPressed,
+      semanticLabel: tooltip,
+      size: 44,
+      iconSize: inContent ? 20 : 22,
+      shape: GlassIconButtonShape.circle,
+      style: inContent ? GlassButtonStyle.transparent : GlassButtonStyle.filled,
+      surfaceStyle: inContent
+          ? GlassSurfaceStyle.solid
+          : GlassSurfaceStyle.glass,
+      useOwnLayer: !inContent,
+      quality: inContent ? null : appGlassQuality,
+    );
     return tooltip == null
         ? button
         : AppTooltip(message: tooltip!, child: button);

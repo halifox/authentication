@@ -67,11 +67,14 @@ class TokenListItem extends ConsumerWidget {
   SwipeAction _buildAction(
     BuildContext context,
     String label,
-    VoidCallback onTap,
+    FutureOr<void> Function() onTap,
   ) {
     return SwipeAction(
       widthSpace: 96,
-      onTap: (handler) async => onTap(),
+      onTap: (handler) async {
+        await handler(false);
+        if (context.mounted) await onTap();
+      },
       color: CupertinoColors.transparent,
       content: Padding(
         padding: const EdgeInsets.only(left: 12),
@@ -125,8 +128,11 @@ class TokenListItem extends ConsumerWidget {
         falseButtonVisible: true,
       ),
     );
-    if (result ?? false) {
+    if (result != true || !context.mounted) return;
+    try {
       await ref.read(tokenItemProvider(config.id).notifier).deleteToken();
+    } catch (_) {
+      if (context.mounted) showAppToast(context, l10n.saveFailed);
     }
   }
 }
@@ -321,6 +327,7 @@ class _TokenAction extends ConsumerWidget {
                   .read(tokenItemProvider(config.id).notifier)
                   .incrementHotp(config),
         icon: CupertinoIcons.arrow_clockwise,
+        tooltip: AppLocalizations.of(context)!.advanceHotp,
         inContent: true,
       );
     }

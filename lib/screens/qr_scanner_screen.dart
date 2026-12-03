@@ -23,6 +23,7 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
   );
   bool detected = false;
   bool startupFailed = false;
+  bool torchChanging = false;
 
   @override
   void initState() {
@@ -54,23 +55,32 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
           rightIcon: state.torchState == TorchState.on
               ? CupertinoIcons.bolt_slash
               : CupertinoIcons.bolt,
-          rightTooltip: state.torchState == TorchState.on
+          rightTooltip:
+              !state.isRunning || state.torchState == TorchState.unavailable
+              ? l10n.torchUnavailable
+              : state.torchState == TorchState.on
               ? l10n.torchOff
               : l10n.torchOn,
-          rightOnPressed: (_) async {
-            if (!state.isRunning ||
-                state.torchState == TorchState.unavailable) {
-              showAppToast(context, l10n.torchUnavailable);
-              return;
-            }
-            try {
-              await controller.toggleTorch();
-            } catch (_) {
-              if (context.mounted) {
-                showAppToast(context, l10n.torchUnavailable);
-              }
-            }
-          },
+          rightOnPressed: torchChanging
+              ? null
+              : (_) async {
+                  if (torchChanging) return;
+                  if (!state.isRunning ||
+                      state.torchState == TorchState.unavailable) {
+                    showAppToast(context, l10n.torchUnavailable);
+                    return;
+                  }
+                  setState(() => torchChanging = true);
+                  try {
+                    await controller.toggleTorch();
+                  } catch (_) {
+                    if (context.mounted) {
+                      showAppToast(context, l10n.torchUnavailable);
+                    }
+                  } finally {
+                    if (mounted) setState(() => torchChanging = false);
+                  }
+                },
         ),
         body: MobileScanner(
           controller: controller,

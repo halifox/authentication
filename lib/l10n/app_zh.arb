@@ -275,6 +275,7 @@
   "seconds": "{count} 秒",
   "@seconds": {"placeholders": {"count": {"type": "int"}}},
   "advanceHotpOnCopy": "复制后前进 HOTP 计数器",
+  "advanceHotp": "生成下一个 HOTP 验证码",
   "resetCopyCount": "重置复制次数",
   "resetCopyCountWarning": "重置此账户的复制次数？",
   "copyCount": "复制次数：{count}",

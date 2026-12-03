@@ -298,7 +298,7 @@ class AddAccountScreen extends ConsumerWidget {
                           dimension: group == 0 ? 42 : 32,
                           child: DecoratedBox(
                             decoration: ShapeDecoration(
-                              color: group == 0
+                              color: group == 0 && !busy
                                   ? colors.primary
                                   : colors.surfaceContainer,
                               shape: ContinuousRectangleBorder(
@@ -310,17 +310,21 @@ class AddAccountScreen extends ConsumerWidget {
                             child: Icon(
                               option.icon,
                               size: group == 0 ? 22 : 17,
-                              color: group == 0
+                              color: group == 0 && !busy
                                   ? colors.onPrimary
                                   : colors.onSurfaceVariant,
                             ),
                           ),
                         ),
                         title: Text(option.label),
-                        titleStyle: group == 0
+                        titleStyle: busy
+                            ? style.textTheme.bodyLarge?.copyWith(
+                                color: colors.onSurfaceVariant,
+                              )
+                            : group == 0
                             ? style.textTheme.titleMedium
                             : style.textTheme.bodyLarge,
-                        trailing: GlassListTile.chevron,
+                        trailing: busy ? null : GlassListTile.chevron,
                         onTap: busy ? null : option.onTap,
                       ),
                     ],

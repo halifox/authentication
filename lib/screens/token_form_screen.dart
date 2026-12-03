@@ -162,7 +162,7 @@ class TokenFormScreen extends HookConsumerWidget {
                         GlassListTile(
                           title: Text(l10n.assignCategories),
                           leading: const Icon(CupertinoIcons.tag),
-                          trailing: GlassListTile.chevron,
+                          trailing: busy ? null : GlassListTile.chevron,
                           onTap: busy
                               ? null
                               : () => assignAccountCategories(
@@ -174,7 +174,7 @@ class TokenFormScreen extends HookConsumerWidget {
                         GlassListTile(
                           title: Text(l10n.showSavedAccountQr),
                           leading: const Icon(CupertinoIcons.qrcode),
-                          trailing: GlassListTile.chevron,
+                          trailing: busy ? null : GlassListTile.chevron,
                           onTap: busy
                               ? null
                               : () => _showAccountQr(context, ref, args.id),
@@ -203,6 +203,7 @@ class TokenFormScreen extends HookConsumerWidget {
                               context,
                               chosenIcon,
                               (value) => icon.value = value,
+                              enabled: !busy,
                             ),
                           ),
                           AppTextField(
@@ -466,12 +467,14 @@ class TokenFormScreen extends HookConsumerWidget {
   Widget _buildIcon(
     BuildContext context,
     String icon,
-    ValueChanged<String> onChange,
-  ) => AppTooltip(
+    ValueChanged<String> onChange, {
+    required bool enabled,
+  }) => AppTooltip(
     message: AppLocalizations.of(context)!.selectIcon,
     child: GlassButton.custom(
       style: GlassButtonStyle.transparent,
       label: AppLocalizations.of(context)!.selectIcon,
+      enabled: enabled,
       onTap: () async {
         final iconPath = await Navigator.pushNamed<String>(
           context,

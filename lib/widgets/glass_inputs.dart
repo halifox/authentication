@@ -120,7 +120,7 @@ class AppTextField extends StatelessWidget {
                       width: 44,
                       height: 44,
                       style: GlassButtonStyle.transparent,
-                      quality: appGlassQuality,
+                      surfaceStyle: GlassSurfaceStyle.solid,
                       label:
                           suffixTooltip ??
                           (obscureText
@@ -151,7 +151,7 @@ class AppTextField extends StatelessWidget {
   );
 }
 
-/// Floating actions use the library's button physics and disabled semantics.
+/// Standard text and icon actions with room for long translations.
 class AppButton extends StatelessWidget {
   const AppButton({
     required this.onPressed,
@@ -159,6 +159,8 @@ class AppButton extends StatelessWidget {
     this.icon,
     this.prominent = true,
     this.destructive = false,
+    this.glass = true,
+    this.minHeight = 48,
     super.key,
   });
 
@@ -168,44 +170,70 @@ class AppButton extends StatelessWidget {
   final bool prominent;
   final bool destructive;
 
+  /// Set to false for primary actions inside an existing glass platter.
+  final bool glass;
+  final double minHeight;
+
   @override
-  Widget build(BuildContext context) => GlassButton.custom(
-    onTap: () => onPressed?.call(),
-    enabled: onPressed != null,
-    style: prominent
-        ? GlassButtonStyle.prominent
-        : GlassButtonStyle.transparent,
-    quality: appGlassQuality,
-    child: ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        child: DefaultTextStyle.merge(
-          style: TextStyle(
-            color: onPressed == null
-                ? AppStyle.of(context).colorScheme.onSurfaceVariant
-                : destructive && !prominent
-                ? AppStyle.of(context).colorScheme.error
-                : prominent
-                ? AppStyle.of(context).colorScheme.onPrimary
-                : AppStyle.of(context).colorScheme.primary,
-            fontSize: 16,
-            fontWeight: FontWeight.w600,
+  Widget build(BuildContext context) {
+    final colors = AppStyle.of(context).colorScheme;
+    final enabled = onPressed != null;
+    final refracts = prominent && glass;
+    final height = minHeight < 48 ? 48.0 : minHeight;
+    final foreground = !enabled
+        ? colors.onSurfaceVariant
+        : prominent
+        ? destructive
+              ? colors.onError
+              : colors.onPrimary
+        : destructive
+        ? colors.error
+        : colors.primary;
+    return GlassButton.custom(
+      onTap: onPressed ?? () {},
+      enabled: enabled,
+      shape: LiquidRoundedRectangle(borderRadius: height / 2),
+      style: switch ((enabled, prominent, refracts)) {
+        (true, true, _) => GlassButtonStyle.prominent,
+        (false, _, true) => GlassButtonStyle.filled,
+        _ => GlassButtonStyle.transparent,
+      },
+      surfaceStyle: refracts
+          ? GlassSurfaceStyle.glass
+          : GlassSurfaceStyle.solid,
+      useOwnLayer: refracts,
+      quality: refracts ? appGlassQuality : null,
+      tintColor: enabled && prominent && destructive ? colors.error : null,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(minHeight: height, minWidth: 48),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          child: DefaultTextStyle.merge(
+            style: TextStyle(
+              color: foreground,
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
+            ),
+            textAlign: TextAlign.center,
+            child: IconTheme.merge(
+              data: IconThemeData(color: foreground),
+              child: icon == null
+                  ? child
+                  : Row(
+                      mainAxisSize: MainAxisSize.min,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        icon!,
+                        const SizedBox(width: 8),
+                        Flexible(child: child),
+                      ],
+                    ),
+            ),
           ),
-          child: icon == null
-              ? child
-              : Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    icon!,
-                    const SizedBox(width: 8),
-                    Flexible(child: child),
-                  ],
-                ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 class AppPickerField<T> extends StatelessWidget {

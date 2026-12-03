@@ -87,6 +87,7 @@
   "never": "Never",
   "seconds": "{count} seconds",
   "advanceHotpOnCopy": "Advance HOTP after copying",
+  "advanceHotp": "다음 HOTP 코드로 이동",
   "resetCopyCount": "Reset copy count",
   "resetCopyCountWarning": "Reset this account’s copy count?",
   "copyCount": "Copies: {count}",

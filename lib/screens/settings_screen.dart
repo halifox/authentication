@@ -369,6 +369,7 @@ class PasswordScreen extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
+    final style = AppStyle.of(context);
     final enabled = ref.watch(passwordEnabledProvider);
     final operation = ref.watch(passwordOperationsProvider);
     final integerSettings = ref.watch(integerSettingsProvider);
@@ -384,6 +385,7 @@ class PasswordScreen extends HookConsumerWidget {
     useListenable(current);
     useListenable(next);
     useListenable(confirmation);
+    final canRemove = !operation.isLoading && current.text.isNotEmpty;
 
     Future<void> change(bool remove) async {
       if (remove) {
@@ -452,10 +454,7 @@ class PasswordScreen extends HookConsumerWidget {
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(8, 16, 8, 16),
-              child: Text(
-                l10n.passwordIntro,
-                style: AppStyle.of(context).textTheme.bodyLarge,
-              ),
+              child: Text(l10n.passwordIntro, style: style.textTheme.bodyLarge),
             ),
             if (hasPassword) ...[
               AppGlassGroup(
@@ -534,30 +533,41 @@ class PasswordScreen extends HookConsumerWidget {
                     textInputAction: TextInputAction.done,
                   ),
                   const SizedBox(height: 16),
-                  AppButton(
-                    onPressed:
-                        operation.isLoading ||
-                            (hasPassword && current.text.isEmpty) ||
-                            next.text.isEmpty ||
-                            next.text != confirmation.text
-                        ? null
-                        : () => change(false),
-                    child: Text(
-                      hasPassword ? l10n.passwordChange : l10n.passwordSet,
+                  Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: AppButton(
+                      onPressed:
+                          operation.isLoading ||
+                              (hasPassword && current.text.isEmpty) ||
+                              next.text.isEmpty ||
+                              next.text != confirmation.text
+                          ? null
+                          : () => change(false),
+                      child: Text(
+                        hasPassword ? l10n.passwordChange : l10n.passwordSet,
+                      ),
                     ),
                   ),
-                  if (hasPassword)
-                    AppButton(
-                      onPressed: operation.isLoading || current.text.isEmpty
-                          ? null
-                          : () => change(true),
-                      prominent: false,
-                      destructive: true,
-                      child: Text(l10n.passwordRemove),
-                    ),
                 ],
               ),
             ),
+            if (hasPassword) ...[
+              const SizedBox(height: 16),
+              AppGlassGroup(
+                children: [
+                  GlassListTile(
+                    title: Text(l10n.passwordRemove),
+                    leading: const Icon(CupertinoIcons.trash),
+                    titleStyle: style.textTheme.bodyLarge?.copyWith(
+                      color: canRemove
+                          ? style.colorScheme.error
+                          : style.colorScheme.onSurfaceVariant,
+                    ),
+                    onTap: canRemove ? () => change(true) : null,
+                  ),
+                ],
+              ),
+            ],
           ],
         ),
       ),
@@ -682,23 +692,26 @@ class AutomaticBackupScreen extends HookConsumerWidget {
                     textInputAction: TextInputAction.done,
                   ),
                   const SizedBox(height: 16),
-                  AppButton(
-                    onPressed:
-                        busy ||
-                            password.text.isEmpty ||
-                            password.text.length > 1024 ||
-                            password.text != confirmation.text
-                        ? null
-                        : () async {
-                            final success = await ref
-                                .read(automaticBackupProvider.notifier)
-                                .configure(password.text);
-                            if (success && context.mounted) {
-                              password.clear();
-                              confirmation.clear();
-                            }
-                          },
-                    child: Text(l10n.autoBackupConfigure),
+                  Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: AppButton(
+                      onPressed:
+                          busy ||
+                              password.text.isEmpty ||
+                              password.text.length > 1024 ||
+                              password.text != confirmation.text
+                          ? null
+                          : () async {
+                              final success = await ref
+                                  .read(automaticBackupProvider.notifier)
+                                  .configure(password.text);
+                              if (success && context.mounted) {
+                                password.clear();
+                                confirmation.clear();
+                              }
+                            },
+                      child: Text(l10n.autoBackupConfigure),
+                    ),
                   ),
                 ],
               ),

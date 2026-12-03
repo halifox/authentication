@@ -14,6 +14,7 @@ typedef AppColors = ({
   Color onSurface,
   Color onSurfaceVariant,
   Color error,
+  Color onError,
   Color errorContainer,
 });
 
@@ -137,6 +138,7 @@ AppColors _colors(
     onSurfaceVariant:
         override?.onSurfaceVariant ?? Color(scheme.onSurfaceVariant),
     error: override?.error ?? Color(scheme.error),
+    onError: override?.onError ?? Color(scheme.onError),
     errorContainer: override?.errorContainer ?? Color(scheme.errorContainer),
   );
 }
@@ -164,6 +166,7 @@ AppColors colorsFromPalette(CorePalette palette, Brightness brightness) {
     onSurface: Color(scheme.onSurface),
     onSurfaceVariant: Color(scheme.onSurfaceVariant),
     error: Color(scheme.error),
+    onError: Color(scheme.onError),
     errorContainer: Color(scheme.errorContainer),
   );
 }

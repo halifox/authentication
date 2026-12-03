@@ -289,6 +289,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get advanceHotpOnCopy => 'Advance HOTP after copying';
 
   @override
+  String get advanceHotp => '다음 HOTP 코드로 이동';
+
+  @override
   String get resetCopyCount => 'Reset copy count';
 
   @override

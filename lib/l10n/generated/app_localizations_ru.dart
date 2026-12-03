@@ -290,6 +290,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get advanceHotpOnCopy => 'Advance HOTP after copying';
 
   @override
+  String get advanceHotp => 'Перейти к следующему коду HOTP';
+
+  @override
   String get resetCopyCount => 'Reset copy count';
 
   @override
