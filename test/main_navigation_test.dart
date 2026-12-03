@@ -72,6 +72,64 @@ Future<List<String>> savedQueries(WidgetTester tester, AppDatabase db) async =>
 
 void main() {
   testWidgets(
+    'tabs float over the scroll view and clear its last row',
+    (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(390, 640);
+      tester.view.padding = const FakeViewPadding(bottom: 24);
+      tester.view.viewPadding = const FakeViewPadding(bottom: 24);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetPadding);
+      addTearDown(tester.view.resetViewPadding);
+      final db = await pumpApp(tester);
+      addTearDown(() async {
+        await tester.pumpWidget(const SizedBox());
+        await db.close();
+      });
+
+      await tester.tap(find.byIcon(CupertinoIcons.gear).hitTestable().first);
+      await tester.pumpAndSettle();
+      final settings = find.byType(SettingsScreen);
+      final viewport = find.descendant(
+        of: settings,
+        matching: find.byType(CustomScrollView),
+      );
+      final bar = tester.getRect(find.byType(GlassTabBar));
+      expect(tester.getRect(viewport).bottom, 640);
+      expect(tester.getRect(viewport).bottom, greaterThan(bar.top));
+
+      final scrollable = find.descendant(
+        of: viewport,
+        matching: find.byType(Scrollable),
+      );
+      final position = tester.state<ScrollableState>(scrollable).position;
+      position.jumpTo(position.maxScrollExtent);
+      await tester.pumpAndSettle();
+      final lastRow = find.text('About');
+      expect(tester.getRect(lastRow).bottom, lessThan(bar.top));
+
+      position.jumpTo(position.maxScrollExtent - bar.height);
+      await tester.pumpAndSettle();
+      expect(tester.getRect(lastRow).bottom, greaterThan(bar.top));
+      expect(find.byIcon(CupertinoIcons.gear).hitTestable(), findsOneWidget);
+
+      position.jumpTo(position.maxScrollExtent);
+      await tester.pumpAndSettle();
+      expect(lastRow.hitTestable(), findsOneWidget);
+      await tester.tap(lastRow);
+      await tester.pumpAndSettle();
+      expect(find.text('Open-source licenses'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(milliseconds: 10));
+    },
+    variant: const TargetPlatformVariant({
+      TargetPlatform.iOS,
+      TargetPlatform.android,
+    }),
+  );
+
+  testWidgets(
     'bottom search submits, remembers, repeats and deletes a local query',
     (tester) async {
       final db = await pumpApp(tester);

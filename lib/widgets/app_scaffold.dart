@@ -48,7 +48,11 @@ class AppScaffold extends HookWidget {
         body: DefaultTextStyle(
           style: AppStyle.of(context).textTheme.bodyLarge!
               .copyWith(color: colors.onSurface),
-          child: SafeArea(top: false, child: body),
+          child: SafeArea(
+            top: false,
+            bottom: TabBarClearance.maybeOf(context) == null,
+            child: body,
+          ),
         ),
       ),
     );
@@ -64,6 +68,24 @@ class AppScaffold extends HookWidget {
       child: GlassNavigationShell(enabled: false, child: page),
     );
   }
+}
+
+/// Clearance placed at the end of tab scroll views, below their content.
+class TabBarClearance extends InheritedWidget {
+  const TabBarClearance({
+    required this.height,
+    required super.child,
+    super.key,
+  });
+
+  final double height;
+
+  static double? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<TabBarClearance>()?.height;
+
+  @override
+  bool updateShouldNotify(TabBarClearance oldWidget) =>
+      height != oldWidget.height;
 }
 
 class _PageScope extends InheritedWidget {
@@ -114,7 +136,10 @@ class AppPageScrollView extends StatelessWidget {
                       ? appToolbarHeight
                       : verticalBar.rowTop + GlassVerticalBarMetrics.rowHeight)
             : 0.0;
-        const bottomInset = 32.0;
+        final bottomInset = math.max(
+          32.0,
+          (TabBarClearance.maybeOf(context) ?? 0.0) + 8,
+        );
         return CustomScrollView(
           controller: page.controller?.scrollController,
           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,

@@ -8,10 +8,12 @@ import 'package:authentication/screens/account_search_screen.dart';
 import 'package:authentication/screens/add_account_screen.dart';
 import 'package:authentication/screens/settings_screen.dart';
 import 'package:authentication/screens/token_list_screen.dart';
+import 'package:authentication/widgets/app_scaffold.dart';
 import 'package:authentication/widgets/app_style.dart';
 import 'package:authentication/widgets/glass_inputs.dart';
 import 'package:authentication/widgets/glass_quality.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
@@ -108,12 +110,8 @@ class MainNavigationScreen extends HookConsumerWidget {
 
     final viewport = LayoutBuilder(
       key: viewportKey,
-      builder: (context, constraints) => GlassScaffold(
-        backgroundColor: AppPageBackground.baseColorOf(context),
-        background: const AppPageBackground(),
-        statusBarStyle: GlassStatusBarStyle.auto,
-        extendBody: false,
-        bottomBar: GlassTabBar.searchable(
+      builder: (context, constraints) {
+        final tabBar = GlassTabBar.searchable(
           selectedIndex: selected.value,
           onTabSelected: select,
           isSearchActive: searching.value,
@@ -174,29 +172,47 @@ class MainNavigationScreen extends HookConsumerWidget {
               label: l10n.settings,
             ),
           ],
-        ),
-        // Visited tabs share a route and keep their state. Render their pinned
-        // bars in-route so retained tabs cannot overwrite its shell chrome.
-        body: GlassNavigationShell(
-          enabled: false,
-          child: IndexedStack(
-            index: activePage,
-            children: [
-              for (final (index, page) in pages.indexed)
-                TickerMode(
-                  enabled: activePage == index,
-                  child: ExcludeFocus(
-                    excluding: activePage != index,
-                    child: GlassVerticalBar(
-                      data: activePage == index ? verticalBar : null,
-                      child: page,
+        );
+        final safeBottom = MediaQuery.paddingOf(context).bottom;
+        final inStrip = verticalBar != null && tabBar.followsVerticalBar;
+        final clearance = inStrip
+            ? safeBottom
+            : tabBar.preferredSize.height +
+                  (defaultTargetPlatform == TargetPlatform.android
+                      ? safeBottom
+                      : 0);
+
+        return GlassScaffold(
+          backgroundColor: AppPageBackground.baseColorOf(context),
+          background: const AppPageBackground(),
+          statusBarStyle: GlassStatusBarStyle.auto,
+          bottomBar: tabBar,
+          // Visited tabs share a route and keep their state. Render their pinned
+          // bars in-route so retained tabs cannot overwrite its shell chrome.
+          body: TabBarClearance(
+            height: clearance,
+            child: GlassNavigationShell(
+              enabled: false,
+              child: IndexedStack(
+                index: activePage,
+                children: [
+                  for (final (index, page) in pages.indexed)
+                    TickerMode(
+                      enabled: activePage == index,
+                      child: ExcludeFocus(
+                        excluding: activePage != index,
+                        child: GlassVerticalBar(
+                          data: activePage == index ? verticalBar : null,
+                          child: page,
+                        ),
+                      ),
                     ),
-                  ),
-                ),
-            ],
+                ],
+              ),
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
     final separatesViewport = MediaQuery.displayFeaturesOf(context).any(
       (feature) =>
