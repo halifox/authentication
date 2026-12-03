@@ -39,7 +39,7 @@
 - MUST read DESIGN.md before creating, modifying, or reviewing any UI.
 - MUST load the liquid-glass-widgets skill for all UI-related tasks.
 - MUST prioritize liquid_glass_widgets components throughout the application.
-- MUST follow the Apple Liquid Glass design principles defined in DESIGN.md.
+- 先按 [DESIGN.md 的 iOS 视觉验收规则](DESIGN.md#1-design-direction--设计方向) 确定页面类型与内容层级，再选组件。界面须同时通过 iOS 视觉审查和无 Material 组件树检查。
 - MUST reuse the global theme and shared design tokens.
 - MUST NOT introduce alternative UI libraries or duplicate glass effects without explicit approval.
 - MUST verify component APIs against the installed package version.
@@ -52,7 +52,7 @@
 ## 组件库
 
 - 创建、修改、重构或审查任何 Flutter 界面前，必须读取 `liquid-glass-widgets` Skill。核对项目实际安装版本的公开 API，禁止编造组件名、构造参数或用法。
-- 全项目优先使用 `liquid_glass_widgets`。项目专用规则指定的应用入口、页面壳、顶部栏和表单组合优先适用。其余界面在有等效 Glass 组件时使用 Glass 组件。仅在有明确功能或兼容性需求时使用 Cupertino 同类视觉控件，且所有例外都须满足下文的无 Material 约束。
+- 应用内可见交互控件使用 `liquid_glass_widgets` 的公开组件。保留项目规定的 `CupertinoApp`、Cupertino 路由和平台交互，例如系统文本选择和文件选择。库缺少可用能力时，说明具体缺口与影响范围，再决定是否需要例外。
 - 可使用 Flutter 基础组件组合布局，例如 `Row`、`Column`、`Stack`、`Text` 和 `Padding`。禁止用 `BackdropFilter`、`Opacity` 等手工复刻 Liquid Glass 效果。
 - Skill 涉及其他版本或 Material 的示例时，以实际安装版本的公开 API 和本项目的界面约束为准。项目规则中提到的组件如已不可用，采用当前版本的官方等效 API，并保留原有布局、交互和语义。
 
@@ -65,7 +65,7 @@
 ## 布局与性能
 
 - 页面优先使用 `GlassScaffold` 或项目封装的 `AppScaffold`。导航、工具栏、浮动控件及弹层优先使用 Glass 组件。
-- 遵循 `liquid_glass_widgets` 的导航与内容分层：玻璃用于顶部栏、底部标签栏、浮动操作、交互控件和操作面板；滚动内容、分组列表和表单卡片使用可读的实色表面。
+- 遵循 `liquid_glass_widgets` 的导航与内容分层：玻璃用于顶部栏、底部标签栏、浮动操作、交互控件和操作面板；滚动内容与分组列表使用可读的内容表面。表单字段使用各自的输入材质，所有表单去除外层装饰卡片背景。
 - 遵循 Skill 的渲染性能规则，避免嵌套持续折射的玻璃层，避免在长列表中为列表项创建实时折射层。按设备能力选择 `GlassQuality`，保留低性能设备的渲染降级路径。
 
 ## 项目专用规则
@@ -76,11 +76,13 @@
 - 顶部栏沿用 `CustomAppBar`，高度 56、紧凑标题 17 号半粗体；浮动圆形按钮触控区至少 44×44。列表页面使用 `AppPageScrollView` / `AppPageList`，由同一个滚动控制器驱动大标题收起，并保留工具栏的滚动避让空间。
 - 内容表面使用应用语义色 `surfaceContainerLow` / `onSurface`，次级信息使用 `onSurfaceVariant`；图标色块使用 `primary` / `onPrimary`。验证码数字块使用 `tertiary` / `onTertiary`。
 - 验证码使用 VarelaRound 粗体和独立圆角数字块；其他文字遵循系统主题字体。服务名称、次级账号文字、操作图标保持清晰层级。
-- 表单使用 `GlassFormField`、`GlassTextField` 和 `GlassPicker`，实色卡片内的输入井使用 `GlassSurfaceStyle.solid`；账户表单按官方 `inputs_page.dart` Input Form 组合：24 像素页面留白、单张 `GlassCard`、纵向 `GlassFormField`、16 像素字段间距、原生 `GlassPasswordField` 以及卡片底部 56 高度保存按钮；共享输入层使用官方 input 材质预设，字段继承该图层，不另加分组卡片、并排数字输入、自定义颜色或圆角，字段间距通常为 16；账户表单敏感字段使用 `GlassPasswordField` 原生显隐交互及本地化语义，其他敏感字段保留至少 44×44 的显隐操作区。搜索使用 `GlassSearchBar`；一级底部使用 `GlassTabBar.searchable`，展开后浏览分类，聚焦后显示可复用、删除与清空的本地搜索历史，提交后进入独立结果页。历史加密存储、最多 20 条、不纳入备份。设置选项和开关使用统一的分组列表行，选项在可滚动的玻璃操作面板中选择。
+- 表单按官方 `inputs_page.dart` 的纵向字段组合使用 `GlassFormField`、`GlassTextField` 和 `GlassPicker`。所有表单去除外层装饰卡片背景，保留输入井、焦点和错误状态、功能性弹窗容器及独立提示。独立表单复用官方 input 材质预设与共享输入层，玻璃弹层内的输入井优先用 `GlassSurfaceStyle.solid` 避免叠加折射。账户表单保持 24 逻辑像素页面留白、16 字段间距及 56 高度的底部玻璃保存按钮，敏感字段使用原生 `GlassPasswordField` 和本地化语义。其他敏感字段保留至少 44×44 的显隐操作区。
+- 分组列表使用 `GlassGroupedSection`、`GlassListTile` 及项目共享的 `AppGlassGroup`、`AppGlassListTile`。同类行沿用设置与备份的规格，包括 32×32 中性色图标底座、17 号图标、56 逻辑像素单行最小高度、原生分隔线与导航箭头。选择、展开和排序使用对应的控件，并允许长文案和大字号自然增高。
+- 搜索使用 `GlassSearchBar`；一级底部使用 `GlassTabBar.searchable`，展开后浏览分类，聚焦后显示可复用、删除与清空的本地搜索历史，提交后进入独立结果页。历史加密存储、最多 20 条、不纳入备份。设置选项在可滚动的玻璃操作面板中选择。
 - 列表根据可用宽度响应式排列，使用弹性滚动及安全区域；页面转场延续现有 Cupertino 风格。
 - 操作反馈使用可滚动的 `GlassSheet`、`GlassDialog` 和 `GlassToast`，保留确认、取消与返回结果；折射面板内的持续按钮使用透明样式，避免重复折射。
 
 ## 界面验收
 
-- 每次改动界面后运行 `flutter analyze`。检查可用 Glass 组件替换的视觉控件、主题一致性、布局溢出、交互状态和无障碍支持。条件允许时通过模拟器截图验收。
+- 每次改动界面后运行 `flutter analyze`。检查可用 Glass 组件替换的视觉控件、主题一致性、布局溢出、交互状态和无障碍支持。用窄屏和宽屏截图检查实际 iOS 视觉层级。涉及原生渲染时优先使用模拟器或真机，记录未实测的平台及 Web 回退。
 - 改动界面时运行 `test/no_material_ui_test.dart`，涉及启动、解锁、相机、拖动或安全遮挡时同时验证相关状态的无 Material 组件树断言。新增页面覆盖加载、空状态、错误、取消和成功反馈，适配深浅色、不同屏幕尺寸、无障碍语义及系统文字缩放。新增用户可见文案纳入现有本地化体系，缺失翻译使用明确的回退规则。
