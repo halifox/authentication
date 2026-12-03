@@ -121,7 +121,6 @@ class TokenFormScreen extends HookConsumerWidget {
         : returnToOrigin
         ? l10n.reviewExternalAccount
         : l10n.addAccount;
-    const saveButtonHeight = 56.0;
 
     return AppScaffold(
       largeTitle: true,
@@ -162,9 +161,10 @@ class TokenFormScreen extends HookConsumerWidget {
                   const SizedBox(height: 16),
                 ],
                 AppFormFields(
+                  submitLabel: l10n.save,
+                  onSubmit: save,
                   children: [
                     AppTextField(
-                      glass: true,
                       label: l10n.issuer,
                       controller: issuerController,
                       prefixIcon: _fieldIcon(
@@ -179,7 +179,6 @@ class TokenFormScreen extends HookConsumerWidget {
                       ),
                     ),
                     AppTextField(
-                      glass: true,
                       label: l10n.account,
                       controller: accountController,
                       prefixIcon: _fieldIcon(context, CupertinoIcons.person),
@@ -244,27 +243,6 @@ class TokenFormScreen extends HookConsumerWidget {
                         action: TextInputAction.done,
                       ),
                   ],
-                ),
-                const SizedBox(height: 16),
-                GlassButton.custom(
-                  onTap: () => save?.call(),
-                  enabled: save != null,
-                  height: saveButtonHeight,
-                  shape: const LiquidRoundedRectangle(
-                    borderRadius: saveButtonHeight / 2,
-                  ),
-                  surfaceStyle: GlassSurfaceStyle.glass,
-                  style: GlassButtonStyle.filled,
-                  child: Center(
-                    child: Text(
-                      l10n.save,
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
-                        color: CupertinoColors.label.resolveFrom(context),
-                      ),
-                    ),
-                  ),
                 ),
               ],
             ),
@@ -410,7 +388,6 @@ class TokenFormScreen extends HookConsumerWidget {
     TextInputAction action = TextInputAction.next,
   }) {
     return AppTextField(
-      glass: true,
       prefixIcon: _fieldIcon(context, icon),
       textInputAction: action,
       controller: controller,
@@ -427,7 +404,6 @@ class TokenFormScreen extends HookConsumerWidget {
     String label, {
     String? helperText,
   }) => AppTextField(
-    glass: true,
     nativePassword: true,
     helperText: helperText,
     controller: controller,

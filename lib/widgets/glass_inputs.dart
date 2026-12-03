@@ -23,29 +23,57 @@ void showAppToast(
   );
 }
 
-/// The input-form layout from the component catalog's Inputs page.
+/// The solid form card from the component catalog's input demo.
 class AppFormFields extends StatelessWidget {
-  const AppFormFields({required this.children, super.key});
+  const AppFormFields({
+    required this.children,
+    required this.submitLabel,
+    required this.onSubmit,
+    super.key,
+  });
 
   final List<Widget> children;
+  final String submitLabel;
+  final VoidCallback? onSubmit;
 
   @override
-  Widget build(BuildContext context) => AdaptiveLiquidGlassLayer(
-    settings: appInputGlassSettings,
-    quality: appGlassQuality,
-    child: DecoratedBox(
-      decoration: BoxDecoration(
-        color: CupertinoColors.systemFill.resolveFrom(context),
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 16,
-          children: children,
+  Widget build(BuildContext context) => GlassContainer.card(
+    surfaceStyle: GlassSurfaceStyle.solid,
+    padding: const EdgeInsets.all(24),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 16,
+      children: [
+        ...children,
+        Padding(
+          padding: const EdgeInsets.only(top: 8),
+          child: GlassButton.custom(
+            onTap: onSubmit ?? () {},
+            enabled: onSubmit != null,
+            shape: const LiquidRoundedSuperellipse(borderRadius: 12),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 56),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
+                child: Center(
+                  child: Text(
+                    submitLabel,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: CupertinoColors.label.resolveFrom(context),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
         ),
-      ),
+      ],
     ),
   );
 }
@@ -67,7 +95,6 @@ class AppTextField extends StatelessWidget {
     this.sensitive = false,
     this.nativePassword = false,
     this.autofocus = false,
-    this.glass = false,
     this.prefixIcon,
     this.keyboardType,
     this.textInputAction = TextInputAction.next,
@@ -92,7 +119,6 @@ class AppTextField extends StatelessWidget {
   final bool sensitive;
   final bool nativePassword;
   final bool autofocus;
-  final bool glass;
   final Widget? prefixIcon;
   final TextInputType? keyboardType;
   final TextInputAction textInputAction;
@@ -113,8 +139,7 @@ class AppTextField extends StatelessWidget {
               controller: controller,
               focusNode: focusNode,
               placeholder: '$label…',
-              surfaceStyle: glass ? null : GlassSurfaceStyle.solid,
-              quality: glass ? appGlassQuality : null,
+              surfaceStyle: GlassSurfaceStyle.solid,
               enabled: enabled,
               autofocus: autofocus,
               textInputAction: textInputAction,
@@ -169,9 +194,7 @@ class AppTextField extends StatelessWidget {
       maxLength: maxLength,
       inputFormatters: inputFormatters,
       suffixIcon: action == null ? suffixIcon : const SizedBox(width: 32),
-      surfaceStyle: glass ? GlassSurfaceStyle.glass : GlassSurfaceStyle.solid,
-      useOwnLayer: glass,
-      quality: glass ? appGlassQuality : null,
+      surfaceStyle: GlassSurfaceStyle.solid,
       minHeight: 44,
       onChanged: onChanged,
       onSubmitted:
@@ -312,10 +335,6 @@ class AppPickerField<T> extends StatelessWidget {
           placeholder: '$label…',
           semanticLabel: label,
           icon: icon == null ? null : Icon(icon),
-          useOwnLayer: true,
-          quality: appGlassQuality == GlassQuality.minimal
-              ? GlassQuality.minimal
-              : GlassQuality.premium,
           onTap: () {
             FocusManager.instance.primaryFocus?.unfocus();
             toggle();

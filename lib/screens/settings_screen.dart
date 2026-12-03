@@ -485,6 +485,14 @@ class PasswordScreen extends HookConsumerWidget {
               const SizedBox(height: 16),
             ],
             AppFormFields(
+              submitLabel: hasPassword ? l10n.passwordChange : l10n.passwordSet,
+              onSubmit:
+                  operation.isLoading ||
+                      (hasPassword && current.text.isEmpty) ||
+                      next.text.isEmpty ||
+                      next.text != confirmation.text
+                  ? null
+                  : () => change(false),
               children: [
                 if (hasPassword) ...[
                   AppTextField(
@@ -493,7 +501,6 @@ class PasswordScreen extends HookConsumerWidget {
                     maxLength: 1024,
                     label: l10n.passwordCurrent,
                     sensitive: true,
-                    glass: true,
                   ),
                 ],
                 AppTextField(
@@ -511,7 +518,6 @@ class PasswordScreen extends HookConsumerWidget {
                       ? l10n.revealPassword
                       : l10n.hidePassword,
                   sensitive: true,
-                  glass: true,
                 ),
                 AppTextField(
                   controller: confirmation,
@@ -524,23 +530,7 @@ class PasswordScreen extends HookConsumerWidget {
                       ? l10n.backupPasswordMismatch
                       : null,
                   sensitive: true,
-                  glass: true,
                   textInputAction: TextInputAction.done,
-                ),
-                Align(
-                  alignment: AlignmentDirectional.centerEnd,
-                  child: AppButton(
-                    onPressed:
-                        operation.isLoading ||
-                            (hasPassword && current.text.isEmpty) ||
-                            next.text.isEmpty ||
-                            next.text != confirmation.text
-                        ? null
-                        : () => change(false),
-                    child: Text(
-                      hasPassword ? l10n.passwordChange : l10n.passwordSet,
-                    ),
-                  ),
                 ),
               ],
             ),
@@ -649,6 +639,22 @@ class AutomaticBackupScreen extends HookConsumerWidget {
           if (supported) ...[
             const SizedBox(height: 16),
             AppFormFields(
+              submitLabel: l10n.autoBackupConfigure,
+              onSubmit:
+                  busy ||
+                      password.text.isEmpty ||
+                      password.text.length > 1024 ||
+                      password.text != confirmation.text
+                  ? null
+                  : () async {
+                      final success = await ref
+                          .read(automaticBackupProvider.notifier)
+                          .configure(password.text);
+                      if (success && context.mounted) {
+                        password.clear();
+                        confirmation.clear();
+                      }
+                    },
               children: [
                 AppTextField(
                   controller: password,
@@ -664,7 +670,6 @@ class AutomaticBackupScreen extends HookConsumerWidget {
                       ? l10n.revealPassword
                       : l10n.hidePassword,
                   sensitive: true,
-                  glass: true,
                 ),
                 AppTextField(
                   controller: confirmation,
@@ -676,29 +681,7 @@ class AutomaticBackupScreen extends HookConsumerWidget {
                       ? l10n.backupPasswordMismatch
                       : null,
                   sensitive: true,
-                  glass: true,
                   textInputAction: TextInputAction.done,
-                ),
-                Align(
-                  alignment: AlignmentDirectional.centerEnd,
-                  child: AppButton(
-                    onPressed:
-                        busy ||
-                            password.text.isEmpty ||
-                            password.text.length > 1024 ||
-                            password.text != confirmation.text
-                        ? null
-                        : () async {
-                            final success = await ref
-                                .read(automaticBackupProvider.notifier)
-                                .configure(password.text);
-                            if (success && context.mounted) {
-                              password.clear();
-                              confirmation.clear();
-                            }
-                          },
-                    child: Text(l10n.autoBackupConfigure),
-                  ),
                 ),
               ],
             ),

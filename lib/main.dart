@@ -377,85 +377,75 @@ class _AppBootstrapState extends State<AppBootstrap>
                   padding: const EdgeInsets.all(24),
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 480),
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          if (unavailable || locked || sessionLocked) ...[
-                            Icon(
-                              unavailable
-                                  ? CupertinoIcons.exclamationmark_shield
-                                  : CupertinoIcons.lock_shield,
-                              size: 34,
-                              color: unavailable
-                                  ? colors.error
-                                  : colors.primary,
-                            ),
-                            const SizedBox(height: 16),
-                          ],
-                          if (unavailable) ...[
-                            Text(
-                              l10n.unlockUnavailable,
-                              textAlign: TextAlign.center,
-                            ),
-                            const SizedBox(height: 16),
-                            AppButton(
-                              onPressed: () {
-                                setState(() {
-                                  unavailable = false;
-                                  busy = true;
-                                });
-                                if (preferences == null) {
-                                  _start();
-                                } else {
-                                  _checkReturn(++lifecycleGeneration);
-                                }
-                              },
-                              child: Text(l10n.screenProtectionRetry),
-                            ),
-                          ] else if (locked || sessionLocked) ...[
-                            AppFormFields(
-                              children: [
-                                AppTextField(
-                                  controller: password,
-                                  focusNode: passwordFocus,
-                                  enabled: !busy,
-                                  onSubmitted: submitPassword,
-                                  label: l10n.unlockPassword,
-                                  errorText: failed ? l10n.unlockInvalid : null,
-                                  obscureText: hidden.value,
-                                  suffixIcon: Icon(
-                                    hidden.value
-                                        ? CupertinoIcons.eye_slash
-                                        : CupertinoIcons.eye,
-                                  ),
-                                  onSuffixTap: () =>
-                                      hidden.value = !hidden.value,
-                                  suffixTooltip: hidden.value
-                                      ? l10n.revealPassword
-                                      : l10n.hidePassword,
-                                  sensitive: true,
-                                  glass: true,
-                                  textInputAction: TextInputAction.go,
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 16),
-                            AppButton(
-                              onPressed: busy
-                                  ? null
-                                  : () => submitPassword(password.text),
-                              child: Text(l10n.unlockButton),
-                            ),
-                          ],
-                          if (busy)
-                            const Padding(
-                              padding: EdgeInsets.all(16),
-                              child: GlassProgressIndicator.circular(),
-                            ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (unavailable || locked || sessionLocked) ...[
+                          Icon(
+                            unavailable
+                                ? CupertinoIcons.exclamationmark_shield
+                                : CupertinoIcons.lock_shield,
+                            size: 34,
+                            color: unavailable ? colors.error : colors.primary,
+                          ),
+                          const SizedBox(height: 16),
                         ],
-                      ),
+                        if (unavailable) ...[
+                          Text(
+                            l10n.unlockUnavailable,
+                            textAlign: TextAlign.center,
+                          ),
+                          const SizedBox(height: 16),
+                          AppButton(
+                            onPressed: () {
+                              setState(() {
+                                unavailable = false;
+                                busy = true;
+                              });
+                              if (preferences == null) {
+                                _start();
+                              } else {
+                                _checkReturn(++lifecycleGeneration);
+                              }
+                            },
+                            child: Text(l10n.screenProtectionRetry),
+                          ),
+                        ] else if (locked || sessionLocked) ...[
+                          AppFormFields(
+                            submitLabel: l10n.unlockButton,
+                            onSubmit: busy
+                                ? null
+                                : () => submitPassword(password.text),
+                            children: [
+                              AppTextField(
+                                controller: password,
+                                focusNode: passwordFocus,
+                                enabled: !busy,
+                                onSubmitted: submitPassword,
+                                label: l10n.unlockPassword,
+                                errorText: failed ? l10n.unlockInvalid : null,
+                                obscureText: hidden.value,
+                                suffixIcon: Icon(
+                                  hidden.value
+                                      ? CupertinoIcons.eye_slash
+                                      : CupertinoIcons.eye,
+                                ),
+                                onSuffixTap: () => hidden.value = !hidden.value,
+                                suffixTooltip: hidden.value
+                                    ? l10n.revealPassword
+                                    : l10n.hidePassword,
+                                sensitive: true,
+                                textInputAction: TextInputAction.go,
+                              ),
+                            ],
+                          ),
+                        ],
+                        if (busy)
+                          const Padding(
+                            padding: EdgeInsets.all(16),
+                            child: GlassProgressIndicator.circular(),
+                          ),
+                      ],
                     ),
                   ),
                 ),

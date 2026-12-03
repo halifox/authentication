@@ -44,7 +44,14 @@ void main() {
     final canTap = save.hitTestable().evaluate().length == 1;
     final form = find.byType(AppFormFields);
     final formBounds = tester.getRect(form);
-    expect(find.ancestor(of: save, matching: form), findsNothing);
+    expect(find.ancestor(of: save, matching: form), findsOneWidget);
+    final card = tester.widget<GlassContainer>(
+      find.ancestor(of: save, matching: find.byType(GlassContainer)).first,
+    );
+    expect(card.padding, const EdgeInsets.all(24));
+    final buttonSurface =
+        button.surfaceStyle ??
+        InheritedGlassSurfaceStyle.maybeOf(tester.element(save));
     final issuer = find.descendant(
       of: find.widgetWithText(AppTextField, 'Issuer'),
       matching: find.byType(GlassTextField),
@@ -79,14 +86,16 @@ void main() {
     expect(bounds.bottom, lessThanOrEqualTo(900));
     expect(bounds.center.dx, 640);
     expect(canTap, isTrue);
-    expect(issuerBounds.left - formBounds.left, 20);
-    expect(formBounds.right - issuerBounds.right, 20);
+    expect(issuerBounds.left - formBounds.left, 24);
+    expect(formBounds.right - issuerBounds.right, 24);
+    expect(bounds.width, issuerBounds.width);
+    expect(formBounds.bottom - bounds.bottom, 24);
     expect(issuerBounds.height, accountHeight);
-    expect(inputSurface, GlassSurfaceStyle.glass);
-    expect(passwordSurface, isNull);
-    expect(pickerSurface, isNull);
-    expect(button.shape, isA<LiquidRoundedRectangle>());
-    expect(button.surfaceStyle, GlassSurfaceStyle.glass);
+    expect(inputSurface, GlassSurfaceStyle.solid);
+    expect(passwordSurface, GlassSurfaceStyle.solid);
+    expect(pickerSurface, GlassSurfaceStyle.solid);
+    expect((button.shape as LiquidRoundedSuperellipse).borderRadius, 12);
+    expect(buttonSurface, GlassSurfaceStyle.solid);
     expect(button.style, GlassButtonStyle.filled);
   });
 

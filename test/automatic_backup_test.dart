@@ -138,12 +138,22 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    final form = find.byType(AppFormFields);
     expect(
-      find.ancestor(
-        of: find.byType(AppTextField),
-        matching: find.byType(GlassContainer),
-      ),
-      findsNothing,
+      find.descendant(of: form, matching: find.byType(AppTextField)),
+      findsNWidgets(2),
+    );
+    final card = tester.widget<GlassContainer>(
+      find.descendant(of: form, matching: find.byType(GlassContainer)).first,
+    );
+    expect(card.padding, const EdgeInsets.all(24));
+    final button = find.descendant(
+      of: form,
+      matching: find.widgetWithText(GlassButton, 'Choose folder and enable'),
+    );
+    expect(
+      InheritedGlassSurfaceStyle.maybeOf(tester.element(button)),
+      GlassSurfaceStyle.solid,
     );
     final fields = tester.widgetList<GlassTextField>(
       find.byType(GlassTextField),
@@ -151,14 +161,13 @@ void main() {
     expect(fields, hasLength(2));
     expect(
       fields.map((field) => field.surfaceStyle),
-      everyElement(GlassSurfaceStyle.glass),
+      everyElement(GlassSurfaceStyle.solid),
     );
-    final button = find.widgetWithText(AppButton, 'Choose folder and enable');
-    expect(tester.widget<AppButton>(button).onPressed, isNull);
+    expect(tester.widget<GlassButton>(button).enabled, isFalse);
     await tester.enterText(find.byType(AppTextField).first, 'secure-password');
     await tester.enterText(find.byType(AppTextField).last, 'wrong');
     await tester.pump();
-    expect(tester.widget<AppButton>(button).onPressed, isNull);
+    expect(tester.widget<GlassButton>(button).enabled, isFalse);
     await tester.enterText(find.byType(AppTextField).last, 'secure-password');
     await tester.pump();
     await tester.ensureVisible(button);

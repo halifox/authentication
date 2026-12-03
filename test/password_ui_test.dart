@@ -88,10 +88,10 @@ void main() {
       );
       await waitFor(
         tester,
-        () => find.widgetWithText(AppButton, 'Unlock').evaluate().isNotEmpty,
+        () => find.widgetWithText(GlassButton, 'Unlock').evaluate().isNotEmpty,
       );
       await tester.enterText(find.byType(AppTextField), 'first-password');
-      await tester.tap(find.widgetWithText(AppButton, 'Unlock'));
+      await tester.tap(find.widgetWithText(GlassButton, 'Unlock'));
       await tester.pump();
       await waitFor(tester, () => find.text('alice').evaluate().isNotEmpty);
       await tester.tap(find.byIcon(CupertinoIcons.search).hitTestable().first);
@@ -131,12 +131,12 @@ void main() {
       await tester.pump();
       await waitFor(
         tester,
-        () => find.widgetWithText(AppButton, 'Unlock').evaluate().isNotEmpty,
+        () => find.widgetWithText(GlassButton, 'Unlock').evaluate().isNotEmpty,
       );
       expect(protection.last, true);
       expect(find.text('alice'), findsNothing);
       await tester.enterText(find.byType(AppTextField), 'wrong');
-      await tester.tap(find.widgetWithText(AppButton, 'Unlock'));
+      await tester.tap(find.widgetWithText(GlassButton, 'Unlock'));
       await tester.pump();
       await waitFor(
         tester,
@@ -144,7 +144,7 @@ void main() {
       );
       expect(find.text('alice'), findsNothing);
       await tester.enterText(find.byType(AppTextField), 'first-password');
-      await tester.tap(find.widgetWithText(AppButton, 'Unlock'));
+      await tester.tap(find.widgetWithText(GlassButton, 'Unlock'));
       await tester.pump();
       await waitFor(
         tester,
@@ -158,11 +158,11 @@ void main() {
       await tester.pump();
       await waitFor(
         tester,
-        () => find.widgetWithText(AppButton, 'Unlock').evaluate().isNotEmpty,
+        () => find.widgetWithText(GlassButton, 'Unlock').evaluate().isNotEmpty,
       );
       delayDisable = Completer<void>();
       await tester.enterText(find.byType(AppTextField), 'first-password');
-      await tester.tap(find.widgetWithText(AppButton, 'Unlock'));
+      await tester.tap(find.widgetWithText(GlassButton, 'Unlock'));
       await tester.pump();
       for (var i = 0; i < 250 && !disableStarted; i++) {
         await tester.runAsync(
@@ -179,11 +179,11 @@ void main() {
       delayDisable = null;
       await waitFor(
         tester,
-        () => find.widgetWithText(AppButton, 'Unlock').evaluate().isNotEmpty,
+        () => find.widgetWithText(GlassButton, 'Unlock').evaluate().isNotEmpty,
       );
       expect(find.text('alice'), findsNothing);
       await tester.enterText(find.byType(AppTextField), 'first-password');
-      await tester.tap(find.widgetWithText(AppButton, 'Unlock'));
+      await tester.tap(find.widgetWithText(GlassButton, 'Unlock'));
       await tester.pump();
       await waitFor(
         tester,
@@ -228,12 +228,12 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    final form = find.byType(AppFormFields);
+    final submit = find.widgetWithText(GlassButton, 'Set password');
+    expect(find.ancestor(of: submit, matching: form), findsOneWidget);
     expect(
-      find.ancestor(
-        of: find.byType(AppTextField),
-        matching: find.byType(GlassContainer),
-      ),
-      findsNothing,
+      InheritedGlassSurfaceStyle.maybeOf(tester.element(submit)),
+      GlassSurfaceStyle.solid,
     );
     final fields = tester.widgetList<GlassTextField>(
       find.byType(GlassTextField),
@@ -241,7 +241,7 @@ void main() {
     expect(fields, hasLength(2));
     expect(
       fields.map((field) => field.surfaceStyle),
-      everyElement(GlassSurfaceStyle.glass),
+      everyElement(GlassSurfaceStyle.solid),
     );
     await tester.enterText(
       find.widgetWithText(AppTextField, 'New password'),
@@ -359,7 +359,7 @@ void main() {
     await waitFor(tester, () => find.text('Unlock').evaluate().length >= 2);
     expect(find.text('alice'), findsNothing);
     await tester.enterText(find.byType(AppTextField), 'wrong-password');
-    await tester.tap(find.widgetWithText(AppButton, 'Unlock'));
+    await tester.tap(find.widgetWithText(GlassButton, 'Unlock'));
     await tester.pump();
     await waitFor(
       tester,
@@ -367,7 +367,7 @@ void main() {
     );
     expect(find.text('alice'), findsNothing);
     await tester.enterText(find.byType(AppTextField), 'first-password');
-    await tester.tap(find.widgetWithText(AppButton, 'Unlock'));
+    await tester.tap(find.widgetWithText(GlassButton, 'Unlock'));
     await tester.pump();
     await waitFor(tester, () => find.text('alice').evaluate().isNotEmpty);
     await tester.pumpWidget(const SizedBox());
