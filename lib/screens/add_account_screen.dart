@@ -35,26 +35,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
-/// 添加方式选项的模型类。
-class AddMethodOption {
-  /// 创建一个添加方式选项。
-  /// [icon] 选项显示的图标。
-  /// [label] 选项显示的文字标签。
-  /// [onTap] 点击该选项时触发的回调函数。
-  AddMethodOption(this.icon, this.label, this.onTap, {this.group = 0});
+class _AccountAction {
+  const _AccountAction(this.icon, this.label, this.onTap, {this.group = 0});
 
-  /// 图标数据
   final IconData icon;
-
-  /// 标签文字
   final String label;
-
-  /// 点击回调
   final VoidCallback onTap;
   final int group;
 }
 
-/// 添加账号页面，提供多种添加 2FA 令牌的方式（扫码、上传图片、手动输入等）。
 enum AccountActionPage { add, backupHub, importFile, exportFile }
 
 class AddAccountScreen extends ConsumerWidget {
@@ -78,28 +67,28 @@ class AddAccountScreen extends ConsumerWidget {
       AccountActionPage.add => (
         l10n.add,
         [
-          AddMethodOption(
+          _AccountAction(
             CupertinoIcons.camera,
             l10n.scanQRCode,
             () => _handleScan(context, ref),
           ),
-          AddMethodOption(
+          _AccountAction(
             CupertinoIcons.photo_on_rectangle,
             l10n.uploadQRCode,
             () => _handleUpload(context, ref),
           ),
-          AddMethodOption(
+          _AccountAction(
             CupertinoIcons.keyboard,
             l10n.enterKey,
             () => Navigator.pushNamed(context, AppRoutes.form),
           ),
-          AddMethodOption(
+          _AccountAction(
             CupertinoIcons.arrow_up_doc,
             l10n.importFile,
             () => Navigator.pushNamed(context, AppRoutes.importFile),
             group: 1,
           ),
-          AddMethodOption(
+          _AccountAction(
             CupertinoIcons.question_circle,
             l10n.migrationGuides,
             () => Navigator.pushNamed(context, AppRoutes.migrationGuides),
@@ -110,29 +99,29 @@ class AddAccountScreen extends ConsumerWidget {
       AccountActionPage.backupHub => (
         l10n.backupHubTitle,
         [
-          AddMethodOption(
+          _AccountAction(
             CupertinoIcons.arrow_down_doc,
             l10n.exportAppBackup,
             () => _handleBackup(context, ref),
           ),
-          AddMethodOption(
+          _AccountAction(
             CupertinoIcons.arrow_counterclockwise,
             l10n.restoreAppBackup,
             () => _handleRestore(context, ref),
           ),
-          AddMethodOption(
+          _AccountAction(
             CupertinoIcons.arrow_up_doc,
             l10n.importOtherFormats,
             () => Navigator.pushNamed(context, AppRoutes.importFile),
             group: 1,
           ),
-          AddMethodOption(
+          _AccountAction(
             CupertinoIcons.square_arrow_up,
             l10n.exportOtherFormats,
             () => Navigator.pushNamed(context, AppRoutes.exportFile),
             group: 1,
           ),
-          AddMethodOption(
+          _AccountAction(
             CupertinoIcons.clock,
             l10n.automaticBackup,
             () => Navigator.pushNamed(context, AppRoutes.automaticBackup),
@@ -143,96 +132,96 @@ class AddAccountScreen extends ConsumerWidget {
       AccountActionPage.importFile => (
         l10n.importFile,
         [
-          AddMethodOption(
+          _AccountAction(
             CupertinoIcons.arrow_up_doc,
             l10n.restoreAppBackup,
             () => _handleRestore(context, ref),
           ),
-          AddMethodOption(
+          _AccountAction(
             CupertinoIcons.text_badge_plus,
             l10n.importUriList,
             () => _handleUriImport(context, ref),
             group: 1,
           ),
-          AddMethodOption(
+          _AccountAction(
             CupertinoIcons.lock_open,
             l10n.encryptedUriImport,
             () => _handleUriImport(context, ref, encrypted: true),
             group: 1,
           ),
-          AddMethodOption(
+          _AccountAction(
             CupertinoIcons.doc,
             l10n.legacyImport,
             () => _handleLegacyImport(context, ref),
             group: 2,
           ),
-          AddMethodOption(
+          _AccountAction(
             CupertinoIcons.doc,
             l10n.tokenListImport,
             () => _handleTokenListImport(context, ref),
             group: 2,
           ),
-          AddMethodOption(
+          _AccountAction(
             CupertinoIcons.doc,
             l10n.vaultImport,
             () => _handleVaultImport(context, ref),
             group: 2,
           ),
-          AddMethodOption(
+          _AccountAction(
             CupertinoIcons.doc,
             l10n.groupedImport,
             () => _handleGroupedImport(context, ref),
             group: 2,
           ),
-          AddMethodOption(
+          _AccountAction(
             CupertinoIcons.doc,
             l10n.uriBackupImport,
             () => _handleUriBackupImport(context, ref),
             group: 2,
           ),
-          AddMethodOption(
+          _AccountAction(
             CupertinoIcons.doc,
             l10n.freeOtpImport,
             () => _handleFreeOtpImport(context, ref),
             group: 2,
           ),
-          AddMethodOption(
+          _AccountAction(
             CupertinoIcons.doc,
             l10n.totpAuthImport,
             () => _handleTotpAuthImport(context, ref),
             group: 2,
           ),
-          AddMethodOption(
+          _AccountAction(
             CupertinoIcons.doc,
             l10n.winAuthImport,
             () => _handleWinAuthImport(context, ref),
             group: 2,
           ),
-          AddMethodOption(
+          _AccountAction(
             CupertinoIcons.doc,
             l10n.plusImport,
             () => _handleWinAuthImport(context, ref, accountsZip: true),
             group: 2,
           ),
-          AddMethodOption(
+          _AccountAction(
             CupertinoIcons.lock_open,
             l10n.kdbxImport,
             () => _handleKdbxImport(context, ref),
             group: 2,
           ),
-          AddMethodOption(
+          _AccountAction(
             CupertinoIcons.doc,
             l10n.lastPassImport,
             () => _handleLastPassImport(context, ref),
             group: 2,
           ),
-          AddMethodOption(
+          _AccountAction(
             CupertinoIcons.doc,
             l10n.twoFasImport,
             () => _handleTwoFasImport(context, ref),
             group: 2,
           ),
-          AddMethodOption(
+          _AccountAction(
             CupertinoIcons.doc,
             l10n.authproImport,
             () => _handleAuthproImport(context, ref),
@@ -243,18 +232,18 @@ class AddAccountScreen extends ConsumerWidget {
       AccountActionPage.exportFile => (
         l10n.exportFile,
         [
-          AddMethodOption(
+          _AccountAction(
             CupertinoIcons.arrow_down_doc,
             l10n.exportAppBackup,
             () => _handleBackup(context, ref),
           ),
-          AddMethodOption(
+          _AccountAction(
             CupertinoIcons.list_bullet,
             l10n.exportUriList,
             () => _handleUriExport(context, ref),
             group: 1,
           ),
-          AddMethodOption(
+          _AccountAction(
             CupertinoIcons.globe,
             l10n.exportHtml,
             () => _handleHtmlExport(context, ref),
@@ -263,25 +252,21 @@ class AddAccountScreen extends ConsumerWidget {
         ],
       ),
     };
-    return AppScaffold(
-      largeTitle: true,
-      appBar: CustomAppBar(
-        title: title,
-        leftIcon: root ? null : CupertinoIcons.back,
-      ),
-      body: SafeArea(
-        top: false,
-        child: Align(
-          alignment: Alignment.topCenter,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 720),
-            child: AppPageList(
-              children: [
-                for (final group in {
-                  for (final option in options) option.group,
-                }) ...[
-                  AppGlassGroup(
-                    header: Text(switch ((page, group)) {
+    final style = AppStyle.of(context);
+    final colors = style.colorScheme;
+    final sections = [
+      for (final group in {for (final option in options) option.group})
+        Padding(
+          padding: const EdgeInsets.only(bottom: 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 8),
+                child: Semantics(
+                  header: true,
+                  child: Text(
+                    switch ((page, group)) {
                       (AccountActionPage.add, 0) => l10n.addMethods,
                       (AccountActionPage.add, _) => l10n.settingsHelp,
                       (AccountActionPage.backupHub, 0) => l10n.appBackupGroup,
@@ -291,49 +276,108 @@ class AddAccountScreen extends ConsumerWidget {
                       (AccountActionPage.importFile, _) => l10n.otherSources,
                       (AccountActionPage.exportFile, 0) => l10n.appBackupGroup,
                       (AccountActionPage.exportFile, _) => l10n.plainExports,
-                    }),
-                    children: [
-                      for (final option in options.where(
-                        (item) => item.group == group,
-                      ))
-                        GlassListTile(
-                          leading: Icon(
-                            option.icon,
-                            color: AppStyle.of(context).colorScheme.primary,
-                          ),
-                          title: Text(option.label),
-                          titleStyle: AppStyle.of(context).textTheme.bodyLarge
-                              ?.copyWith(
-                                color: AppStyle.of(context)
-                                    .colorScheme
-                                    .onSurface,
-                              ),
-                          trailing: GlassListTile.chevron,
-                          onTap: busy ? null : option.onTap,
-                        ),
-                      if (page == AccountActionPage.backupHub && group == 1)
-                        AppSwitchTile(
-                          label: l10n.backupReminders,
-                          value:
-                              ref
-                                  .watch(settingsProvider)
-                                  .value?[backupRemindersKey] ??
-                              true,
-                          onChanged:
-                              ref.watch(settingsOperationsProvider).isLoading
-                              ? null
-                              : (value) => ref
-                                    .read(settingsOperationsProvider.notifier)
-                                    .update(backupRemindersKey, value),
-                        ),
-                    ],
+                    },
+                    style: style.textTheme.labelLarge?.copyWith(
+                      color: colors.onSurfaceVariant,
+                    ),
                   ),
-                  const SizedBox(height: 16),
-                ],
-              ],
-            ),
+                ),
+              ),
+              AppGlassCard(
+                padding: EdgeInsets.zero,
+                child: Column(
+                  children: [
+                    for (final (index, option)
+                        in options
+                            .where((option) => option.group == group)
+                            .indexed) ...[
+                      if (index > 0)
+                        const GlassDivider(indent: 16, endIndent: 16),
+                      GlassListTile(
+                        leading: SizedBox.square(
+                          dimension: group == 0 ? 42 : 32,
+                          child: DecoratedBox(
+                            decoration: ShapeDecoration(
+                              color: group == 0
+                                  ? colors.primary
+                                  : colors.surfaceContainer,
+                              shape: ContinuousRectangleBorder(
+                                borderRadius: BorderRadius.circular(
+                                  group == 0 ? 20 : 14,
+                                ),
+                              ),
+                            ),
+                            child: Icon(
+                              option.icon,
+                              size: group == 0 ? 22 : 17,
+                              color: group == 0
+                                  ? colors.onPrimary
+                                  : colors.onSurfaceVariant,
+                            ),
+                          ),
+                        ),
+                        title: Text(option.label),
+                        titleStyle: group == 0
+                            ? style.textTheme.titleMedium
+                            : style.textTheme.bodyLarge,
+                        trailing: GlassListTile.chevron,
+                        onTap: busy ? null : option.onTap,
+                      ),
+                    ],
+                    if (page == AccountActionPage.backupHub && group == 1) ...[
+                      const GlassDivider(indent: 16, endIndent: 16),
+                      AppSwitchTile(
+                        label: l10n.backupReminders,
+                        value:
+                            ref
+                                .watch(settingsProvider)
+                                .value?[backupRemindersKey] ??
+                            true,
+                        onChanged:
+                            ref.watch(settingsOperationsProvider).isLoading
+                            ? null
+                            : (value) => ref
+                                  .read(settingsOperationsProvider.notifier)
+                                  .update(backupRemindersKey, value),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ],
           ),
         ),
+    ];
+
+    return AppScaffold(
+      largeTitle: true,
+      appBar: CustomAppBar(
+        title: title,
+        leftIcon: root ? null : CupertinoIcons.back,
+      ),
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          final twoColumns =
+              constraints.maxWidth >= 720 &&
+              MediaQuery.textScalerOf(context).scale(16) <= 22;
+          if (!twoColumns) return AppPageList(children: sections);
+          return AppPageList(
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Column(
+                      children: sections.take(sections.length - 1).toList(),
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(child: sections.last),
+                ],
+              ),
+            ],
+          );
+        },
       ),
     );
   }
@@ -529,15 +573,12 @@ class AddAccountScreen extends ConsumerWidget {
     }
   }
 
-  Future<String?> _passwordDialog(
-    BuildContext context, {
-    required bool export,
-  }) async {
+  Future<String?> _passwordDialog(BuildContext context) async {
     final result =
         await showCupertinoDialog<({String password, bool useAppPassword})>(
           barrierDismissible: true,
           context: context,
-          builder: (_) => _BackupPasswordDialog(export: export),
+          builder: (_) => const _BackupPasswordDialog(export: false),
         );
     return result?.password;
   }
@@ -552,7 +593,7 @@ class AddAccountScreen extends ConsumerWidget {
       if (!context.mounted) return;
       String? password;
       if (Backup.isEncrypted(bytes)) {
-        password = await _passwordDialog(context, export: false);
+        password = await _passwordDialog(context);
         if (password == null || !context.mounted) return;
       }
       final document = password == null
@@ -662,7 +703,7 @@ class AddAccountScreen extends ConsumerWidget {
       if (bytes == null || !context.mounted) return;
       String? password;
       if (format != LegacyBackupFormat.plain) {
-        password = await _passwordDialog(context, export: false);
+        password = await _passwordDialog(context);
         if (password == null || !context.mounted) return;
       }
       final plaintext = format == LegacyBackupFormat.plain
@@ -722,7 +763,7 @@ class AddAccountScreen extends ConsumerWidget {
       if (bytes == null || !context.mounted) return;
       String? password;
       if (isUriBackupEncrypted(bytes)) {
-        password = await _passwordDialog(context, export: false);
+        password = await _passwordDialog(context);
         if (password == null || !context.mounted) return;
       }
       final plaintext = password == null
@@ -760,7 +801,7 @@ class AddAccountScreen extends ConsumerWidget {
       if (bytes == null || !context.mounted) return;
       String? password;
       if (isGroupedBackupEncrypted(bytes)) {
-        password = await _passwordDialog(context, export: false);
+        password = await _passwordDialog(context);
         if (password == null || !context.mounted) return;
       }
       final document = await _decryptWithProgress(
@@ -794,7 +835,7 @@ class AddAccountScreen extends ConsumerWidget {
           .read(backupOperationsProvider.notifier)
           .pickFile();
       if (bytes == null || !context.mounted) return;
-      final password = await _passwordDialog(context, export: false);
+      final password = await _passwordDialog(context);
       if (password == null || !context.mounted) return;
       final document = await _decryptWithProgress(
         context,
@@ -829,7 +870,7 @@ class AddAccountScreen extends ConsumerWidget {
           .read(backupOperationsProvider.notifier)
           .pickFile();
       if (bytes == null || !context.mounted) return;
-      final password = await _passwordDialog(context, export: false);
+      final password = await _passwordDialog(context);
       if (password == null || !context.mounted) return;
       final document = parseTotpAuthBackup(bytes, password);
       await _confirmImportedAccounts(
@@ -857,7 +898,7 @@ class AddAccountScreen extends ConsumerWidget {
           .read(backupOperationsProvider.notifier)
           .pickFile();
       if (bytes == null || !context.mounted) return;
-      final password = await _passwordDialog(context, export: false);
+      final password = await _passwordDialog(context);
       if (password == null || !context.mounted) return;
       final document = await _decryptWithProgress(
         context,
@@ -890,7 +931,7 @@ class AddAccountScreen extends ConsumerWidget {
       if (bytes == null || !context.mounted) return;
       String? password;
       if (isWinAuthZip(bytes) || accountsZip) {
-        password = await _passwordDialog(context, export: false);
+        password = await _passwordDialog(context);
         if (password == null || !context.mounted) return;
       }
       final document = password == null
@@ -963,7 +1004,7 @@ class AddAccountScreen extends ConsumerWidget {
       final encrypted = isTwoFasEncrypted(bytes);
       String? password;
       if (encrypted) {
-        password = await _passwordDialog(context, export: false);
+        password = await _passwordDialog(context);
         if (password == null || !context.mounted) return;
       }
       final document = password == null
@@ -1001,7 +1042,7 @@ class AddAccountScreen extends ConsumerWidget {
       final kind = authproEncryption(bytes);
       String? password;
       if (kind != AuthproEncryption.none) {
-        password = await _passwordDialog(context, export: false);
+        password = await _passwordDialog(context);
         if (password == null || !context.mounted) return;
       }
       final document = await _decryptWithProgress(context, () async {
@@ -1117,12 +1158,19 @@ class AddAccountScreen extends ConsumerWidget {
       builder: (_) => PopScope(
         canPop: false,
         child: AppDialog(
-          content: Row(
-            children: [
-              const GlassProgressIndicator.circular(),
-              const SizedBox(width: 16),
-              Expanded(child: Text(message ?? l10n.backupDecrypting)),
-            ],
+          content: Semantics(
+            liveRegion: true,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const GlassProgressIndicator.circular(),
+                const SizedBox(height: 16),
+                Text(
+                  message ?? l10n.backupDecrypting,
+                  textAlign: TextAlign.center,
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -1146,7 +1194,7 @@ class AddAccountScreen extends ConsumerWidget {
       var bytes = await ref.read(backupOperationsProvider.notifier).pickFile();
       if (bytes == null || !context.mounted) return;
       if (encrypted) {
-        final password = await _passwordDialog(context, export: false);
+        final password = await _passwordDialog(context);
         if (password == null || !context.mounted) return;
         bytes = await _decryptWithProgress(
           context,
@@ -1304,53 +1352,112 @@ class _BackupPasswordDialog extends HookWidget {
     final useAppPassword = useState(false);
     useListenable(password);
     useListenable(confirmation);
-    final mismatch =
-        export && !useAppPassword.value && password.text != confirmation.text;
+    final requiresConfirmation = export && !useAppPassword.value;
+    final mismatch = requiresConfirmation && password.text != confirmation.text;
+    final style = AppStyle.of(context);
+    final passwordLabel = useAppPassword.value
+        ? l10n.passwordCurrent
+        : export
+        ? l10n.backupPasswordHint
+        : l10n.backupPasswordRequired;
+
+    Widget passwordField({
+      required String label,
+      required TextEditingController controller,
+      required TextInputAction inputAction,
+      bool showVisibilityAction = false,
+      String? error,
+    }) => AppTextField(
+      key: ValueKey(label),
+      label: label,
+      controller: controller,
+      errorText: error,
+      sensitive: true,
+      obscureText: obscured.value,
+      suffixIcon: showVisibilityAction
+          ? Icon(obscured.value ? CupertinoIcons.eye_slash : CupertinoIcons.eye)
+          : null,
+      onSuffixTap: showVisibilityAction
+          ? () => obscured.value = !obscured.value
+          : null,
+      suffixTooltip: obscured.value ? l10n.revealPassword : l10n.hidePassword,
+      textInputAction: inputAction,
+      onSubmitted: (_) {
+        if (inputAction == TextInputAction.next) {
+          FocusScope.of(context).nextFocus();
+        } else {
+          FocusScope.of(context).unfocus();
+        }
+      },
+    );
+
     return AppDialog(
       title: l10n.backupPasswordTitle,
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (canUseAppPassword)
-              AppSwitchTile(
-                label: l10n.backupUseAppPassword,
-                subtitle: Text(l10n.backupUseAppPasswordHint),
-                value: useAppPassword.value,
-                onChanged: (value) {
-                  useAppPassword.value = value;
-                  password.clear();
-                  confirmation.clear();
-                },
+            if (canUseAppPassword) ...[
+              AppGlassGroup(
+                children: [
+                  AppSwitchTile(
+                    label: l10n.backupUseAppPassword,
+                    subtitle: Text(l10n.backupUseAppPasswordHint),
+                    value: useAppPassword.value,
+                    onChanged: (value) {
+                      useAppPassword.value = value;
+                      obscured.value = true;
+                      password.clear();
+                      confirmation.clear();
+                    },
+                  ),
+                ],
               ),
-            AppTextField(
+              const SizedBox(height: 16),
+            ],
+            passwordField(
+              label: passwordLabel,
               controller: password,
-              obscureText: obscured.value,
-              label: useAppPassword.value
-                  ? l10n.passwordCurrent
-                  : export
-                  ? l10n.backupPasswordHint
-                  : l10n.backupPasswordRequired,
-              suffixIcon: Icon(
-                obscured.value ? CupertinoIcons.eye_slash : CupertinoIcons.eye,
-              ),
-              onSuffixTap: () => obscured.value = !obscured.value,
-              suffixTooltip: obscured.value
-                  ? l10n.revealPassword
-                  : l10n.hidePassword,
-              sensitive: true,
+              showVisibilityAction: true,
+              inputAction: requiresConfirmation
+                  ? TextInputAction.next
+                  : TextInputAction.done,
             ),
-            if (export && !useAppPassword.value)
-              AppTextField(
-                controller: confirmation,
-                obscureText: obscured.value,
+            if (requiresConfirmation) ...[
+              const SizedBox(height: 16),
+              passwordField(
                 label: l10n.backupPasswordConfirm,
-                errorText: mismatch ? l10n.backupPasswordMismatch : null,
-                sensitive: true,
-                textInputAction: TextInputAction.done,
+                controller: confirmation,
+                inputAction: TextInputAction.done,
+                error: mismatch ? l10n.backupPasswordMismatch : null,
               ),
-            if (export && !useAppPassword.value && password.text.isEmpty)
-              Text(l10n.backupPlainWarning),
+              if (password.text.isEmpty) ...[
+                const SizedBox(height: 16),
+                Semantics(
+                  liveRegion: true,
+                  child: AppGlassCard(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(
+                          CupertinoIcons.exclamationmark_triangle,
+                          color: style.colorScheme.error,
+                          size: 20,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            l10n.backupPlainWarning,
+                            style: style.textTheme.bodyMedium,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ],
           ],
         ),
       ),
@@ -1360,6 +1467,7 @@ class _BackupPasswordDialog extends HookWidget {
           label: l10n.cancel,
         ),
         GlassDialogAction(
+          isPrimary: true,
           onPressed:
               mismatch ||
                   ((!export || useAppPassword.value) && password.text.isEmpty)

@@ -27,25 +27,28 @@ Future<Set<int>?> _choose(
             : SizedBox(
                 width: 360,
                 height: 300,
-                child: ListView(
-                  children: [
-                    for (final option in options.entries)
-                      GlassListTile(
-                        title: Text(option.value),
-                        leading: Icon(
-                          selected.contains(option.key)
-                              ? CupertinoIcons.check_mark_circled
-                              : CupertinoIcons.circle,
+                child: AppGlassCard(
+                  padding: EdgeInsets.zero,
+                  child: ListView(
+                    children: [
+                      for (final option in options.entries)
+                        GlassListTile(
+                          title: Text(option.value),
+                          leading: Icon(
+                            selected.contains(option.key)
+                                ? CupertinoIcons.check_mark_circled
+                                : CupertinoIcons.circle,
+                          ),
+                          onTap: () => setState(() {
+                            if (!selected.contains(option.key)) {
+                              selected.add(option.key);
+                            } else {
+                              selected.remove(option.key);
+                            }
+                          }),
                         ),
-                        onTap: () => setState(() {
-                          if (!selected.contains(option.key)) {
-                            selected.add(option.key);
-                          } else {
-                            selected.remove(option.key);
-                          }
-                        }),
-                      ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
         actions: [
@@ -56,6 +59,7 @@ Future<Set<int>?> _choose(
           GlassDialogAction(
             onPressed: () => Navigator.pop(dialogContext, selected),
             label: l10n.ok,
+            isPrimary: true,
           ),
         ],
       ),

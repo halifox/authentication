@@ -45,19 +45,32 @@ class ActionResultSheet extends StatelessWidget {
           ),
           child: GlassSheet(
             quality: appGlassQuality,
-            padding: const EdgeInsets.fromLTRB(24, 16, 24, 8),
+            padding: const EdgeInsets.fromLTRB(24, 20, 24, 16),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Icon(
-                  state == 1
-                      ? CupertinoIcons.check_mark_circled
-                      : CupertinoIcons.exclamationmark_circle,
-                  size: 64,
-                  color: state == 1
-                      ? theme.colorScheme.primary
-                      : theme.colorScheme.error,
+                Align(
+                  child: DecoratedBox(
+                    decoration: ShapeDecoration(
+                      color: state == 1
+                          ? theme.colorScheme.primaryContainer
+                          : theme.colorScheme.errorContainer,
+                      shape: const CircleBorder(),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: Icon(
+                        state == 1
+                            ? CupertinoIcons.check_mark
+                            : CupertinoIcons.exclamationmark,
+                        size: 28,
+                        color: state == 1
+                            ? theme.colorScheme.primary
+                            : theme.colorScheme.error,
+                      ),
+                    ),
+                  ),
                 ),
                 const SizedBox(height: 16),
                 Semantics(

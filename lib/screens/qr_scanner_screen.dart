@@ -1,9 +1,12 @@
+import 'dart:math' as math;
+
 import 'package:authentication/l10n/generated/app_localizations.dart';
 import 'package:authentication/widgets/app_scaffold.dart';
 import 'package:authentication/widgets/app_style.dart';
 import 'package:authentication/widgets/custom_app_bar.dart';
 import 'package:authentication/widgets/glass_inputs.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
 class QrScannerScreen extends StatefulWidget {
@@ -69,62 +72,106 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
             }
           },
         ),
-        body: Stack(
-          fit: StackFit.expand,
-          children: [
-            MobileScanner(
-              controller: controller,
-              errorBuilder: (_, _) => Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Text(
-                    l10n.scannerUnavailable,
-                    textAlign: TextAlign.center,
+        body: MobileScanner(
+          controller: controller,
+          placeholderBuilder: (context) => startupFailed
+              ? const _ScannerUnavailable()
+              : Center(
+                  child: GlassProgressIndicator.circular(
+                    size: 28,
+                    color: AppStyle.of(context).colorScheme.primary,
+                    semanticLabel: l10n.scanQRCode,
                   ),
                 ),
-              ),
-              onDetect: (capture) {
-                if (detected ||
-                    !mounted ||
-                    ModalRoute.of(context)?.isCurrent != true ||
-                    capture.barcodes.isEmpty) {
-                  return;
-                }
-                detected = true;
-                Navigator.pop(context, capture);
-              },
+          errorBuilder: (_, _) => const _ScannerUnavailable(),
+          overlayBuilder: (_, _) => const ExcludeSemantics(
+            child: IgnorePointer(
+              child: CustomPaint(painter: _ScannerGuide(), size: Size.infinite),
             ),
-            if (state.isRunning && !startupFailed)
-              IgnorePointer(
-                child: Center(
-                  child: FractionallySizedBox(
-                    widthFactor: .72,
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 320),
-                      child: AspectRatio(
-                        aspectRatio: 1,
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(32),
-                            border: Border.all(
-                              color: CupertinoColors.white,
-                              width: 3,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            if (startupFailed)
-              ColoredBox(
-                color: AppStyle.of(context).colorScheme.surface,
-                child: Center(child: Text(l10n.scannerUnavailable)),
-              ),
-          ],
+          ),
+          onDetect: (capture) {
+            if (detected ||
+                !mounted ||
+                ModalRoute.of(context)?.isCurrent != true ||
+                capture.barcodes.isEmpty) {
+              return;
+            }
+            detected = true;
+            Navigator.pop(context, capture);
+          },
         ),
       ),
     );
   }
+}
+
+class _ScannerUnavailable extends StatelessWidget {
+  const _ScannerUnavailable();
+
+  @override
+  Widget build(BuildContext context) {
+    final style = AppStyle.of(context);
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(24),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 360),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                CupertinoIcons.camera,
+                color: style.colorScheme.onSurfaceVariant,
+                size: 32,
+              ),
+              const SizedBox(height: 12),
+              Semantics(
+                liveRegion: true,
+                child: Text(
+                  AppLocalizations.of(context)!.scannerUnavailable,
+                  textAlign: TextAlign.center,
+                  style: style.textTheme.bodyLarge,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Frames the live image without adding a refractive layer over the camera.
+class _ScannerGuide extends CustomPainter {
+  const _ScannerGuide();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (size.shortestSide < 4) return;
+
+    final side = math.min(320.0, size.shortestSide * .72);
+    final frame = RRect.fromRectAndRadius(
+      Rect.fromCenter(
+        center: size.center(Offset.zero),
+        width: side,
+        height: side,
+      ),
+      Radius.circular(math.min(26, side / 6)),
+    );
+    final shade = Path()
+      ..fillType = PathFillType.evenOdd
+      ..addRect(Offset.zero & size)
+      ..addRRect(frame);
+    canvas.drawPath(shade, Paint()..color = const Color(0x66000000));
+    canvas.drawRRect(
+      frame,
+      Paint()
+        ..color = CupertinoColors.white
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_ScannerGuide oldDelegate) => false;
 }

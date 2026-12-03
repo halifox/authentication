@@ -18,6 +18,8 @@ class AccountIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final foreground = color ?? AppStyle.of(context).colorScheme.onPrimary;
+    final fallback = Icon(CupertinoIcons.photo, size: size, color: foreground);
     if (isCustomIcon(icon)) {
       try {
         final svg = icon.startsWith(customSvgPrefix);
@@ -33,28 +35,25 @@ class AccountIcon extends StatelessWidget {
             height: size,
           );
         }
-        return ClipRRect(
-          borderRadius: BorderRadius.circular(8),
+        return ClipRSuperellipse(
+          borderRadius: BorderRadius.circular(size / 4),
           child: Image.memory(
             bytes,
             width: size,
             height: size,
             fit: BoxFit.cover,
-            errorBuilder: (_, _, _) => const Icon(CupertinoIcons.photo),
+            errorBuilder: (_, _, _) => fallback,
           ),
         );
       } catch (_) {
-        return const Icon(CupertinoIcons.photo);
+        return fallback;
       }
     }
     return SvgPicture.asset(
       icon,
       width: size,
       height: size,
-      colorFilter: ColorFilter.mode(
-        color ?? AppStyle.of(context).colorScheme.onPrimary,
-        BlendMode.srcIn,
-      ),
+      colorFilter: ColorFilter.mode(foreground, BlendMode.srcIn),
     );
   }
 }

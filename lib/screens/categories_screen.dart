@@ -3,6 +3,7 @@ import 'package:authentication/otp/category.dart';
 import 'package:authentication/otp/category_provider.dart';
 import 'package:authentication/otp/otp_provider.dart';
 import 'package:authentication/widgets/app_scaffold.dart';
+import 'package:authentication/widgets/app_style.dart';
 import 'package:authentication/widgets/category_selection.dart';
 import 'package:authentication/widgets/custom_app_bar.dart';
 import 'package:authentication/widgets/glass_inputs.dart';
@@ -19,8 +20,15 @@ class CategoriesScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final categories = ref.watch(categoriesProvider);
-    ref.watch(categoryMembershipsProvider);
+    final memberships = ref.watch(categoryMembershipsProvider);
     ref.watch(authEntryListProvider);
+    final style = AppStyle.of(context);
+    final counts = <int, int>{};
+    for (final assigned in memberships.value?.values ?? const <Set<int>>[]) {
+      for (final id in assigned) {
+        counts.update(id, (count) => count + 1, ifAbsent: () => 1);
+      }
+    }
     final busy = ref.watch(categoryOperationsProvider).isLoading;
     Future<void> execute(Future<void> Function() action) async {
       try {
@@ -48,6 +56,56 @@ class CategoriesScreen extends ConsumerWidget {
       );
     }
 
+    Future<void> delete(AccountCategory category) async {
+      final confirmed = await showCupertinoDialog<bool>(
+        barrierDismissible: true,
+        context: context,
+        builder: (dialogContext) => AppDialog(
+          title: l10n.categoryDelete,
+          content: Text(l10n.categoryDeleteWarning),
+          actions: [
+            GlassDialogAction(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              label: l10n.cancel,
+            ),
+            GlassDialogAction(
+              onPressed: () => Navigator.pop(dialogContext, true),
+              label: l10n.ok,
+              isDestructive: true,
+            ),
+          ],
+        ),
+      );
+      if (confirmed == true && context.mounted) {
+        await execute(
+          () =>
+              ref.read(categoryOperationsProvider.notifier).delete(category.id),
+        );
+      }
+    }
+
+    Widget feedback(IconData icon, String message, Widget action) =>
+        SliverToBoxAdapter(
+          child: AppGlassCard(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 16),
+              child: Column(
+                children: [
+                  Icon(icon, size: 30, color: style.colorScheme.primary),
+                  const SizedBox(height: 12),
+                  Text(
+                    message,
+                    style: style.textTheme.titleMedium,
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 16),
+                  action,
+                ],
+              ),
+            ),
+          ),
+        );
+
     return AppScaffold(
       largeTitle: true,
       appBar: CustomAppBar(
@@ -57,21 +115,30 @@ class CategoriesScreen extends ConsumerWidget {
         rightOnPressed: busy ? null : (_) => edit(),
       ),
       body: AppPageScrollView(
+        maxWidth: 640,
         slivers: [
           categories.when(
             loading: () => const SliverFillRemaining(
               hasScrollBody: false,
               child: Center(child: GlassProgressIndicator.circular()),
             ),
-            error: (_, _) => SliverFillRemaining(
-              hasScrollBody: false,
-              child: Center(child: Text(l10n.categoryLoadFailed)),
+            error: (_, _) => feedback(
+              CupertinoIcons.exclamationmark_circle,
+              l10n.categoryLoadFailed,
+              AppButton(
+                onPressed: () => ref.invalidate(categoriesProvider),
+                child: Text(l10n.screenProtectionRetry),
+              ),
             ),
             data: (items) {
               if (items.isEmpty) {
-                return SliverFillRemaining(
-                  hasScrollBody: false,
-                  child: Center(child: Text(l10n.categoryEmpty)),
+                return feedback(
+                  CupertinoIcons.folder,
+                  l10n.categoryEmpty,
+                  AppButton(
+                    onPressed: busy ? null : () => edit(),
+                    child: Text(l10n.categoryCreate),
+                  ),
                 );
               }
               return SliverReorderableList(
@@ -93,28 +160,48 @@ class CategoriesScreen extends ConsumerWidget {
                     padding: const EdgeInsets.only(bottom: 16),
                     child: AppGlassCard(
                       padding: EdgeInsets.zero,
-                      child: GlassListTile(
-                        leading: const Icon(CupertinoIcons.folder),
-                        title: Text(
-                          category.name,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        subtitle: category.isDefault
-                            ? Text(l10n.categoryDefault)
-                            : null,
-                        trailing: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            AppMenuButton<int>(
-                              icon: CupertinoIcons.ellipsis,
-                              tooltip: l10n.categoryActions,
-                              onSelected: busy
-                                  ? null
-                                  : (action) async {
-                                      if (action == 0) {
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: GlassListTile(
+                              leading: Icon(
+                                category.isDefault
+                                    ? CupertinoIcons.folder_fill
+                                    : CupertinoIcons.folder,
+                                color: style.colorScheme.primary,
+                              ),
+                              title: Text(category.name),
+                              titleStyle: style.textTheme.titleMedium,
+                              subtitle:
+                                  category.isDefault || memberships.hasValue
+                                  ? Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        if (category.isDefault)
+                                          Text(l10n.categoryDefault),
+                                        if (memberships.hasValue)
+                                          Text(
+                                            l10n.searchAccountCount(
+                                              counts[category.id] ?? 0,
+                                            ),
+                                          ),
+                                      ],
+                                    )
+                                  : null,
+                            ),
+                          ),
+                          AppMenuButton<int>(
+                            inContent: true,
+                            icon: CupertinoIcons.ellipsis,
+                            tooltip: l10n.categoryActions,
+                            onSelected: busy
+                                ? null
+                                : (action) async {
+                                    switch (action) {
+                                      case 0:
                                         await edit(category);
-                                      } else if (action == 1) {
+                                      case 1:
                                         await execute(
                                           () => ref
                                               .read(
@@ -127,79 +214,42 @@ class CategoriesScreen extends ConsumerWidget {
                                                     : category.id,
                                               ),
                                         );
-                                      } else if (action == 3) {
+                                      case 2:
+                                        await delete(category);
+                                      case 3:
                                         await assignCategoryAccounts(
                                           context,
                                           ref,
                                           category,
                                         );
-                                      } else {
-                                        final confirmed =
-                                            await showCupertinoDialog<bool>(
-                                              barrierDismissible: true,
-                                              context: context,
-                                              builder: (dialogContext) =>
-                                                  AppDialog(
-                                                    title: l10n.categoryDelete,
-                                                    content: Text(
-                                                      l10n.categoryDeleteWarning,
-                                                    ),
-                                                    actions: [
-                                                      GlassDialogAction(
-                                                        onPressed: () =>
-                                                            Navigator.pop(
-                                                              dialogContext,
-                                                              false,
-                                                            ),
-                                                        label: l10n.cancel,
-                                                      ),
-                                                      GlassDialogAction(
-                                                        onPressed: () =>
-                                                            Navigator.pop(
-                                                              dialogContext,
-                                                              true,
-                                                            ),
-                                                        label: l10n.ok,
-                                                      ),
-                                                    ],
-                                                  ),
-                                            );
-                                        if (confirmed == true &&
-                                            context.mounted) {
-                                          await execute(
-                                            () => ref
-                                                .read(
-                                                  categoryOperationsProvider
-                                                      .notifier,
-                                                )
-                                                .delete(category.id),
-                                          );
-                                        }
-                                      }
-                                    },
-                              options: {
-                                0: l10n.categoryRename,
-                                1: category.isDefault
-                                    ? l10n.categoryClearDefault
-                                    : l10n.categorySetDefault,
-                                2: l10n.categoryDelete,
-                                3: l10n.assignAccounts,
-                              },
-                            ),
-                            ReorderableDragStartListener(
-                              index: index,
-                              enabled: !busy,
-                              child: AppTooltip(
-                                message: l10n.dragToReorder,
-                                child: const SizedBox(
-                                  width: 48,
-                                  height: 64,
-                                  child: Icon(CupertinoIcons.line_horizontal_3),
+                                    }
+                                  },
+                            options: {
+                              0: l10n.categoryRename,
+                              1: category.isDefault
+                                  ? l10n.categoryClearDefault
+                                  : l10n.categorySetDefault,
+                              3: l10n.assignAccounts,
+                              2: l10n.categoryDelete,
+                            },
+                          ),
+                          ReorderableDragStartListener(
+                            index: index,
+                            enabled: !busy,
+                            child: AppTooltip(
+                              message: l10n.dragToReorder,
+                              child: SizedBox(
+                                width: 48,
+                                height: 48,
+                                child: Icon(
+                                  CupertinoIcons.line_horizontal_3,
+                                  color: style.colorScheme.onSurfaceVariant,
+                                  size: 18,
                                 ),
                               ),
                             ),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
                     ),
                   );
@@ -238,6 +288,7 @@ class _CategoryNameDialog extends HookWidget {
         GlassDialogAction(
           onPressed: () => Navigator.pop(context, controller.text),
           label: l10n.ok,
+          isPrimary: true,
         ),
       ],
     );

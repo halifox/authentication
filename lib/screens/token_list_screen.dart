@@ -48,7 +48,7 @@ class TokenListScreen extends HookConsumerWidget {
         ref.watch(settingsProvider).value?[backupRemindersKey] ?? true;
     final categoryList = categories.value ?? [];
     final selectedCategory =
-        categoryFilter.value <= 0 ||
+        categoryFilter.value == 0 ||
             categoryList.any((c) => c.id == categoryFilter.value)
         ? categoryFilter.value
         : -1;
@@ -69,6 +69,47 @@ class TokenListScreen extends HookConsumerWidget {
       }
     });
 
+    final style = AppStyle.of(context);
+    final categoryOptions = {
+      -1: l10n.allCategories,
+      0: l10n.uncategorized,
+      for (final category in categoryList) category.id: category.name,
+    };
+
+    Widget feedback(IconData icon, String message, {VoidCallback? retry}) =>
+        SliverFillRemaining(
+          hasScrollBody: false,
+          child: Center(
+            child: AppGlassCard(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 8,
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(icon, color: style.colorScheme.primary, size: 28),
+                    const SizedBox(height: 12),
+                    Text(
+                      message,
+                      style: style.textTheme.titleMedium,
+                      textAlign: TextAlign.center,
+                    ),
+                    if (retry != null) ...[
+                      const SizedBox(height: 12),
+                      AppButton(
+                        onPressed: retry,
+                        child: Text(l10n.screenProtectionRetry),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+
     return AppScaffold(
       largeTitle: true,
       appBar: CustomAppBar(
@@ -84,61 +125,89 @@ class TokenListScreen extends HookConsumerWidget {
         slivers: [
           SliverToBoxAdapter(
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (autoBackupFailed)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 16),
-                    child: GlassContainer.card(
-                      surfaceStyle: GlassSurfaceStyle.solid,
-                      color: AppStyle.of(context).colorScheme.errorContainer,
-                      child: GlassListTile(
-                        title: Text(
-                          autoBackupStatus ==
-                                  AutomaticBackupStatus.configurationFailed
-                              ? l10n.autoBackupConfigFailed
-                              : l10n.autoBackupFailed,
+                if (autoBackupFailed || (backupReminders && backupNeeded)) ...[
+                  AppGlassGroup(
+                    children: [
+                      if (autoBackupFailed)
+                        GlassListTile(
+                          leading: Icon(
+                            CupertinoIcons.exclamationmark_circle,
+                            color: style.colorScheme.error,
+                          ),
+                          title: Text(
+                            autoBackupStatus ==
+                                    AutomaticBackupStatus.configurationFailed
+                                ? l10n.autoBackupConfigFailed
+                                : l10n.autoBackupFailed,
+                          ),
+                          trailing: GlassListTile.chevron,
+                          onTap: () => Navigator.pushNamed(
+                            context,
+                            AppRoutes.automaticBackup,
+                          ),
                         ),
-                        trailing: const Icon(CupertinoIcons.chevron_right),
-                        onTap: () => Navigator.pushNamed(
-                          context,
-                          AppRoutes.automaticBackup,
+                      if (backupReminders && backupNeeded)
+                        GlassListTile(
+                          leading: Icon(
+                            CupertinoIcons.arrow_down_doc,
+                            color: style.colorScheme.primary,
+                          ),
+                          title: Text(l10n.backupReminderMessage),
+                          trailing: GlassListTile.chevron,
+                          onTap: () => Navigator.pushNamed(
+                            context,
+                            AppRoutes.exportFile,
+                          ),
                         ),
-                      ),
-                    ),
-                  ),
-                if (backupReminders && backupNeeded)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 16),
-                    child: AppGlassCard(
-                      padding: EdgeInsets.zero,
-                      child: GlassListTile(
-                        title: Text(l10n.backupReminderMessage),
-                        trailing: const Icon(CupertinoIcons.chevron_right),
-                        onTap: () =>
-                            Navigator.pushNamed(context, AppRoutes.exportFile),
-                      ),
-                    ),
-                  ),
-                if (searchQuery?.isNotEmpty ?? false) ...[
-                  Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: GlassChip(
-                      label: searchQuery!,
-                      surfaceStyle: GlassSurfaceStyle.solid,
-                    ),
+                    ],
                   ),
                   const SizedBox(height: 16),
+                ],
+                if (query.isNotEmpty) ...[
+                  AppGlassCard(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 12,
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(
+                          CupertinoIcons.search,
+                          size: 16,
+                          color: style.colorScheme.onSurfaceVariant,
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            query,
+                            style: style.textTheme.bodyLarge,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 12),
                 ],
                 Row(
                   children: [
                     Expanded(
                       child: Text(
-                        l10n.allCategories,
-                        style: AppStyle.of(context).textTheme.labelLarge,
-                        maxLines: 1,
+                        categoryOptions[selectedCategory]!,
+                        style: style.textTheme.titleMedium,
+                        maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
+                    if (selectedCategory != -1)
+                      AppBarIconButton(
+                        tooltip: l10n.allCategories,
+                        icon: CupertinoIcons.xmark,
+                        onPressed: () => categoryFilter.value = -1,
+                      ),
                     AppMenuButton<int>(
                       tooltip: l10n.categoryFilter,
                       icon: selectedCategory == -1
@@ -147,12 +216,7 @@ class TokenListScreen extends HookConsumerWidget {
                                 .line_horizontal_3_decrease_circle_fill,
                       value: selectedCategory,
                       onSelected: (value) => categoryFilter.value = value,
-                      options: {
-                        -1: l10n.allCategories,
-                        0: l10n.uncategorized,
-                        for (final category in categoryList)
-                          category.id: category.name,
-                      },
+                      options: categoryOptions,
                     ),
                     const SizedBox(width: 8),
                     AppMenuButton<int>(
@@ -172,59 +236,52 @@ class TokenListScreen extends HookConsumerWidget {
                         4: l10n.sortCopiesDescending,
                       },
                     ),
-                    if (sortMode == 0)
-                      Padding(
-                        padding: const EdgeInsets.only(left: 8),
-                        child: AppBarIconButton(
-                          tooltip: sortLocked
-                              ? l10n.unlockSorting
-                              : l10n.lockSorting,
-                          icon: sortLocked
-                              ? CupertinoIcons.lock
-                              : CupertinoIcons.lock_open,
-                          onPressed: busy
-                              ? null
-                              : () => ref
-                                    .read(settingsOperationsProvider.notifier)
-                                    .update(sortLockedKey, !sortLocked),
-                        ),
+                    if (sortMode == 0) ...[
+                      const SizedBox(width: 8),
+                      AppBarIconButton(
+                        tooltip: sortLocked
+                            ? l10n.unlockSorting
+                            : l10n.lockSorting,
+                        icon: sortLocked
+                            ? CupertinoIcons.lock
+                            : CupertinoIcons.lock_open,
+                        onPressed: busy
+                            ? null
+                            : () => ref
+                                  .read(settingsOperationsProvider.notifier)
+                                  .update(sortLockedKey, !sortLocked),
                       ),
+                    ],
                   ],
                 ),
-                const SizedBox(height: 16),
-                if (selectedCategory != -1)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: GlassChip(
-                      surfaceStyle: GlassSurfaceStyle.solid,
-                      label: selectedCategory == 0
-                          ? l10n.uncategorized
-                          : categoryList
-                                .firstWhere((c) => c.id == selectedCategory)
-                                .name,
-                      onDeleted: () => categoryFilter.value = -1,
-                    ),
-                  ),
                 if (sortMode == 0 &&
                     !sortLocked &&
                     (query.trim().isNotEmpty || selectedCategory != -1))
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    padding: const EdgeInsets.only(top: 8),
                     child: Text(
                       selectedCategory == -1
                           ? l10n.clearSearchToReorder
                           : l10n.clearFilterToReorder,
+                      style: style.textTheme.bodyMedium?.copyWith(
+                        color: style.colorScheme.onSurfaceVariant,
+                      ),
                     ),
                   ),
+                const SizedBox(height: 16),
               ],
             ),
           ),
           authListAsync.when(
             data: (data) {
               if (categories.hasError || memberships.hasError) {
-                return SliverFillRemaining(
-                  hasScrollBody: false,
-                  child: Center(child: Text(l10n.categoryLoadFailed)),
+                return feedback(
+                  CupertinoIcons.exclamationmark_circle,
+                  l10n.categoryLoadFailed,
+                  retry: () {
+                    ref.invalidate(categoriesProvider);
+                    ref.invalidate(categoryMembershipsProvider);
+                  },
                 );
               }
               if (categories.isLoading || memberships.isLoading) {
@@ -234,10 +291,7 @@ class TokenListScreen extends HookConsumerWidget {
                 );
               }
               if (data.isEmpty) {
-                return SliverFillRemaining(
-                  hasScrollBody: false,
-                  child: Center(child: Text(l10n.noData)),
-                );
+                return feedback(CupertinoIcons.square_grid_2x2, l10n.noData);
               }
               final search = query.trim().toLowerCase();
               final filtered = sortAccounts(data, sortMode).where((entry) {
@@ -253,10 +307,7 @@ class TokenListScreen extends HookConsumerWidget {
                 return matchesSearch && matchesCategory;
               }).toList();
               if (filtered.isEmpty) {
-                return SliverFillRemaining(
-                  hasScrollBody: false,
-                  child: Center(child: Text(l10n.noSearchResults)),
-                );
+                return feedback(CupertinoIcons.search, l10n.noSearchResults);
               }
               if (sortMode == 0 &&
                   !sortLocked &&
@@ -337,21 +388,10 @@ class TokenListScreen extends HookConsumerWidget {
               hasScrollBody: false,
               child: Center(child: GlassProgressIndicator.circular()),
             ),
-            error: (_, _) => SliverFillRemaining(
-              hasScrollBody: false,
-              child: Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(l10n.accountLoadFailed),
-                    const SizedBox(height: 16),
-                    AppButton(
-                      onPressed: () => ref.invalidate(authEntryListProvider),
-                      child: Text(l10n.screenProtectionRetry),
-                    ),
-                  ],
-                ),
-              ),
+            error: (_, _) => feedback(
+              CupertinoIcons.exclamationmark_circle,
+              l10n.accountLoadFailed,
+              retry: () => ref.invalidate(authEntryListProvider),
             ),
           ),
         ],

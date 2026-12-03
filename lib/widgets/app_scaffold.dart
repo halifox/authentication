@@ -1,8 +1,8 @@
 import 'dart:math' as math;
+import 'dart:ui' show DisplayFeatureType;
 
 import 'package:authentication/widgets/app_style.dart';
 import 'package:authentication/widgets/custom_app_bar.dart';
-import 'package:authentication/widgets/glass_quality.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
@@ -25,34 +25,35 @@ class AppScaffold extends HookWidget {
     final controller = useMemoized(GlassLargeTitleController.new);
     useEffect(() => controller.dispose, [controller]);
     final colors = AppStyle.of(context).colorScheme;
-    return _PageScope(
+    final page = _PageScope(
       title: appBar.title,
       controller: largeTitle ? controller : null,
-      child: CupertinoTheme(
-        data: CupertinoThemeData(
-          brightness: colors.brightness,
-          primaryColor: colors.primary,
-          scaffoldBackgroundColor: colors.surface,
+      child: GlassScaffold(
+        statusBarStyle: GlassStatusBarStyle.auto,
+        backgroundColor: colors.surface,
+        extendBody: largeTitle,
+        edgeFade: largeTitle,
+        appBar: appBar.buildBar(
+          context,
+          titleController: largeTitle ? controller : null,
         ),
-        child: GlassTheme(
-          data: GlassThemeData.simple(quality: appGlassQuality),
-          child: GlassScaffold(
-            statusBarStyle: GlassStatusBarStyle.auto,
-            backgroundColor: colors.surface,
-            extendBody: largeTitle,
-            edgeFade: largeTitle,
-            appBar: appBar.buildBar(
-              context,
-              titleController: largeTitle ? controller : null,
-            ),
-            body: DefaultTextStyle(
-              style: AppStyle.of(context).textTheme.bodyLarge!
-                  .copyWith(color: colors.onSurface),
-              child: SafeArea(top: false, child: body),
-            ),
-          ),
+        body: DefaultTextStyle(
+          style: AppStyle.of(context).textTheme.bodyLarge!
+              .copyWith(color: colors.onSurface),
+          child: SafeArea(top: false, child: body),
         ),
       ),
+    );
+    final screen = MediaQuery.of(context);
+    if (!screen.displayFeatures.any(
+      (feature) =>
+          feature.type == DisplayFeatureType.hinge && !feature.bounds.isEmpty,
+    )) {
+      return page;
+    }
+    return DisplayFeatureSubScreen(
+      anchorPoint: Offset(screen.size.width / 2, screen.size.height / 2),
+      child: GlassNavigationShell(enabled: false, child: page),
     );
   }
 }
@@ -100,7 +101,7 @@ class AppPageScrollView extends StatelessWidget {
               SliverPersistentHeader(
                 pinned: true,
                 delegate: _NavigationClearance(
-                  MediaQuery.paddingOf(context).top + 56,
+                  MediaQuery.paddingOf(context).top + appToolbarHeight,
                 ),
               ),
             if (page.controller != null)
@@ -108,7 +109,7 @@ class AppPageScrollView extends StatelessWidget {
                 text: page.title,
                 controller: page.controller!,
                 color: AppStyle.of(context).colorScheme.onSurface,
-                padding: EdgeInsets.fromLTRB(inset + 8, 8, inset + 8, 20),
+                padding: EdgeInsets.fromLTRB(inset, 8, inset, 24),
               ),
             SliverPadding(
               padding: EdgeInsets.fromLTRB(inset, 0, inset, 32),

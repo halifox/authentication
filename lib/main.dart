@@ -39,7 +39,11 @@ Future<void> main() async {
     // The shader-free renderer keeps the interface usable on unsupported devices.
   }
   runApp(
-    LiquidGlassWidgets.wrap(adaptiveQuality: true, child: const AppBootstrap()),
+    LiquidGlassWidgets.wrap(
+      theme: GlassThemeData.simple(quality: appGlassQuality),
+      adaptiveQuality: true,
+      child: const AppBootstrap(),
+    ),
   );
 }
 
@@ -72,7 +76,6 @@ class _AppBootstrapState extends State<AppBootstrap>
   bool busy = true;
   bool failed = false;
   bool unavailable = false;
-  bool obscured = true;
   bool handedOff = false;
   bool sessionLocked = false;
   bool covered = false;
@@ -360,8 +363,23 @@ class _AppBootstrapState extends State<AppBootstrap>
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
+                          if (unavailable || locked || sessionLocked) ...[
+                            Icon(
+                              unavailable
+                                  ? CupertinoIcons.exclamationmark_shield
+                                  : CupertinoIcons.lock_shield,
+                              size: 34,
+                              color: unavailable
+                                  ? colors.error
+                                  : colors.primary,
+                            ),
+                            const SizedBox(height: 16),
+                          ],
                           if (unavailable) ...[
-                            Text(l10n.unlockUnavailable),
+                            Text(
+                              l10n.unlockUnavailable,
+                              textAlign: TextAlign.center,
+                            ),
                             const SizedBox(height: 16),
                             AppButton(
                               onPressed: () {
@@ -380,7 +398,6 @@ class _AppBootstrapState extends State<AppBootstrap>
                           ] else if (locked || sessionLocked) ...[
                             AppTextField(
                               controller: password,
-                              obscureText: obscured,
                               enabled: !busy,
                               onSubmitted: (value) {
                                 if (!busy && value.isNotEmpty) {
@@ -393,17 +410,8 @@ class _AppBootstrapState extends State<AppBootstrap>
                               },
                               label: l10n.unlockPassword,
                               errorText: failed ? l10n.unlockInvalid : null,
-                              suffixIcon: Icon(
-                                obscured
-                                    ? CupertinoIcons.eye_slash
-                                    : CupertinoIcons.eye,
-                              ),
-                              onSuffixTap: () =>
-                                  setState(() => obscured = !obscured),
-                              suffixTooltip: obscured
-                                  ? l10n.revealPassword
-                                  : l10n.hidePassword,
                               sensitive: true,
+                              nativePassword: true,
                               textInputAction: TextInputAction.go,
                             ),
                             const SizedBox(height: 16),

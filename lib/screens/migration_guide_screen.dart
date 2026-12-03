@@ -15,39 +15,48 @@ class AboutScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final style = AppStyle.of(context);
     return AppScaffold(
       largeTitle: true,
       appBar: CustomAppBar(title: l10n.aboutApp),
       body: AppPageList(
         children: [
-          Text(
-            l10n.aboutDescription,
-            style: AppStyle.of(context).textTheme.bodyLarge,
+          AppGlassCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(l10n.aboutDescription, style: style.textTheme.bodyLarge),
+                const SizedBox(height: 12),
+                Text(
+                  l10n.aboutPrivacy,
+                  style: style.textTheme.bodyMedium?.copyWith(
+                    color: style.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: 16),
-          Text(
-            l10n.aboutPrivacy,
-            style: AppStyle.of(context).textTheme.bodyLarge,
-          ),
-          const SizedBox(height: 24),
-          Text(
-            l10n.sourceCode,
-            style: AppStyle.of(context).textTheme.titleMedium,
-          ),
-          const SizedBox(height: 8),
-          const AppSelectableText('https://github.com/halifox/authentication'),
-          const SizedBox(height: 24),
-          AppGlassCard(
-            padding: EdgeInsets.zero,
-            child: GlassListTile(
-              title: Text(l10n.openSourceLicenses),
-              trailing: const Icon(CupertinoIcons.chevron_right),
-              onTap: () => Navigator.of(context).push(
-                CupertinoPageRoute<void>(
-                  builder: (_) => const LicensesScreen(),
+          AppGlassGroup(
+            header: Text(l10n.sourceCode),
+            children: [
+              const Padding(
+                padding: EdgeInsets.all(16),
+                child: AppSelectableText(
+                  'https://github.com/halifox/authentication',
                 ),
               ),
-            ),
+              GlassListTile(
+                leading: const Icon(CupertinoIcons.doc_text),
+                title: Text(l10n.openSourceLicenses),
+                trailing: const Icon(CupertinoIcons.chevron_right, size: 16),
+                onTap: () => Navigator.of(context).push(
+                  CupertinoPageRoute<void>(
+                    builder: (_) => const LicensesScreen(),
+                  ),
+                ),
+              ),
+            ],
           ),
         ],
       ),
@@ -62,10 +71,26 @@ class UserGuideScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final sections = [
-      (title: l10n.guideAddTitle, body: l10n.guideAddBody),
-      (title: l10n.guideCodesTitle, body: l10n.guideCodesBody),
-      (title: l10n.guideBackupTitle, body: l10n.guideBackupBody),
-      (title: l10n.guideMigrationTitle, body: l10n.guideMigrationBody),
+      (
+        title: l10n.guideAddTitle,
+        body: l10n.guideAddBody,
+        icon: CupertinoIcons.plus_circle,
+      ),
+      (
+        title: l10n.guideCodesTitle,
+        body: l10n.guideCodesBody,
+        icon: CupertinoIcons.lock,
+      ),
+      (
+        title: l10n.guideBackupTitle,
+        body: l10n.guideBackupBody,
+        icon: CupertinoIcons.archivebox,
+      ),
+      (
+        title: l10n.guideMigrationTitle,
+        body: l10n.guideMigrationBody,
+        icon: CupertinoIcons.arrow_right_arrow_left,
+      ),
     ];
     return AppScaffold(
       largeTitle: true,
@@ -77,9 +102,25 @@ class UserGuideScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    section.title,
-                    style: AppStyle.of(context).textTheme.titleLarge,
+                  Row(
+                    children: [
+                      ExcludeSemantics(
+                        child: Icon(
+                          section.icon,
+                          color: AppStyle.of(context).colorScheme.primary,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Semantics(
+                          header: true,
+                          child: Text(
+                            section.title,
+                            style: AppStyle.of(context).textTheme.titleLarge,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                   const SizedBox(height: 8),
                   Text(
@@ -114,27 +155,29 @@ class MigrationGuideScreen extends StatelessWidget {
       appBar: CustomAppBar(title: l10n.migrationGuides),
       body: AppPageList(
         children: [
-          Text(
-            l10n.migrationGuideIntro,
-            style: AppStyle.of(context).textTheme.bodyLarge,
-          ),
-          const SizedBox(height: 16),
-          for (final guide in guides) ...[
-            AppGlassCard(
-              padding: EdgeInsets.zero,
-              child: GlassDisclosureGroup(
-                title: Text(guide.title),
-                childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                children: [
-                  AppSelectableText(
-                    guide.body,
-                    style: AppStyle.of(context).textTheme.bodyLarge,
-                  ),
-                ],
-              ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(8, 0, 8, 16),
+            child: Text(
+              l10n.migrationGuideIntro,
+              style: AppStyle.of(context).textTheme.bodyLarge,
             ),
-            const SizedBox(height: 16),
-          ],
+          ),
+          AppGlassGroup(
+            children: [
+              for (final guide in guides)
+                GlassDisclosureGroup(
+                  key: ValueKey(guide.title),
+                  title: Text(guide.title),
+                  childrenPadding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                  children: [
+                    AppSelectableText(
+                      guide.body,
+                      style: AppStyle.of(context).textTheme.bodyLarge,
+                    ),
+                  ],
+                ),
+            ],
+          ),
         ],
       ),
     );
@@ -164,9 +207,19 @@ class LicensesScreen extends ConsumerWidget {
                 ),
                 error: (_, _) => SliverFillRemaining(
                   child: Center(
-                    child: AppButton(
-                      onPressed: () => ref.invalidate(licensesProvider),
-                      child: Text(l10n.screenProtectionRetry),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          l10n.settingsLoadError,
+                          textAlign: TextAlign.center,
+                        ),
+                        const SizedBox(height: 16),
+                        AppButton(
+                          onPressed: () => ref.invalidate(licensesProvider),
+                          child: Text(l10n.screenProtectionRetry),
+                        ),
+                      ],
                     ),
                   ),
                 ),

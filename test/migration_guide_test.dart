@@ -5,6 +5,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 void main() {
   test('untranslated guide text falls back to English', () {
@@ -47,28 +48,26 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(
-      find.text('Migration guides'),
-      150,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.ensureVisible(find.text('Migration guides'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Migration guides'));
-    await tester.pumpAndSettle();
+    Future<void> tapVisibleLabel(String label) async {
+      final finder = find.text(label);
+      await tester.scrollUntilVisible(
+        finder,
+        150,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.ensureVisible(finder);
+      await tester.pumpAndSettle();
+      expect(finder.hitTestable(), findsOneWidget);
+      await tester.tap(finder);
+      await tester.pumpAndSettle();
+    }
+
+    await tapVisibleLabel('Migration guides');
     expect(
       find.textContaining('Keep your existing access and recovery options'),
       findsOneWidget,
     );
-    await tester.scrollUntilVisible(
-      find.text('Google Authenticator'),
-      150,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.ensureVisible(find.text('Google Authenticator'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Google Authenticator'));
-    await tester.pumpAndSettle();
+    await tapVisibleLabel('Google Authenticator');
     expect(
       find.textContaining('Scan every code from the same export'),
       findsOneWidget,
@@ -77,34 +76,22 @@ void main() {
       find.textContaining('QR codes contain account secrets'),
       findsOneWidget,
     );
-    await tester.tap(find.text('Google Authenticator'));
-    await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(
-      find.text('Authy'),
-      150,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.tap(find.text('Authy'));
-    await tester.pumpAndSettle();
+    await tapVisibleLabel('Google Authenticator');
+    await tapVisibleLabel('Authy');
     expect(
       find.textContaining('does not provide token export'),
       findsOneWidget,
     );
-    await tester.scrollUntilVisible(
-      find.text('Steam'),
-      150,
-      scrollable: find.byType(Scrollable).first,
+    final steamGroup = find.ancestor(
+      of: find.text('Steam'),
+      matching: find.byType(GlassDisclosureGroup),
     );
-    await tester.tap(find.text('Steam'));
-    await tester.pumpAndSettle();
+    final steamDisclosure = tester.state<GlassDisclosureGroupState>(steamGroup);
+    expect(steamDisclosure.isExpanded, isFalse);
+    await tapVisibleLabel('Steam');
+    expect(steamDisclosure.isExpanded, isTrue);
     expect(find.textContaining('does not export its secret'), findsOneWidget);
-    await tester.scrollUntilVisible(
-      find.text('Blizzard'),
-      150,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.tap(find.text('Blizzard'));
-    await tester.pumpAndSettle();
+    await tapVisibleLabel('Blizzard');
     expect(
       find.textContaining('does not extract or import its secret'),
       findsOneWidget,

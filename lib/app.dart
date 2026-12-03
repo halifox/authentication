@@ -9,6 +9,8 @@ import 'package:authentication/settings/settings.dart';
 import 'package:authentication/settings/settings_provider.dart';
 import 'package:authentication/widgets/app_style.dart';
 import 'package:authentication/widgets/glass_inputs.dart';
+import 'package:authentication/widgets/glass_quality.dart';
+import 'package:authentication/widgets/glass_surface.dart';
 import 'package:dynamic_color/dynamic_color.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
@@ -132,55 +134,82 @@ class _AuthAppState extends ConsumerState<AuthApp> with WidgetsBindingObserver {
       ],
       supportedLocales: AppLocalizations.supportedLocales,
       builder: (context, child) {
-        if (protection == null ||
-            (!protection.isLoading &&
-                !protection.hasError &&
-                protection.hasValue)) {
-          return AppStyle(colors: colors, child: child!);
-        }
+        final navigator = GlassTheme(
+          data: GlassThemeData.simple(
+            quality: appGlassQuality,
+            brightness: colors.brightness,
+          ),
+          child: GlassNavigationShell(child: child!),
+        );
+        final blocked =
+            protection != null &&
+            (protection.isLoading ||
+                protection.hasError ||
+                !protection.hasValue);
         return AppStyle(
           colors: colors,
           child: Stack(
             fit: StackFit.expand,
             children: [
               ExcludeSemantics(
+                excluding: blocked,
                 child: ExcludeFocus(
+                  excluding: blocked,
                   child: TickerMode(
-                    enabled: false,
-                    child: IgnorePointer(child: child!),
+                    enabled: !blocked,
+                    child: IgnorePointer(ignoring: blocked, child: navigator),
                   ),
                 ),
               ),
-              ColoredBox(
-                color: colors.surface,
-                child: DefaultTextStyle(
-                  style: TextStyle(fontSize: 16, color: colors.onSurface),
-                  child: Center(
-                    child: protection.hasError
-                        ? Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Padding(
+              if (blocked)
+                ColoredBox(
+                  color: colors.surface,
+                  child: DefaultTextStyle(
+                    style: TextStyle(fontSize: 16, color: colors.onSurface),
+                    child: SafeArea(
+                      child: Center(
+                        child: protection.hasError
+                            ? SingleChildScrollView(
                                 padding: const EdgeInsets.all(24),
-                                child: Text(
-                                  AppLocalizations.of(context)!
-                                      .screenProtectionFailure,
+                                child: ConstrainedBox(
+                                  constraints: const BoxConstraints(
+                                    maxWidth: 440,
+                                  ),
+                                  child: AppGlassCard(
+                                    child: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Icon(
+                                          CupertinoIcons.exclamationmark_shield,
+                                          size: 32,
+                                          color: colors.error,
+                                        ),
+                                        const SizedBox(height: 16),
+                                        Text(
+                                          AppLocalizations.of(context)!
+                                              .screenProtectionFailure,
+                                          textAlign: TextAlign.center,
+                                        ),
+                                        const SizedBox(height: 16),
+                                        AppButton(
+                                          onPressed: () => ref.invalidate(
+                                            screenProtectionProvider,
+                                          ),
+                                          child: Text(
+                                            AppLocalizations.of(context)!
+                                                .screenProtectionRetry,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
                                 ),
-                              ),
-                              AppButton(
-                                onPressed: () =>
-                                    ref.invalidate(screenProtectionProvider),
-                                child: Text(
-                                  AppLocalizations.of(context)!
-                                      .screenProtectionRetry,
-                                ),
-                              ),
-                            ],
-                          )
-                        : const GlassProgressIndicator.circular(),
+                              )
+                            : const GlassProgressIndicator.circular(),
+                      ),
+                    ),
                   ),
                 ),
-              ),
             ],
           ),
         );

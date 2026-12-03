@@ -5,6 +5,7 @@ import 'package:authentication/settings/settings.dart';
 import 'package:authentication/settings/settings_provider.dart';
 import 'package:authentication/storage/device_key_store.dart';
 import 'package:authentication/widgets/app_scaffold.dart';
+import 'package:authentication/widgets/app_style.dart';
 import 'package:authentication/widgets/custom_app_bar.dart';
 import 'package:authentication/widgets/glass_inputs.dart';
 import 'package:authentication/widgets/glass_surface.dart';
@@ -213,92 +214,147 @@ class SettingsScreen extends ConsumerWidget {
 
             SettingsItemModel option(String key) => options[key]!;
 
-            Widget link(String title, String route) => GlassListTile(
-              title: Text(title),
-              trailing: const Icon(CupertinoIcons.chevron_right),
-              onTap: () => Navigator.pushNamed(context, route),
-            );
+            Widget link(String title, String route, IconData icon) =>
+                GlassListTile(
+                  title: Text(title),
+                  leading: Icon(
+                    icon,
+                    color: AppStyle.of(context).colorScheme.primary,
+                    size: 22,
+                  ),
+                  trailing: const Icon(CupertinoIcons.chevron_right, size: 16),
+                  onTap: () => Navigator.pushNamed(context, route),
+                );
 
-            return Align(
-              alignment: Alignment.topCenter,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 720),
-                child: AppPageList(
-                  children: [
-                    AppGlassGroup(
-                      header: Text(l10n.settingsCodes),
-                      children: [
-                        for (final key in [
-                          showCaptchaOnTapKey,
-                          copyCaptchaOnTapKey,
-                          showAccountNameKey,
-                          advanceHotpOnCopyKey,
-                        ])
-                          SettingsSwitchTile(
-                            option: option(key),
-                            enabled: !busy,
-                          ),
-                        choice(hideCodeAfterKey),
-                        choice(codeGroupingKey),
-                      ],
-                    ),
-                    const SizedBox(height: 16),
-                    AppGlassGroup(
-                      header: Text(l10n.settingsAppearance),
-                      children: [
-                        SettingsSwitchTile(
-                          option: option(dynamicColorKey),
-                          enabled: !busy,
-                        ),
-                        SettingsSwitchTile(
-                          option: option(systemCodeFontKey),
-                          enabled: !busy,
-                        ),
-                        for (final key in [
-                          themeModeKey,
-                          accentColorKey,
-                          languageKey,
-                          accountViewKey,
-                        ])
-                          choice(key),
-                      ],
-                    ),
-                    const SizedBox(height: 16),
-                    AppGlassGroup(
-                      header: Text(l10n.settingsData),
-                      children: [
-                        link(l10n.backupHubTitle, AppRoutes.backupHub),
-                        link(l10n.categories, AppRoutes.categories),
-                      ],
-                    ),
-                    const SizedBox(height: 16),
-                    AppGlassGroup(
-                      header: Text(l10n.settingsSecurity),
-                      children: [
-                        link(l10n.passwordTitle, AppRoutes.password),
-                        if (screenSupported)
-                          SettingsSwitchTile(
-                            option: option(screenProtectionKey),
-                            enabled: !busy,
-                          )
-                        else
-                          GlassListTile(
-                            title: Text(l10n.screenProtectionUnsupported),
-                          ),
-                      ],
-                    ),
-                    const SizedBox(height: 16),
-                    AppGlassGroup(
-                      header: Text(l10n.settingsHelp),
-                      children: [
-                        link(l10n.userGuide, AppRoutes.userGuide),
-                        link(l10n.migrationGuides, AppRoutes.migrationGuides),
-                        link(l10n.aboutApp, AppRoutes.about),
-                      ],
-                    ),
-                  ],
+            final codes = AppGlassGroup(
+              header: Text(l10n.settingsCodes),
+              children: [
+                for (final key in [
+                  showCaptchaOnTapKey,
+                  copyCaptchaOnTapKey,
+                  showAccountNameKey,
+                  advanceHotpOnCopyKey,
+                ])
+                  SettingsSwitchTile(option: option(key), enabled: !busy),
+                choice(hideCodeAfterKey),
+                choice(codeGroupingKey),
+              ],
+            );
+            final appearance = AppGlassGroup(
+              header: Text(l10n.settingsAppearance),
+              children: [
+                SettingsSwitchTile(
+                  option: option(dynamicColorKey),
+                  enabled: !busy,
                 ),
-              ),
+                SettingsSwitchTile(
+                  option: option(systemCodeFontKey),
+                  enabled: !busy,
+                ),
+                for (final key in [
+                  themeModeKey,
+                  accentColorKey,
+                  languageKey,
+                  accountViewKey,
+                ])
+                  choice(key),
+              ],
+            );
+            final data = AppGlassGroup(
+              header: Text(l10n.settingsData),
+              children: [
+                link(
+                  l10n.backupHubTitle,
+                  AppRoutes.backupHub,
+                  CupertinoIcons.archivebox,
+                ),
+                link(
+                  l10n.categories,
+                  AppRoutes.categories,
+                  CupertinoIcons.folder,
+                ),
+              ],
+            );
+            final security = AppGlassGroup(
+              header: Text(l10n.settingsSecurity),
+              children: [
+                link(
+                  l10n.passwordTitle,
+                  AppRoutes.password,
+                  CupertinoIcons.lock,
+                ),
+                if (screenSupported)
+                  SettingsSwitchTile(
+                    option: option(screenProtectionKey),
+                    enabled: !busy,
+                  )
+                else
+                  GlassListTile(title: Text(l10n.screenProtectionUnsupported)),
+              ],
+            );
+            final help = AppGlassGroup(
+              header: Text(l10n.settingsHelp),
+              children: [
+                link(l10n.userGuide, AppRoutes.userGuide, CupertinoIcons.book),
+                link(
+                  l10n.migrationGuides,
+                  AppRoutes.migrationGuides,
+                  CupertinoIcons.arrow_right_arrow_left,
+                ),
+                link(
+                  l10n.aboutApp,
+                  AppRoutes.about,
+                  CupertinoIcons.info_circle,
+                ),
+              ],
+            );
+            return AppPageScrollView(
+              maxWidth: 1000,
+              slivers: [
+                SliverLayoutBuilder(
+                  builder: (context, constraints) {
+                    final textScale = MediaQuery.textScalerOf(context)
+                        .scale(16);
+                    if (constraints.crossAxisExtent < 780 || textScale > 20) {
+                      return SliverList.list(
+                        children: [codes, appearance, data, security, help]
+                            .expand(
+                              (group) => [group, const SizedBox(height: 16)],
+                            )
+                            .toList(),
+                      );
+                    }
+                    return SliverToBoxAdapter(
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: Column(
+                              children: [
+                                codes,
+                                const SizedBox(height: 16),
+                                security,
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 16),
+                          Expanded(
+                            child: Column(
+                              children: [
+                                appearance,
+                                const SizedBox(height: 16),
+                                data,
+                                const SizedBox(height: 16),
+                                help,
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                ),
+              ],
             );
           },
         ),
@@ -345,6 +401,7 @@ class PasswordScreen extends HookConsumerWidget {
               GlassDialogAction(
                 onPressed: () => Navigator.pop(context, true),
                 label: l10n.passwordRemove,
+                isDestructive: true,
               ),
             ],
           ),
@@ -379,104 +436,118 @@ class PasswordScreen extends HookConsumerWidget {
       appBar: CustomAppBar(title: l10n.passwordTitle),
       body: enabled.when(
         loading: () => const Center(child: GlassProgressIndicator.circular()),
-        error: (_, _) => Center(child: Text(l10n.passwordFailed)),
-        data: (hasPassword) => Align(
-          alignment: Alignment.topCenter,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 640),
-            child: ListView(
-              padding: const EdgeInsets.all(16),
-              children: [
-                AppGlassCard(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Text(l10n.passwordIntro),
-                      const SizedBox(height: 16),
-                      if (hasPassword) ...[
-                        integerSettings.when(
-                          loading: () =>
-                              const GlassProgressIndicator.circular(),
-                          error: (_, _) => Text(l10n.settingsLoadError),
-                          data: (values) => AppChoiceTile<int>(
-                            key: const ValueKey(autoLockKey),
-                            value: values[autoLockKey] ?? 0,
-                            label: l10n.autoLockTitle,
-                            options: {
-                              0: l10n.never,
-                              -1: l10n.autoLockImmediately,
-                              for (final seconds in autoLockOptions.skip(2))
-                                seconds: l10n.seconds(seconds),
-                            },
-                            onChanged: (value) {
-                              ref
-                                  .read(settingsOperationsProvider.notifier)
-                                  .updateInteger(autoLockKey, value);
-                            },
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                      ],
-                      if (hasPassword) ...[
-                        AppTextField(
-                          controller: current,
-                          obscureText: hidden.value,
-                          maxLength: 1024,
-                          label: l10n.passwordCurrent,
-                          sensitive: true,
-                        ),
-                        const SizedBox(height: 16),
-                      ],
-                      AppTextField(
-                        controller: next,
-                        obscureText: hidden.value,
-                        maxLength: 1024,
-                        label: l10n.passwordNew,
-                        suffixIcon: Icon(
-                          hidden.value
-                              ? CupertinoIcons.eye_slash
-                              : CupertinoIcons.eye,
-                        ),
-                        onSuffixTap: () => hidden.value = !hidden.value,
-                        suffixTooltip: hidden.value
-                            ? l10n.revealPassword
-                            : l10n.hidePassword,
-                        sensitive: true,
-                      ),
-                      const SizedBox(height: 16),
-                      AppTextField(
-                        controller: confirmation,
-                        obscureText: hidden.value,
-                        maxLength: 1024,
-                        label: l10n.passwordConfirm,
-                        errorText:
-                            confirmation.text.isNotEmpty &&
-                                confirmation.text != next.text
-                            ? l10n.backupPasswordMismatch
-                            : null,
-                        sensitive: true,
-                        textInputAction: TextInputAction.done,
-                      ),
-                      const SizedBox(height: 16),
-                      AppButton(
-                        onPressed:
-                            operation.isLoading ||
-                                (hasPassword && current.text.isEmpty) ||
-                                next.text.isEmpty ||
-                                next.text != confirmation.text
-                            ? null
-                            : () => change(false),
-                        child: Text(
-                          hasPassword ? l10n.passwordChange : l10n.passwordSet,
-                        ),
-                      ),
-                    ],
+        error: (_, _) => AppPageList(
+          children: [
+            AppGlassCard(child: Text(l10n.passwordFailed)),
+            const SizedBox(height: 16),
+            Center(
+              child: AppButton(
+                onPressed: () => ref.invalidate(passwordEnabledProvider),
+                child: Text(l10n.screenProtectionRetry),
+              ),
+            ),
+          ],
+        ),
+        data: (hasPassword) => AppPageList(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(8, 16, 8, 16),
+              child: Text(
+                l10n.passwordIntro,
+                style: AppStyle.of(context).textTheme.bodyLarge,
+              ),
+            ),
+            if (hasPassword) ...[
+              AppGlassGroup(
+                children: [
+                  integerSettings.when(
+                    loading: () => const GlassProgressIndicator.circular(),
+                    error: (_, _) => GlassListTile(
+                      title: Text(l10n.settingsLoadError),
+                      subtitle: Text(l10n.screenProtectionRetry),
+                      trailing: const Icon(CupertinoIcons.arrow_clockwise),
+                      onTap: () => ref.invalidate(integerSettingsProvider),
+                    ),
+                    data: (values) => AppChoiceTile<int>(
+                      key: const ValueKey(autoLockKey),
+                      value: values[autoLockKey] ?? 0,
+                      label: l10n.autoLockTitle,
+                      options: {
+                        0: l10n.never,
+                        -1: l10n.autoLockImmediately,
+                        for (final seconds in autoLockOptions.skip(2))
+                          seconds: l10n.seconds(seconds),
+                      },
+                      onChanged: (value) {
+                        ref
+                            .read(settingsOperationsProvider.notifier)
+                            .updateInteger(autoLockKey, value);
+                      },
+                    ),
                   ),
-                ),
-                if (hasPassword) ...[
+                ],
+              ),
+              const SizedBox(height: 16),
+            ],
+            AppGlassCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (hasPassword) ...[
+                    AppTextField(
+                      controller: current,
+                      obscureText: hidden.value,
+                      maxLength: 1024,
+                      label: l10n.passwordCurrent,
+                      sensitive: true,
+                    ),
+                    const SizedBox(height: 16),
+                  ],
+                  AppTextField(
+                    controller: next,
+                    obscureText: hidden.value,
+                    maxLength: 1024,
+                    label: l10n.passwordNew,
+                    suffixIcon: Icon(
+                      hidden.value
+                          ? CupertinoIcons.eye_slash
+                          : CupertinoIcons.eye,
+                    ),
+                    onSuffixTap: () => hidden.value = !hidden.value,
+                    suffixTooltip: hidden.value
+                        ? l10n.revealPassword
+                        : l10n.hidePassword,
+                    sensitive: true,
+                  ),
                   const SizedBox(height: 16),
-                  AppGlassCard(
-                    child: AppButton(
+                  AppTextField(
+                    controller: confirmation,
+                    obscureText: hidden.value,
+                    maxLength: 1024,
+                    label: l10n.passwordConfirm,
+                    errorText:
+                        confirmation.text.isNotEmpty &&
+                            confirmation.text != next.text
+                        ? l10n.backupPasswordMismatch
+                        : null,
+                    sensitive: true,
+                    textInputAction: TextInputAction.done,
+                  ),
+                  const SizedBox(height: 16),
+                  AppButton(
+                    onPressed:
+                        operation.isLoading ||
+                            (hasPassword && current.text.isEmpty) ||
+                            next.text.isEmpty ||
+                            next.text != confirmation.text
+                        ? null
+                        : () => change(false),
+                    child: Text(
+                      hasPassword ? l10n.passwordChange : l10n.passwordSet,
+                    ),
+                  ),
+                  if (hasPassword)
+                    AppButton(
                       onPressed: operation.isLoading || current.text.isEmpty
                           ? null
                           : () => change(true),
@@ -484,11 +555,10 @@ class PasswordScreen extends HookConsumerWidget {
                       destructive: true,
                       child: Text(l10n.passwordRemove),
                     ),
-                  ),
                 ],
-              ],
+              ),
             ),
-          ),
+          ],
         ),
       ),
     );
@@ -521,112 +591,151 @@ class AutomaticBackupScreen extends HookConsumerWidget {
       AutomaticBackupStatus.configurationFailed => l10n.autoBackupConfigFailed,
       AutomaticBackupStatus.failed => l10n.autoBackupFailed,
     };
+    final style = AppStyle.of(context);
+    final canDisable = !busy && status != AutomaticBackupStatus.disabled;
+    final canRun =
+        canDisable && status != AutomaticBackupStatus.configurationFailed;
+    final statusIcon = switch (status) {
+      AutomaticBackupStatus.loading ||
+      AutomaticBackupStatus.saving => CupertinoIcons.clock,
+      AutomaticBackupStatus.ready ||
+      AutomaticBackupStatus.saved => CupertinoIcons.check_mark_circled,
+      AutomaticBackupStatus.configurationFailed ||
+      AutomaticBackupStatus.failed => CupertinoIcons.exclamationmark_circle,
+      _ => CupertinoIcons.info_circle,
+    };
     return AppScaffold(
+      largeTitle: true,
       appBar: CustomAppBar(title: l10n.automaticBackup),
-      body: Align(
-        alignment: Alignment.topCenter,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 640),
-          child: ListView(
-            padding: const EdgeInsets.all(16),
-            children: [
-              AppGlassCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(
-                      supported
-                          ? l10n.autoBackupIntro
-                          : l10n.autoBackupUnsupported,
-                    ),
-                    const SizedBox(height: 16),
-                    Text(message, semanticsLabel: message),
-                    if (supported) ...[
-                      const SizedBox(height: 16),
-                      Text(l10n.autoBackupLocalOnly),
-                      const SizedBox(height: 16),
-                      AppTextField(
-                        controller: password,
-                        obscureText: obscure.value,
-                        label: l10n.backupPasswordRequired,
-                        suffixIcon: Icon(
-                          obscure.value
-                              ? CupertinoIcons.eye_slash
-                              : CupertinoIcons.eye,
+      body: AppPageList(
+        children: [
+          AppGlassCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Semantics(
+                  liveRegion: true,
+                  child: Row(
+                    children: [
+                      ExcludeSemantics(
+                        child: Icon(
+                          statusIcon,
+                          color: style.colorScheme.primary,
                         ),
-                        onSuffixTap: () => obscure.value = !obscure.value,
-                        suffixTooltip: obscure.value
-                            ? l10n.revealPassword
-                            : l10n.hidePassword,
-                        sensitive: true,
                       ),
-                      const SizedBox(height: 16),
-                      AppTextField(
-                        controller: confirmation,
-                        obscureText: obscure.value,
-                        label: l10n.backupPasswordConfirm,
-                        errorText:
-                            confirmation.text.isNotEmpty &&
-                                confirmation.text != password.text
-                            ? l10n.backupPasswordMismatch
-                            : null,
-                        sensitive: true,
-                        textInputAction: TextInputAction.done,
-                      ),
-                      const SizedBox(height: 16),
-                      AppButton(
-                        onPressed:
-                            busy ||
-                                password.text.isEmpty ||
-                                password.text.length > 1024 ||
-                                password.text != confirmation.text
-                            ? null
-                            : () async {
-                                final success = await ref
-                                    .read(automaticBackupProvider.notifier)
-                                    .configure(password.text);
-                                if (success) {
-                                  password.clear();
-                                  confirmation.clear();
-                                }
-                              },
-                        child: Text(l10n.autoBackupConfigure),
-                      ),
-                      AppButton(
-                        onPressed:
-                            busy ||
-                                status == AutomaticBackupStatus.disabled ||
-                                status ==
-                                    AutomaticBackupStatus.configurationFailed
-                            ? null
-                            : () => ref
-                                  .read(automaticBackupProvider.notifier)
-                                  .runNow(),
-                        prominent: false,
-                        child: Text(l10n.autoBackupRetry),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          message,
+                          style: style.textTheme.titleMedium,
+                        ),
                       ),
                     ],
-                  ],
-                ),
-              ),
-              if (supported) ...[
-                const SizedBox(height: 16),
-                AppGlassCard(
-                  child: AppButton(
-                    onPressed: busy || status == AutomaticBackupStatus.disabled
-                        ? null
-                        : () => ref
-                              .read(automaticBackupProvider.notifier)
-                              .disable(),
-                    prominent: false,
-                    destructive: true,
-                    child: Text(l10n.autoBackupDisable),
                   ),
                 ),
+                if (supported) ...[
+                  const SizedBox(height: 12),
+                  Text(l10n.autoBackupIntro),
+                  const SizedBox(height: 8),
+                  Text(
+                    l10n.autoBackupLocalOnly,
+                    style: style.textTheme.bodyMedium?.copyWith(
+                      color: style.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
               ],
-            ],
+            ),
           ),
-        ),
+          if (supported) ...[
+            const SizedBox(height: 16),
+            AppGlassCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  AppTextField(
+                    controller: password,
+                    obscureText: obscure.value,
+                    label: l10n.backupPasswordRequired,
+                    suffixIcon: Icon(
+                      obscure.value
+                          ? CupertinoIcons.eye_slash
+                          : CupertinoIcons.eye,
+                    ),
+                    onSuffixTap: () => obscure.value = !obscure.value,
+                    suffixTooltip: obscure.value
+                        ? l10n.revealPassword
+                        : l10n.hidePassword,
+                    sensitive: true,
+                  ),
+                  const SizedBox(height: 16),
+                  AppTextField(
+                    controller: confirmation,
+                    obscureText: obscure.value,
+                    label: l10n.backupPasswordConfirm,
+                    errorText:
+                        confirmation.text.isNotEmpty &&
+                            confirmation.text != password.text
+                        ? l10n.backupPasswordMismatch
+                        : null,
+                    sensitive: true,
+                    textInputAction: TextInputAction.done,
+                  ),
+                  const SizedBox(height: 16),
+                  AppButton(
+                    onPressed:
+                        busy ||
+                            password.text.isEmpty ||
+                            password.text.length > 1024 ||
+                            password.text != confirmation.text
+                        ? null
+                        : () async {
+                            final success = await ref
+                                .read(automaticBackupProvider.notifier)
+                                .configure(password.text);
+                            if (success && context.mounted) {
+                              password.clear();
+                              confirmation.clear();
+                            }
+                          },
+                    child: Text(l10n.autoBackupConfigure),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+            AppGlassGroup(
+              children: [
+                GlassListTile(
+                  title: Text(l10n.autoBackupRetry),
+                  leading: const Icon(CupertinoIcons.arrow_clockwise),
+                  titleStyle: style.textTheme.bodyLarge?.copyWith(
+                    color: canRun
+                        ? style.colorScheme.onSurface
+                        : style.colorScheme.onSurfaceVariant,
+                  ),
+                  onTap: canRun
+                      ? () =>
+                            ref.read(automaticBackupProvider.notifier).runNow()
+                      : null,
+                ),
+                GlassListTile(
+                  title: Text(l10n.autoBackupDisable),
+                  leading: const Icon(CupertinoIcons.xmark_circle),
+                  titleStyle: style.textTheme.bodyLarge?.copyWith(
+                    color: canDisable
+                        ? style.colorScheme.error
+                        : style.colorScheme.onSurfaceVariant,
+                  ),
+                  onTap: canDisable
+                      ? () =>
+                            ref.read(automaticBackupProvider.notifier).disable()
+                      : null,
+                ),
+              ],
+            ),
+          ],
+        ],
       ),
     );
   }

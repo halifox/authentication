@@ -8,7 +8,6 @@ import 'package:authentication/widgets/app_scaffold.dart';
 import 'package:authentication/widgets/app_style.dart';
 import 'package:authentication/widgets/custom_app_bar.dart';
 import 'package:authentication/widgets/glass_inputs.dart';
-import 'package:authentication/widgets/glass_quality.dart';
 import 'package:authentication/widgets/glass_surface.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart' show compute;
@@ -28,163 +27,196 @@ class IconSelectionScreen extends ConsumerWidget {
         ref.watch(iconPackOperationsProvider).isLoading ||
         ref.watch(backupOperationsProvider).isLoading;
 
+    final style = AppStyle.of(context);
+    final textScale = MediaQuery.textScalerOf(context).scale(1);
+    final itemHeight = 68 + 18 * textScale;
+
+    Widget iconOption(String name, String icon) => AppTooltip(
+      message: name,
+      child: GlassButton.custom(
+        style: GlassButtonStyle.transparent,
+        label: name,
+        onTap: () => Navigator.pop(context, icon),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              AccountIcon(icon: icon, size: 36),
+              const SizedBox(height: 8),
+              ExcludeSemantics(
+                child: Text(
+                  name,
+                  style: style.textTheme.bodySmall,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    Widget loading() => const SliverToBoxAdapter(
+      child: Padding(
+        padding: EdgeInsets.symmetric(vertical: 32),
+        child: Center(child: GlassProgressIndicator.circular()),
+      ),
+    );
+
+    Widget error(VoidCallback retry) => SliverToBoxAdapter(
+      child: AppGlassCard(
+        child: Column(
+          children: [
+            Text(l10n.iconLoadError, textAlign: TextAlign.center),
+            const SizedBox(height: 12),
+            AppButton(
+              onPressed: retry,
+              child: Text(l10n.screenProtectionRetry),
+            ),
+          ],
+        ),
+      ),
+    );
+
     return AppScaffold(
+      largeTitle: true,
       appBar: CustomAppBar(title: l10n.selectIcon),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-            child: Wrap(
-              spacing: 8,
+      body: AppPageScrollView(
+        slivers: [
+          SliverToBoxAdapter(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 12,
               children: [
-                AppButton(
-                  onPressed: busy ? null : () => _chooseImage(context, ref),
-                  icon: const Icon(CupertinoIcons.photo_on_rectangle),
-                  prominent: false,
-                  child: Text(l10n.chooseCustomIcon),
+                GlassSearchBar(
+                  surfaceStyle: GlassSurfaceStyle.solid,
+                  placeholder: l10n.search,
+                  clearButtonSemanticLabel: l10n.clearSearch,
+                  cancelButtonSemanticLabel: l10n.cancel,
+                  onChanged: (value) =>
+                      ref.read(iconSearchQueryProvider.notifier).update(value),
                 ),
-                AppButton(
-                  onPressed: busy ? null : () => _importPack(context, ref),
-                  icon: const Icon(CupertinoIcons.arrow_up_doc),
-                  prominent: false,
-                  child: Text(l10n.importIconPack),
+                AppGlassGroup(
+                  children: [
+                    GlassListTile(
+                      leading: const Icon(CupertinoIcons.photo_on_rectangle),
+                      title: Text(l10n.chooseCustomIcon),
+                      trailing: GlassListTile.chevron,
+                      onTap: busy ? null : () => _chooseImage(context, ref),
+                    ),
+                    GlassListTile(
+                      leading: const Icon(CupertinoIcons.arrow_up_doc),
+                      title: Text(l10n.importIconPack),
+                      trailing: GlassListTile.chevron,
+                      onTap: busy ? null : () => _importPack(context, ref),
+                    ),
+                  ],
                 ),
+                if (busy) const GlassProgressIndicator.linear(),
+                const SizedBox(height: 4),
               ],
             ),
           ),
-          if (busy) const GlassProgressIndicator.linear(),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-            child: GlassSearchBar(
-              surfaceStyle: GlassSurfaceStyle.solid,
-              placeholder: l10n.search,
-              clearButtonSemanticLabel: l10n.clearSearch,
-              cancelButtonSemanticLabel: l10n.cancel,
-              onChanged: (value) =>
-                  ref.read(iconSearchQueryProvider.notifier).update(value),
-            ),
-          ),
-          Expanded(
-            child: icons.when(
-              loading: () =>
-                  const Center(child: GlassProgressIndicator.circular()),
-              error: (_, _) => Center(child: Text(l10n.iconLoadError)),
-              data: (builtIn) => packs.when(
-                loading: () =>
-                    const Center(child: GlassProgressIndicator.circular()),
-                error: (_, _) => Center(child: Text(l10n.iconLoadError)),
-                data: (items) => CupertinoScrollbar(
-                  child: CustomScrollView(
-                    physics: const BouncingScrollPhysics(
-                      parent: AlwaysScrollableScrollPhysics(),
+          icons.when(
+            loading: loading,
+            error: (_, _) => error(() => ref.invalidate(filteredIconsProvider)),
+            data: (builtIn) => packs.when(
+              loading: loading,
+              error: (_, _) => error(() => ref.invalidate(iconPacksProvider)),
+              data: (items) {
+                final matchingPacks = [
+                  for (final pack in items)
+                    (
+                      pack: pack,
+                      icons: pack.icons.entries.where(
+                        (entry) => entry.key.toLowerCase().contains(query),
+                      ),
                     ),
-                    slivers: [
-                      for (final pack in items)
-                        SliverToBoxAdapter(
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 16),
-                            child: AppGlassCard(
-                              padding: EdgeInsets.zero,
-                              child: GlassDisclosureGroup(
-                                key: ValueKey('${pack.name}:$query'),
-                                initiallyExpanded: query.isNotEmpty,
-                                title: Text(pack.name),
-                                subtitle: pack.description.isEmpty
+                ];
+                return SliverMainAxisGroup(
+                  slivers: [
+                    for (final (pack: pack, icons: entries) in matchingPacks)
+                      if (entries.isNotEmpty)
+                        SliverPadding(
+                          padding: const EdgeInsets.only(bottom: 16),
+                          sliver: SliverToBoxAdapter(
+                            child: GlassDisclosureGroup.standalone(
+                              key: ValueKey((pack.name, query)),
+                              surfaceStyle: GlassSurfaceStyle.solid,
+                              color: style.colorScheme.surfaceContainerLow,
+                              title: Text(pack.name),
+                              subtitle: pack.description.isEmpty
+                                  ? null
+                                  : Text(pack.description),
+                              leading: const Icon(CupertinoIcons.folder),
+                              initiallyExpanded: query.isNotEmpty,
+                              trailing: AppBarIconButton(
+                                inContent: true,
+                                tooltip: l10n.delete,
+                                onPressed: busy
                                     ? null
-                                    : Text(pack.description),
-                                trailing: AppBarIconButton(
-                                  tooltip: l10n.delete,
-                                  onPressed: busy
-                                      ? null
-                                      : () => _deletePack(
-                                          context,
-                                          ref,
-                                          pack.name,
-                                        ),
-                                  icon: CupertinoIcons.trash,
-                                ),
-                                children: [
-                                  Wrap(
-                                    spacing: 8,
-                                    runSpacing: 8,
-                                    children: [
-                                      for (final entry in pack.icons.entries)
-                                        if (query.isEmpty ||
-                                            entry.key.toLowerCase().contains(
-                                              query,
-                                            ))
-                                          AppTooltip(
-                                            message: entry.key,
-                                            child: GlassButton.custom(
-                                              style:
-                                                  GlassButtonStyle.transparent,
-                                              quality: appGlassQuality,
-                                              label: entry.key,
-                                              onTap: () => Navigator.pop(
-                                                context,
-                                                entry.value,
-                                              ),
-                                              child: SizedBox(
-                                                width: 72,
-                                                child: Column(
-                                                  children: [
-                                                    AccountIcon(
-                                                      icon: entry.value,
-                                                      size: 48,
-                                                    ),
-                                                    Text(
-                                                      entry.key,
-                                                      maxLines: 1,
-                                                      overflow:
-                                                          TextOverflow.ellipsis,
-                                                    ),
-                                                  ],
-                                                ),
-                                              ),
-                                            ),
-                                          ),
-                                    ],
-                                  ),
-                                ],
+                                    : () =>
+                                          _deletePack(context, ref, pack.name),
+                                icon: CupertinoIcons.trash,
                               ),
+                              children: [
+                                Wrap(
+                                  spacing: 8,
+                                  runSpacing: 8,
+                                  children: [
+                                    for (final entry in entries)
+                                      SizedBox(
+                                        width: 80,
+                                        height: itemHeight,
+                                        child: iconOption(
+                                          entry.key,
+                                          entry.value,
+                                        ),
+                                      ),
+                                  ],
+                                ),
+                              ],
                             ),
                           ),
                         ),
-                      SliverPadding(
-                        padding: const EdgeInsets.all(16),
-                        sliver: SliverGrid.builder(
-                          gridDelegate:
-                              const SliverGridDelegateWithMaxCrossAxisExtent(
-                                maxCrossAxisExtent: 60,
-                                crossAxisSpacing: 16,
-                                mainAxisSpacing: 16,
-                              ),
-                          itemCount: builtIn.length,
-                          itemBuilder: (context, index) {
-                            final path = 'assets/icons/${builtIn[index]}';
-                            return GlassButton.custom(
-                              style: GlassButtonStyle.transparent,
-                              quality: appGlassQuality,
-                              label: builtIn[index].replaceAll('.svg', ''),
-                              onTap: () => Navigator.pop(context, path),
-                              child: Container(
-                                alignment: Alignment.center,
-                                decoration: BoxDecoration(
-                                  color: AppStyle.of(context)
-                                      .colorScheme
-                                      .surfaceContainerLow,
-                                  borderRadius: BorderRadius.circular(14),
-                                ),
-                                child: AccountIcon(icon: path),
-                              ),
-                            );
-                          },
+                    if (builtIn.isNotEmpty)
+                      SliverGrid.builder(
+                        gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+                          maxCrossAxisExtent: 110,
+                          mainAxisExtent: itemHeight,
+                          crossAxisSpacing: 8,
+                          mainAxisSpacing: 8,
+                        ),
+                        itemCount: builtIn.length,
+                        itemBuilder: (context, index) {
+                          final file = builtIn[index];
+                          return AppGlassCard(
+                            padding: EdgeInsets.zero,
+                            child: iconOption(
+                              file.replaceAll('.svg', ''),
+                              'assets/icons/$file',
+                            ),
+                          );
+                        },
+                      )
+                    else if (matchingPacks.every(
+                      (entry) => entry.icons.isEmpty,
+                    ))
+                      SliverToBoxAdapter(
+                        child: AppGlassCard(
+                          child: Center(
+                            child: Text(
+                              l10n.noData,
+                              textAlign: TextAlign.center,
+                            ),
+                          ),
                         ),
                       ),
-                    ],
-                  ),
-                ),
-              ),
+                  ],
+                );
+              },
             ),
           ),
         ],

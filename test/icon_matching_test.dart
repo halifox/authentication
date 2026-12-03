@@ -18,6 +18,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -192,15 +193,13 @@ void main() {
     await fill('Issuer', 'GitHub');
     await fill('Account', 'user');
     await fill('Secret', 'JBSWY3DPEHPK3PXP');
-    await tester.ensureVisible(find.widgetWithText(AppTextField, 'Issuer'));
-    await tester.tap(
-      find
-          .descendant(
-            of: find.widgetWithText(AppTextField, 'Issuer'),
-            matching: find.byType(GestureDetector),
-          )
-          .last,
+    final selectIcon = find.descendant(
+      of: find.byType(GlassButton),
+      matching: find.bySemanticsLabel('Select Icon'),
     );
+    await tester.ensureVisible(selectIcon);
+    await tester.pumpAndSettle();
+    await tester.tap(selectIcon);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Choose Google'));
     await tester.pumpAndSettle();

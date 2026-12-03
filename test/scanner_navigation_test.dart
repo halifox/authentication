@@ -43,7 +43,10 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Cover'), findsOneWidget);
       key.currentState!.pop();
-      await tester.pumpAndSettle();
+      // The camera may still be starting when the scanner is revealed.
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.byType(QrScannerScreen), findsOneWidget);
       key.currentState!.pop();
       await tester.pumpAndSettle();
       expect(await result, isNull);

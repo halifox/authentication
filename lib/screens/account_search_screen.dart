@@ -35,56 +35,74 @@ class AccountSearchScreen extends ConsumerWidget {
     final accounts = ref.watch(authEntryListProvider);
     final memberships = ref.watch(categoryMembershipsProvider);
     final busy = ref.watch(searchHistoryOperationsProvider).isLoading;
-    final colors = AppStyle.of(context).colorScheme;
+    final style = AppStyle.of(context);
+    final hasVerticalSearchBar = GlassVerticalBar.maybeOf(context) != null;
+    final canClearHistory = showHistory && (history.value?.isNotEmpty ?? false);
 
-    Widget empty(String message) => SliverFillRemaining(
-      hasScrollBody: false,
-      child: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              CupertinoIcons.search,
-              size: 48,
-              color: colors.onSurfaceVariant,
-            ),
-            const SizedBox(height: 16),
-            Text(message, textAlign: TextAlign.center),
-            const SizedBox(height: 8),
-            Text(
-              l10n.searchHistoryHint,
-              textAlign: TextAlign.center,
-              style: AppStyle.of(context).textTheme.bodyMedium,
-            ),
-          ],
+    Widget state(
+      String message, {
+      required IconData icon,
+      String? detail,
+      VoidCallback? retry,
+    }) => SliverToBoxAdapter(
+      child: AppGlassCard(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 28, color: style.colorScheme.primary),
+              const SizedBox(height: 12),
+              Text(
+                message,
+                style: style.textTheme.titleMedium,
+                textAlign: TextAlign.center,
+              ),
+              if (detail != null) ...[
+                const SizedBox(height: 4),
+                Text(
+                  detail,
+                  textAlign: TextAlign.center,
+                  style: style.textTheme.bodyMedium?.copyWith(
+                    color: style.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+              if (retry != null) ...[
+                const SizedBox(height: 12),
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  spacing: 8,
+                  children: [
+                    AppButton(
+                      onPressed: retry,
+                      child: Text(l10n.screenProtectionRetry),
+                    ),
+                    if (showHistory)
+                      AppButton(
+                        prominent: false,
+                        onPressed: busy
+                            ? null
+                            : () => ref
+                                  .read(
+                                    searchHistoryOperationsProvider.notifier,
+                                  )
+                                  .clear(),
+                        child: Text(l10n.clearSearchHistory),
+                      ),
+                  ],
+                ),
+              ],
+            ],
+          ),
         ),
       ),
     );
 
-    Widget error(String message, VoidCallback retry) => SliverFillRemaining(
-      hasScrollBody: false,
-      child: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(message, textAlign: TextAlign.center),
-            const SizedBox(height: 16),
-            AppButton(
-              onPressed: retry,
-              child: Text(l10n.screenProtectionRetry),
-            ),
-            if (showHistory)
-              AppButton(
-                prominent: false,
-                onPressed: busy
-                    ? null
-                    : () => ref
-                          .read(searchHistoryOperationsProvider.notifier)
-                          .clear(),
-                child: Text(l10n.clearSearchHistory),
-              ),
-          ],
-        ),
+    Widget loading() => const SliverToBoxAdapter(
+      child: Padding(
+        padding: EdgeInsets.symmetric(vertical: 32),
+        child: Center(child: GlassProgressIndicator.circular()),
       ),
     );
 
@@ -116,73 +134,90 @@ class AccountSearchScreen extends ConsumerWidget {
     return AppScaffold(
       largeTitle: true,
       appBar: CustomAppBar(
-        title: l10n.search,
-        leftIcon: CupertinoIcons.xmark,
+        // In Duo the native search bar occupies the compact title row.
+        title: hasVerticalSearchBar ? '' : l10n.search,
+        leftIcon: hasVerticalSearchBar ? null : CupertinoIcons.xmark,
         leftTooltip: l10n.cancel,
         leftOnPressed: (_) => onDismiss(),
-        rightIcon: showHistory && (history.value?.isNotEmpty ?? false)
+        rightIcon: !hasVerticalSearchBar && canClearHistory
             ? CupertinoIcons.trash
             : null,
         rightTooltip: l10n.clearSearchHistory,
         rightOnPressed: busy ? null : (_) => clearHistory(),
       ),
       body: AppPageScrollView(
+        maxWidth: 640,
         slivers: [
+          if (hasVerticalSearchBar && canClearHistory)
+            SliverToBoxAdapter(
+              child: Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: AppButton(
+                  prominent: false,
+                  onPressed: busy ? null : clearHistory,
+                  icon: const Icon(CupertinoIcons.trash),
+                  child: Text(l10n.clearSearchHistory),
+                ),
+              ),
+            ),
           if (showHistory)
             history.when(
-              loading: () => const SliverFillRemaining(
-                child: Center(child: GlassProgressIndicator.circular()),
-              ),
-              error: (_, _) => error(
+              loading: loading,
+              error: (_, _) => state(
                 l10n.searchHistoryLoadFailed,
-                () => ref.invalidate(recentSearchesProvider),
+                icon: CupertinoIcons.exclamationmark_circle,
+                retry: () => ref.invalidate(recentSearchesProvider),
               ),
               data: (queries) {
-                final filtered = queries
-                    .where(
-                      (query) => query.toLowerCase().contains(
-                        draft.trim().toLowerCase(),
-                      ),
-                    )
-                    .toList();
-                if (filtered.isEmpty) return empty(l10n.recentSearchesEmpty);
-                return SliverFillRemaining(
-                  hasScrollBody: false,
-                  child: Align(
-                    alignment: Alignment.bottomCenter,
-                    child: Padding(
-                      padding: const EdgeInsets.only(top: 16),
-                      child: AppGlassGroup(
-                        header: Text(l10n.recentSearches),
-                        children: [
-                          for (final query in filtered)
-                            GlassListTile(
-                              leading: const Icon(CupertinoIcons.clock),
-                              title: Text(
-                                query,
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              titleStyle: AppStyle.of(context)
-                                  .textTheme
-                                  .bodyLarge,
-                              onTap: busy ? null : () => onQuerySelected(query),
-                              trailing: AppBarIconButton(
-                                icon: CupertinoIcons.xmark,
-                                tooltip: l10n.delete,
-                                onPressed: busy
-                                    ? null
-                                    : () => ref
-                                          .read(
-                                            searchHistoryOperationsProvider
-                                                .notifier,
-                                          )
-                                          .remove(query),
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
+                final needle = draft.trim().toLowerCase();
+                final matches = queries.where(
+                  (query) => query.toLowerCase().contains(needle),
+                );
+                if (matches.isEmpty) {
+                  return state(
+                    l10n.recentSearchesEmpty,
+                    icon: CupertinoIcons.clock,
+                    detail: l10n.searchHistoryHint,
+                  );
+                }
+                return SliverToBoxAdapter(
+                  child: AppGlassGroup(
+                    header: Text(l10n.recentSearches),
+                    children: [
+                      for (final query in matches)
+                        GlassListTile(
+                          title: Text(
+                            query,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          leading: Icon(
+                            CupertinoIcons.arrow_up_left,
+                            color: style.colorScheme.onSurfaceVariant,
+                          ),
+                          contentPadding: const EdgeInsetsDirectional.only(
+                            start: 16,
+                            end: 8,
+                            top: 4,
+                            bottom: 4,
+                          ),
+                          titleStyle: style.textTheme.bodyLarge,
+                          onTap: busy ? null : () => onQuerySelected(query),
+                          trailing: AppBarIconButton(
+                            inContent: true,
+                            icon: CupertinoIcons.xmark,
+                            tooltip: l10n.delete,
+                            onPressed: busy
+                                ? null
+                                : () => ref
+                                      .read(
+                                        searchHistoryOperationsProvider
+                                            .notifier,
+                                      )
+                                      .remove(query),
+                          ),
+                        ),
+                    ],
                   ),
                 );
               },
@@ -190,75 +225,56 @@ class AccountSearchScreen extends ConsumerWidget {
           else if (categories.hasError ||
               accounts.hasError ||
               memberships.hasError)
-            error(l10n.categoryLoadFailed, () {
-              ref.invalidate(categoriesProvider);
-              ref.invalidate(authEntryListProvider);
-              ref.invalidate(categoryMembershipsProvider);
-            })
+            state(
+              l10n.categoryLoadFailed,
+              icon: CupertinoIcons.exclamationmark_circle,
+              retry: () {
+                ref.invalidate(categoriesProvider);
+                ref.invalidate(authEntryListProvider);
+                ref.invalidate(categoryMembershipsProvider);
+              },
+            )
           else if (categories.isLoading ||
               accounts.isLoading ||
               memberships.isLoading)
-            const SliverFillRemaining(
-              child: Center(child: GlassProgressIndicator.circular()),
-            )
-          else ...[
+            loading()
+          else
             SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.only(bottom: 24),
-                child: Text(
-                  l10n.searchHistoryHint,
-                  style: AppStyle.of(context).textTheme.bodyLarge
-                      ?.copyWith(color: colors.onSurfaceVariant),
-                ),
-              ),
-            ),
-            SliverGrid.builder(
-              gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
-                maxCrossAxisExtent:
-                    MediaQuery.textScalerOf(context).scale(1) > 1.3 ? 760 : 260,
-                mainAxisExtent:
-                    108 +
-                    (MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 2.0) -
-                            1) *
-                        70,
-                crossAxisSpacing: 16,
-                mainAxisSpacing: 16,
-              ),
-              itemCount: categories.value!.length + 2,
-              itemBuilder: (context, index) {
-                final id = index == 0
-                    ? -1
-                    : index == 1
-                    ? 0
-                    : categories.value![index - 2].id;
-                final title = index == 0
-                    ? l10n.allCategories
-                    : index == 1
-                    ? l10n.uncategorized
-                    : categories.value![index - 2].name;
-                final count = accounts.value!.where((account) {
-                  final assigned = memberships.value![account.id] ?? <int>{};
-                  return id == -1 ||
-                      (id == 0 ? assigned.isEmpty : assigned.contains(id));
-                }).length;
-                return AppGlassCard(
-                  padding: EdgeInsets.zero,
-                  child: GlassListTile(
-                    title: Text(
-                      title,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
+              child: AppGlassGroup(
+                header: Text(l10n.categories),
+                footer: Text(l10n.searchHistoryHint),
+                children: [
+                  for (final (id, name, icon) in [
+                    (-1, l10n.allCategories, CupertinoIcons.square_grid_2x2),
+                    (0, l10n.uncategorized, CupertinoIcons.tray),
+                    for (final category in categories.value!)
+                      (category.id, category.name, CupertinoIcons.folder),
+                  ])
+                    GlassListTile(
+                      leading: Icon(icon, color: style.colorScheme.primary),
+                      title: Text(name),
+                      titleStyle: style.textTheme.titleMedium,
+                      subtitle: Text(
+                        l10n.searchAccountCount(
+                          accounts.value!.where((account) {
+                            final assigned =
+                                memberships.value![account.id] ?? <int>{};
+                            return id == -1 ||
+                                (id == 0
+                                    ? assigned.isEmpty
+                                    : assigned.contains(id));
+                          }).length,
+                        ),
+                      ),
+                      subtitleStyle: style.textTheme.bodySmall?.copyWith(
+                        color: style.colorScheme.onSurfaceVariant,
+                      ),
+                      trailing: GlassListTile.chevron,
+                      onTap: () => onCategorySelected(id),
                     ),
-                    titleStyle: AppStyle.of(context).textTheme.titleMedium,
-                    subtitle: Text(l10n.searchAccountCount(count)),
-                    subtitleStyle: AppStyle.of(context).textTheme.bodySmall
-                        ?.copyWith(color: colors.onSurfaceVariant),
-                    onTap: () => onCategorySelected(id),
-                  ),
-                );
-              },
+                ],
+              ),
             ),
-          ],
         ],
       ),
     );

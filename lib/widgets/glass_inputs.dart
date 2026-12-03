@@ -36,6 +36,7 @@ class AppTextField extends StatelessWidget {
     this.enabled = true,
     this.obscureText = false,
     this.sensitive = false,
+    this.nativePassword = false,
     this.autofocus = false,
     this.glass = false,
     this.prefixIcon,
@@ -59,6 +60,7 @@ class AppTextField extends StatelessWidget {
   final bool enabled;
   final bool obscureText;
   final bool sensitive;
+  final bool nativePassword;
   final bool autofocus;
   final bool glass;
   final Widget? prefixIcon;
@@ -76,11 +78,12 @@ class AppTextField extends StatelessWidget {
     helperText: helperText,
     child: Semantics(
       label: label,
-      child: glass && sensitive
+      child: nativePassword || glass && sensitive
           ? GlassPasswordField(
               controller: controller,
               focusNode: focusNode,
               placeholder: '$label…',
+              surfaceStyle: glass ? null : GlassSurfaceStyle.solid,
               enabled: enabled,
               autofocus: autofocus,
               textInputAction: textInputAction,
@@ -174,12 +177,14 @@ class AppButton extends StatelessWidget {
         : GlassButtonStyle.transparent,
     quality: appGlassQuality,
     child: ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 50, minWidth: 50),
+      constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         child: DefaultTextStyle.merge(
           style: TextStyle(
-            color: destructive
+            color: onPressed == null
+                ? AppStyle.of(context).colorScheme.onSurfaceVariant
+                : destructive && !prominent
                 ? AppStyle.of(context).colorScheme.error
                 : prominent
                 ? AppStyle.of(context).colorScheme.onPrimary
@@ -217,24 +222,32 @@ class AppPickerField<T> extends StatelessWidget {
   final ValueChanged<T> onChanged;
 
   @override
-  Widget build(BuildContext context) => GlassFormField(
-    label: label,
-    child: GlassPicker(
-      value: options[value],
-      semanticLabel: label,
-      surfaceStyle: GlassSurfaceStyle.glass,
-      useOwnLayer: false,
-      onTap: () async {
-        final selection = await showAppChoiceSheet<T>(
-          context: context,
-          title: label,
-          value: value,
-          options: options,
-        );
-        if (context.mounted && selection != null) onChanged(selection);
-      },
-    ),
-  );
+  Widget build(BuildContext context) {
+    final style = AppStyle.of(context);
+    return GlassFormField(
+      label: label,
+      child: GlassPicker(
+        value: options[value],
+        placeholder: '$label…',
+        semanticLabel: label,
+        textStyle: style.textTheme.bodyLarge,
+        icon: Icon(
+          CupertinoIcons.chevron_up_chevron_down,
+          size: 16,
+          color: style.colorScheme.onSurfaceVariant,
+        ),
+        onTap: () async {
+          final selection = await showAppChoiceSheet<T>(
+            context: context,
+            title: label,
+            value: value,
+            options: options,
+          );
+          if (context.mounted && selection != null) onChanged(selection);
+        },
+      ),
+    );
+  }
 }
 
 /// Selection stays in the Cupertino control family on every platform.
@@ -251,7 +264,11 @@ class AppSelectableText extends StatelessWidget {
           anchors: state.contextMenuAnchors,
           buttonItems: state.contextMenuButtonItems,
         ),
-    child: Text(data, style: style),
+    child: Text(
+      data,
+      style: style,
+      selectionColor: AppStyle.of(context).colorScheme.primaryContainer,
+    ),
   );
 }
 
@@ -285,10 +302,12 @@ class _AppTooltipState extends State<AppTooltip> {
     final box = context.findRenderObject() as RenderBox;
     final overlayBox = overlay.context.findRenderObject() as RenderBox;
     final origin = box.localToGlobal(Offset.zero, ancestor: overlayBox);
-    final width = (overlayBox.size.width - 32).clamp(0.0, 240.0);
+    final inset = (overlayBox.size.width / 2).clamp(0.0, 16.0);
+    final width = (overlayBox.size.width - inset * 2).clamp(0.0, 240.0);
+    if (width == 0) return;
     final left = (origin.dx + (box.size.width - width) / 2).clamp(
-      16.0,
-      overlayBox.size.width - width - 16,
+      inset,
+      overlayBox.size.width - width - inset,
     );
     final below = origin.dy < 100;
     final style = AppStyle.of(context);

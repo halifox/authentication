@@ -1,3 +1,5 @@
+import 'dart:ui' show DisplayFeature, DisplayFeatureState, DisplayFeatureType;
+
 import 'package:authentication/l10n/generated/app_localizations.dart';
 import 'package:authentication/otp/account.dart';
 import 'package:authentication/router/app_router.dart';
@@ -150,6 +152,45 @@ void main() {
       await tester.pump(const Duration(milliseconds: 10));
     },
   );
+
+  testWidgets('a separating hinge keeps tabs and search in one pane', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(860, 640);
+    tester.view.displayFeatures = const [
+      DisplayFeature(
+        bounds: Rect.fromLTWH(420, 0, 20, 640),
+        type: DisplayFeatureType.hinge,
+        state: DisplayFeatureState.postureHalfOpened,
+      ),
+    ];
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDisplayFeatures);
+    final db = await pumpApp(tester);
+    addTearDown(() async {
+      await tester.pumpWidget(const SizedBox());
+      await db.close();
+    });
+
+    expect(tester.getRect(find.byType(GlassTabBar)).right, 420);
+    final addButton = find.byIcon(CupertinoIcons.add).hitTestable().last;
+    expect(tester.getRect(addButton).right, lessThan(420));
+    await openSearch(tester);
+    final searchField = find.byType(CupertinoTextField).hitTestable().first;
+    expect(tester.getRect(searchField).right, lessThan(420));
+    await tester.enterText(searchField, 'Example');
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    await tester.pumpAndSettle();
+    final back = find.byIcon(CupertinoIcons.back).hitTestable().first;
+    final title = find.text('Search results').hitTestable().last;
+    expect(tester.getRect(back).right, lessThan(420));
+    expect(tester.getRect(title).right, lessThan(420));
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(milliseconds: 10));
+  });
 
   testWidgets(
     'native search stays above the keyboard on a narrow scaled screen',

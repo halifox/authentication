@@ -9,13 +9,15 @@ Future<T?> showAppChoiceSheet<T>({
   required Map<T, String> options,
   T? value,
 }) async {
+  final style = AppStyle.of(context);
+  final cancel = CupertinoLocalizations.of(context).cancelButtonLabel;
   FocusManager.instance.primaryFocus?.unfocus();
   return GlassSheet.show<T>(
     context: context,
     quality: appGlassQuality,
     padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
     builder: (sheetContext) => DefaultTextStyle(
-      style: AppStyle.of(context).textTheme.bodyLarge!,
+      style: style.textTheme.bodyLarge!,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -23,28 +25,30 @@ Future<T?> showAppChoiceSheet<T>({
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
             child: Semantics(
               header: true,
-              child: Text(
-                title,
-                style: AppStyle.of(context).textTheme.titleLarge,
-              ),
+              child: Text(title, style: style.textTheme.titleLarge),
             ),
           ),
-          for (final option in options.entries)
-            Semantics(
-              selected: value == option.key,
-              child: GlassListTile(
-                title: Text(option.value),
-                leading: Icon(
-                  CupertinoIcons.check_mark,
-                  color: value == option.key
-                      ? AppStyle.of(context).colorScheme.primary
-                      : CupertinoColors.transparent,
+          AppGlassGroup(
+            children: [
+              for (final option in options.entries)
+                Semantics(
+                  selected: value == option.key,
+                  child: GlassListTile(
+                    title: Text(option.value),
+                    trailing: value == option.key
+                        ? Icon(
+                            CupertinoIcons.check_mark,
+                            color: style.colorScheme.primary,
+                          )
+                        : null,
+                    onTap: () => Navigator.pop(sheetContext, option.key),
+                  ),
                 ),
-                onTap: () => Navigator.pop(sheetContext, option.key),
-              ),
-            ),
+            ],
+          ),
+          const SizedBox(height: 8),
           GlassListTile(
-            title: Text(CupertinoLocalizations.of(context).cancelButtonLabel),
+            title: Text(cancel),
             onTap: () => Navigator.pop(sheetContext),
           ),
         ],
@@ -72,14 +76,15 @@ class AppGlassCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = AppStyle.of(context).colorScheme;
-    return GlassContainer.card(
-      surfaceStyle: GlassSurfaceStyle.solid,
-      color: colors.surfaceContainerLow,
-      padding: padding,
-      margin: margin,
-      child: DefaultTextStyle.merge(
-        style: TextStyle(color: colors.onSurface),
+    final style = AppStyle.of(context);
+    return DefaultTextStyle.merge(
+      style: TextStyle(color: style.colorScheme.onSurface),
+      child: GlassContainer.card(
+        surfaceStyle: GlassSurfaceStyle.solid,
+        color: style.colorScheme.surfaceContainerLow,
+        padding: padding,
+        margin: margin,
+        clipBehavior: repeated ? Clip.hardEdge : Clip.antiAlias,
         child: child,
       ),
     );
@@ -101,35 +106,45 @@ class AppSwitchTile extends StatelessWidget {
   final Widget? subtitle;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    label: label,
-    toggled: value,
-    enabled: onChanged != null,
-    onTap: onChanged == null ? null : () => onChanged!(!value),
-    child: ExcludeSemantics(
-      child: ExcludeFocus(
-        excluding: onChanged == null,
-        child: IgnorePointer(
-          ignoring: onChanged == null,
-          child: Opacity(
-            opacity: onChanged == null ? .5 : 1,
-            child: GlassListTile(
-              title: Text(label),
-              subtitle: subtitle,
-              titleStyle: AppStyle.of(context).textTheme.bodyLarge,
-              onTap: () => onChanged?.call(!value),
-              trailing: GlassSwitch(
+  Widget build(BuildContext context) {
+    final style = AppStyle.of(context);
+    final onChanged = this.onChanged;
+    final toggle = onChanged == null ? null : () => onChanged(!value);
+    return Semantics(
+      label: label,
+      toggled: value,
+      enabled: toggle != null,
+      onTap: toggle,
+      child: ExcludeSemantics(
+        child: GlassListTile(
+          title: Text(label),
+          subtitle: subtitle,
+          titleStyle: style.textTheme.bodyLarge?.copyWith(
+            color: toggle == null ? style.colorScheme.onSurfaceVariant : null,
+          ),
+          subtitleStyle: style.textTheme.bodyMedium?.copyWith(
+            color: style.colorScheme.onSurfaceVariant,
+          ),
+          onTap: toggle,
+          trailing: ExcludeFocus(
+            excluding: toggle == null,
+            child: IgnorePointer(
+              ignoring: toggle == null,
+              child: GlassSwitch(
                 value: value,
                 onChanged: (next) => onChanged?.call(next),
-                activeColor: AppStyle.of(context).colorScheme.primary,
+                activeColor: toggle == null
+                    ? style.colorScheme.onSurfaceVariant
+                    : style.colorScheme.primary,
                 quality: appGlassQuality,
+                enableHaptics: toggle != null,
               ),
             ),
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 class AppChoiceTile<T> extends StatelessWidget {
@@ -147,27 +162,37 @@ class AppChoiceTile<T> extends StatelessWidget {
   final ValueChanged<T>? onChanged;
 
   @override
-  Widget build(BuildContext context) => GlassListTile(
-    title: Text(label),
-    titleStyle: AppStyle.of(context).textTheme.bodyLarge,
-    subtitle: Text(options[value] ?? ''),
-    subtitleStyle: AppStyle.of(context).textTheme.bodyMedium
-        ?.copyWith(color: AppStyle.of(context).colorScheme.onSurfaceVariant),
-    trailing: const Icon(CupertinoIcons.chevron_up_chevron_down, size: 20),
-    onTap: onChanged == null
-        ? null
-        : () async {
-            final selection = await showAppChoiceSheet<T>(
-              context: context,
-              title: label,
-              value: value,
-              options: options,
-            );
-            if (context.mounted && selection != null) {
-              onChanged?.call(selection);
-            }
-          },
-  );
+  Widget build(BuildContext context) {
+    final style = AppStyle.of(context);
+    final onChanged = this.onChanged;
+    final current = options[value];
+    return GlassListTile(
+      title: Text(label),
+      titleStyle: style.textTheme.bodyLarge,
+      subtitle: current == null ? null : Text(current),
+      subtitleStyle: style.textTheme.bodyMedium?.copyWith(
+        color: onChanged == null
+            ? style.colorScheme.onSurfaceVariant
+            : style.colorScheme.primary,
+      ),
+      trailing: Icon(
+        CupertinoIcons.chevron_up_chevron_down,
+        size: 16,
+        color: style.colorScheme.onSurfaceVariant,
+      ),
+      onTap: onChanged == null
+          ? null
+          : () async {
+              final selection = await showAppChoiceSheet<T>(
+                context: context,
+                title: label,
+                value: value,
+                options: options,
+              );
+              if (context.mounted && selection != null) onChanged(selection);
+            },
+    );
+  }
 }
 
 /// A keyboard-aware glass dialog shared by confirmations and small forms.
@@ -208,10 +233,7 @@ class AppDialog extends StatelessWidget {
                     style: AppStyle.of(context).textTheme.bodyLarge!,
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (title != null) Text(title!),
-                        if (content != null) content!,
-                      ],
+                      children: [if (title != null) Text(title!), ?content],
                     ),
                   ),
                 ),
@@ -241,6 +263,7 @@ class AppGlassGroup extends StatelessWidget {
     return GlassGroupedSection(
       surfaceStyle: GlassSurfaceStyle.solid,
       margin: margin ?? EdgeInsets.zero,
+      dividerIndent: 16,
       header: header,
       footer: footer,
       children: children,

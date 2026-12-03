@@ -22,7 +22,7 @@ import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 class TokenListItem extends ConsumerWidget {
   /// 创建一个令牌列表项。
   /// [config] 身份验证条目配置数据。
-  const TokenListItem({super.key, required this.config, this.compact = false});
+  const TokenListItem({required this.config, this.compact = false, super.key});
 
   /// 身份验证配置
   final OtpAccount config;
@@ -236,15 +236,9 @@ class _TokenHeader extends ConsumerWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
+                  fontWeight: FontWeight.w600,
                   color: theme.colorScheme.onSurface,
                 ),
-              ),
-              Text(
-                l10n.copyCount(config.copyCount),
-                style: theme.textTheme.bodySmall,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
               ),
               if (ref.watch(showAccountNameProvider))
                 Text(
@@ -252,18 +246,25 @@ class _TokenHeader extends ConsumerWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant.withValues(
-                      alpha: 0.8,
-                    ),
+                    color: theme.colorScheme.onSurfaceVariant,
                   ),
                 ),
+              Text(
+                l10n.copyCount(config.copyCount),
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             ],
           ),
         ),
         _TokenAction(config: config),
         AppMenuButton<int>(
           tooltip: l10n.accountActions,
-          icon: CupertinoIcons.ellipsis_vertical,
+          icon: CupertinoIcons.ellipsis,
+          inContent: true,
           onSelected: (value) {
             switch (value) {
               case 0:
@@ -293,9 +294,11 @@ class _TokenIcon extends StatelessWidget {
       height: 48,
       width: 48,
       alignment: Alignment.center,
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: theme.colorScheme.primary,
-        borderRadius: BorderRadius.circular(12),
+        shape: const RoundedSuperellipseBorder(
+          borderRadius: BorderRadius.all(Radius.circular(14)),
+        ),
       ),
       child: AccountIcon(icon: iconPath),
     );
@@ -318,6 +321,7 @@ class _TokenAction extends ConsumerWidget {
                   .read(tokenItemProvider(config.id).notifier)
                   .incrementHotp(config),
         icon: CupertinoIcons.arrow_clockwise,
+        inContent: true,
       );
     }
     return _OtpTimer(period: config.period);
@@ -440,9 +444,11 @@ class _DigitBox extends StatelessWidget {
       height: compact ? 32 : 42,
       width: compact ? 30 : 40,
       alignment: Alignment.center,
-      decoration: BoxDecoration(
+      decoration: ShapeDecoration(
         color: theme.colorScheme.tertiary,
-        borderRadius: BorderRadius.circular(14),
+        shape: RoundedSuperellipseBorder(
+          borderRadius: BorderRadius.circular(compact ? 8 : 12),
+        ),
       ),
       child: FittedBox(
         child: Text(
@@ -452,7 +458,7 @@ class _DigitBox extends StatelessWidget {
             color: theme.colorScheme.onTertiary,
             fontWeight: FontWeight.w900,
             fontFamily: systemFont ? null : 'VarelaRound',
-            height: 1.0, // 强制行高与字号一致
+            height: 1.0,
           ),
           textHeightBehavior: const TextHeightBehavior(
             applyHeightToFirstAscent: false,
@@ -472,24 +478,22 @@ class _OtpTimer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final intervalMs = period * 1000;
+    final now = DateTime.now().millisecondsSinceEpoch;
+    final remaining = intervalMs - (now % intervalMs);
+    final colors = AppStyle.of(context).colorScheme;
 
     return TweenAnimationBuilder<double>(
-      key: ValueKey(
-        DateTime.now().millisecondsSinceEpoch ~/ intervalMs,
-      ), // 每当一个周期结束时重启动画
-      tween: Tween(begin: 1.0, end: 0.0),
-      duration: Duration(
-        milliseconds: OTP.remainingMilliseconds(
-          intervalMilliseconds: intervalMs,
-        ),
+      key: ValueKey(now ~/ intervalMs),
+      tween: Tween(begin: remaining / intervalMs, end: 0.0),
+      duration: Duration(milliseconds: remaining),
+      onEnd: () => (context as Element).markNeedsBuild(),
+      builder: (context, value, child) => GlassProgressIndicator.circular(
+        value: value,
+        size: 22,
+        strokeWidth: 2.5,
+        color: colors.primary,
+        backgroundColor: colors.primaryContainer,
       ),
-      onEnd: () {
-        // 强制重建以获取新的剩余时间
-        (context as Element).markNeedsBuild();
-      },
-      builder: (context, value, child) {
-        return GlassProgressIndicator.circular(value: value, strokeWidth: 5.5);
-      },
     );
   }
 }

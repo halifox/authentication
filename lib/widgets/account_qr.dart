@@ -1,5 +1,6 @@
 import 'package:authentication/l10n/generated/app_localizations.dart';
 import 'package:authentication/otp/account.dart';
+import 'package:authentication/widgets/app_style.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:qr/qr.dart';
 
@@ -23,18 +24,32 @@ class AccountQr extends StatelessWidget {
       final image = QrImage(QrCode(payload: QrPayload.fromString(uri)));
       return LayoutBuilder(
         builder: (context, constraints) {
-          final size = constraints.maxWidth.clamp(0.0, 320.0);
-          if (size / (image.moduleCount + 8) < 2) {
+          final minimum = (image.moduleCount + 8) * 2.0;
+          final inset = constraints.maxWidth >= minimum + 16 ? 8.0 : 0.0;
+          final size = (constraints.maxWidth - inset * 2).clamp(0.0, 320.0);
+          if (size < minimum) {
             return Text(l10n.qrTooLarge);
           }
           return Center(
-            child: RepaintBoundary(
-              key: const ValueKey('account_qr'),
-              child: Semantics(
-                label: l10n.qrSecretSemantics,
-                child: CustomPaint(
-                  size: Size.square(size),
-                  painter: _QrPainter(image),
+            child: DecoratedBox(
+              decoration: ShapeDecoration(
+                color: AppStyle.of(context).colorScheme.surfaceContainer,
+                shape: const RoundedSuperellipseBorder(
+                  borderRadius: BorderRadius.all(Radius.circular(18)),
+                ),
+              ),
+              child: Padding(
+                padding: EdgeInsets.all(inset),
+                child: RepaintBoundary(
+                  key: const ValueKey('account_qr'),
+                  child: Semantics(
+                    image: true,
+                    label: l10n.qrSecretSemantics,
+                    child: CustomPaint(
+                      size: Size.square(size),
+                      painter: _QrPainter(image),
+                    ),
+                  ),
                 ),
               ),
             ),

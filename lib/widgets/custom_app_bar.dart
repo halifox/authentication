@@ -5,6 +5,8 @@ import 'package:authentication/widgets/glass_surface.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
+const appToolbarHeight = 56.0;
+
 /// Shared navigation bar with balanced leading and trailing controls.
 class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   const CustomAppBar({
@@ -35,8 +37,10 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   GlassAppBar buildBar(
     BuildContext context, {
     GlassLargeTitleController? titleController,
-  }) => GlassAppBar(
-    toolbarHeight: 56,
+  }) => GlassAppBar.pinned(
+    toolbarHeight: appToolbarHeight,
+    buttonSize: 44,
+    backButton: false,
     largeTitleController: titleController,
     padding: const EdgeInsets.symmetric(horizontal: 16),
     title: Text(
@@ -50,58 +54,73 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
         color: AppStyle.of(context).colorScheme.onSurface,
       ),
     ),
-    leading: leftIcon == null
-        ? null
-        : AppBarIconButton(
-            icon: leftIcon,
-            tooltip:
-                leftTooltip ??
-                (leftIcon == CupertinoIcons.back
-                    ? CupertinoLocalizations.of(context).backButtonLabel
-                    : null),
-            onPressed: leftOnPressed == null
-                ? null
-                : () => leftOnPressed!(context),
-          ),
+    leading: [
+      if (leftIcon case final icon?)
+        GlassBarItem.icon(
+          id: icon,
+          icon: Icon(icon),
+          label:
+              leftTooltip ??
+              (icon == CupertinoIcons.back
+                  ? CupertinoLocalizations.of(context).backButtonLabel
+                  : null),
+          enabled: leftOnPressed != null,
+          onTap: () => leftOnPressed?.call(context),
+        ),
+    ],
     actions: [
-      if (rightIcon != null)
-        AppBarIconButton(
-          icon: rightIcon,
-          tooltip: rightTooltip,
-          onPressed: rightOnPressed == null
-              ? null
-              : () => rightOnPressed!(context),
+      if (rightIcon case final icon?)
+        GlassBarItem.icon(
+          id: icon,
+          icon: Icon(icon),
+          label: rightTooltip,
+          enabled: rightOnPressed != null,
+          onTap: () => rightOnPressed?.call(context),
         ),
     ],
   );
 
   @override
-  Size get preferredSize => const Size.fromHeight(56);
+  Size get preferredSize => const Size.fromHeight(appToolbarHeight);
 }
 
 class AppBarIconButton extends StatelessWidget {
-  const AppBarIconButton({super.key, this.icon, this.onPressed, this.tooltip});
+  const AppBarIconButton({
+    super.key,
+    this.icon,
+    this.onPressed,
+    this.tooltip,
+    this.inContent = false,
+  });
   final IconData? icon;
   final VoidCallback? onPressed;
   final String? tooltip;
+  final bool inContent;
 
   @override
   Widget build(BuildContext context) {
     if (icon == null) return const SizedBox(width: 44, height: 44);
-    final colors = AppStyle.of(context).colorScheme;
-    final button = GlassIconButton(
-      icon: Icon(icon, color: colors.onSurface),
-      onPressed: onPressed,
-      semanticLabel: tooltip,
-      size: 44,
-      iconSize: 22,
-      shape: GlassIconButtonShape.circle,
-      useOwnLayer: true,
-      quality: appGlassQuality,
-      settings: LiquidGlassSettings(
-        glassColor: colors.surfaceContainer.withValues(alpha: .65),
-      ),
-    );
+    final foreground = AppStyle.of(context).colorScheme.onSurface;
+    final button = inContent
+        ? GlassButton.custom(
+            onTap: onPressed ?? () {},
+            enabled: onPressed != null,
+            label: tooltip ?? '',
+            width: 44,
+            height: 44,
+            style: GlassButtonStyle.transparent,
+            child: Icon(icon, size: 20, color: foreground),
+          )
+        : GlassIconButton(
+            icon: Icon(icon, color: foreground),
+            onPressed: onPressed,
+            semanticLabel: tooltip,
+            size: 44,
+            iconSize: 22,
+            shape: GlassIconButtonShape.circle,
+            useOwnLayer: true,
+            quality: appGlassQuality,
+          );
     return tooltip == null
         ? button
         : AppTooltip(message: tooltip!, child: button);
@@ -116,6 +135,7 @@ class AppMenuButton<T> extends StatelessWidget {
     required this.options,
     required this.onSelected,
     this.value,
+    this.inContent = false,
     super.key,
   });
 
@@ -123,12 +143,14 @@ class AppMenuButton<T> extends StatelessWidget {
   final String tooltip;
   final Map<T, String> options;
   final T? value;
+  final bool inContent;
   final ValueChanged<T>? onSelected;
 
   @override
   Widget build(BuildContext context) => AppBarIconButton(
     icon: icon,
     tooltip: tooltip,
+    inContent: inContent,
     onPressed: onSelected == null
         ? null
         : () async {

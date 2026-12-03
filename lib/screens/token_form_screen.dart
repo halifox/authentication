@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:authentication/actions/account_actions.dart';
 import 'package:authentication/actions/icon_selection_provider.dart';
 import 'package:authentication/l10n/generated/app_localizations.dart';
@@ -12,10 +10,10 @@ import 'package:authentication/widgets/account_icon.dart';
 import 'package:authentication/widgets/account_qr.dart';
 import 'package:authentication/widgets/action_result_sheet.dart';
 import 'package:authentication/widgets/app_scaffold.dart';
+import 'package:authentication/widgets/app_style.dart';
 import 'package:authentication/widgets/category_selection.dart';
 import 'package:authentication/widgets/custom_app_bar.dart';
 import 'package:authentication/widgets/glass_inputs.dart';
-import 'package:authentication/widgets/glass_quality.dart';
 import 'package:authentication/widgets/glass_surface.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
@@ -122,150 +120,153 @@ class TokenFormScreen extends HookConsumerWidget {
               preserveExistingIcon: icon.value == null,
             );
           };
+    final title = isSaved
+        ? l10n.editAccount
+        : returnToOrigin
+        ? l10n.reviewExternalAccount
+        : l10n.addAccount;
+    final style = AppStyle.of(context);
+
     return AppScaffold(
-      appBar: CustomAppBar(
-        title: isSaved
-            ? l10n.editAccount
-            : returnToOrigin
-            ? l10n.reviewExternalAccount
-            : l10n.addAccount,
-      ),
-      body: AdaptiveLiquidGlassLayer(
-        quality: appGlassQuality,
-        settings: const LiquidGlassSettings(
-          blur: 20,
-          thickness: 10,
-          glassColor: Color.fromRGBO(255, 255, 255, .12),
-          lightAngle: .75 * math.pi,
-          lightIntensity: .7,
-          ambientStrength: .4,
-          saturation: 1.2,
-          refractiveIndex: .7,
-          chromaticAberration: 0,
-        ),
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          physics: const BouncingScrollPhysics(),
-          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                isSaved ? l10n.editAccount : l10n.addAccount,
-                style: const TextStyle(
-                  fontSize: 28,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              const SizedBox(height: 32),
-              GlassCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    _buildTextField(
-                      label: l10n.issuer,
-                      controller: issuerController,
-                      suffixIcon: _buildIcon(
-                        context,
-                        chosenIcon,
-                        (value) => icon.value = value,
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    _buildTextField(
-                      label: l10n.account,
-                      controller: accountController,
-                    ),
-                    const SizedBox(height: 16),
-                    _buildDropdown<String>(l10n.type, type.value, typeLabels, (
-                      value,
-                    ) {
-                      type.value = value;
-                      digitsController.text = switch (value) {
-                        'steam' => '5',
-                        'yandex' => '8',
-                        _ => '6',
-                      };
-                      if (value == 'steam' || value == 'yandex')
-                        periodController.text = '30';
-                    }),
-                    const SizedBox(height: 16),
-                    _buildPasswordTextField(
-                      secretController,
-                      l10n.secret,
-                      helperText: l10n.manualSecretHint,
-                    ),
-                    const SizedBox(height: 16),
-                    switch (type.value) {
-                      'totp' || 'hotp' => _buildDropdown<String>(
-                        l10n.algorithm,
-                        algorithm.value,
-                        algorithmLabels,
-                        (value) => algorithm.value = value,
-                      ),
-                      'motp' || 'yandex' => _buildPasswordTextField(
-                        pinController,
-                        expectedPinLength != null && type.value == 'yandex'
-                            ? l10n.pinLengthRequired(expectedPinLength!)
-                            : l10n.pin,
-                      ),
-                      _ => const SizedBox.shrink(),
-                    },
-                    const SizedBox(height: 16),
-                    _buildDigitsOnlyTextField(digitsController, l10n.digits),
-                    const SizedBox(height: 16),
-                    if (type.value == 'hotp')
-                      _buildDigitsOnlyTextField(
-                        counterController,
-                        l10n.counter,
-                        action: TextInputAction.done,
-                      )
-                    else
-                      _buildDigitsOnlyTextField(
-                        periodController,
-                        l10n.period,
-                        action: TextInputAction.done,
-                      ),
-                    const SizedBox(height: 24),
-                    GlassButton.custom(
-                      onTap: () => save?.call(),
-                      enabled: save != null,
-                      height: 56,
-                      style: GlassButtonStyle.transparent,
-                      child: Center(
-                        child: Text(
-                          l10n.save,
-                          style: const TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                          ),
+      largeTitle: true,
+      appBar: CustomAppBar(title: title),
+      body: AppPageScrollView(
+        maxWidth: 656,
+        slivers: [
+          SliverPadding(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            sliver: SliverToBoxAdapter(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (isSaved) ...[
+                    AppGlassGroup(
+                      children: [
+                        GlassListTile(
+                          title: Text(l10n.assignCategories),
+                          leading: const Icon(CupertinoIcons.tag),
+                          trailing: GlassListTile.chevron,
+                          onTap: busy
+                              ? null
+                              : () => assignAccountCategories(
+                                  context,
+                                  ref,
+                                  args.id,
+                                ),
                         ),
+                        GlassListTile(
+                          title: Text(l10n.showSavedAccountQr),
+                          leading: const Icon(CupertinoIcons.qrcode),
+                          trailing: GlassListTile.chevron,
+                          onTap: busy
+                              ? null
+                              : () => _showAccountQr(context, ref, args.id),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                  ],
+                  AdaptiveLiquidGlassLayer(
+                    // The account editor follows the GlassCard form in AGENTS.md.
+                    // ignore: deprecated_member_use
+                    child: GlassCard(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        spacing: 16,
+                        children: [
+                          GlassFormField(
+                            label: l10n.selectIcon,
+                            child: _buildIcon(
+                              context,
+                              chosenIcon,
+                              (value) => icon.value = value,
+                            ),
+                          ),
+                          AppTextField(
+                            glass: true,
+                            label: l10n.issuer,
+                            controller: issuerController,
+                          ),
+                          AppTextField(
+                            glass: true,
+                            label: l10n.account,
+                            controller: accountController,
+                          ),
+                          _buildPasswordTextField(
+                            secretController,
+                            l10n.secret,
+                            helperText: l10n.manualSecretHint,
+                          ),
+                          AppPickerField<String>(
+                            label: l10n.type,
+                            value: type.value,
+                            options: typeLabels,
+                            onChanged: (value) {
+                              type.value = value;
+                              digitsController.text = switch (value) {
+                                'steam' => '5',
+                                'yandex' => '8',
+                                _ => '6',
+                              };
+                              if (value == 'steam' || value == 'yandex') {
+                                periodController.text = '30';
+                              }
+                            },
+                          ),
+                          if (type.value == 'totp' || type.value == 'hotp')
+                            AppPickerField<String>(
+                              label: l10n.algorithm,
+                              value: algorithm.value,
+                              options: algorithmLabels,
+                              onChanged: (value) => algorithm.value = value,
+                            ),
+                          if (type.value == 'motp' || type.value == 'yandex')
+                            _buildPasswordTextField(
+                              pinController,
+                              expectedPinLength != null &&
+                                      type.value == 'yandex'
+                                  ? l10n.pinLengthRequired(expectedPinLength!)
+                                  : l10n.pin,
+                            ),
+                          _buildDigitsOnlyTextField(
+                            digitsController,
+                            l10n.digits,
+                          ),
+                          if (type.value == 'hotp')
+                            _buildDigitsOnlyTextField(
+                              counterController,
+                              l10n.counter,
+                              action: TextInputAction.done,
+                            )
+                          else
+                            _buildDigitsOnlyTextField(
+                              periodController,
+                              l10n.period,
+                              action: TextInputAction.done,
+                            ),
+                          GlassButton.custom(
+                            onTap: () => save?.call(),
+                            enabled: save != null,
+                            height: 56,
+                            style: GlassButtonStyle.prominent,
+                            child: Center(
+                              child: Text(
+                                l10n.save,
+                                style: style.textTheme.titleMedium?.copyWith(
+                                  color: style.colorScheme.onPrimary,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
-              if (isSaved) ...[
-                const SizedBox(height: 32),
-                GlassListTile(
-                  title: Text(l10n.assignCategories),
-                  leading: const Icon(CupertinoIcons.tag),
-                  onTap: busy
-                      ? null
-                      : () => assignAccountCategories(context, ref, args.id),
-                ),
-                GlassListTile(
-                  title: Text(l10n.showSavedAccountQr),
-                  leading: const Icon(CupertinoIcons.qrcode),
-                  onTap: busy
-                      ? null
-                      : () => _showAccountQr(context, ref, args.id),
-                ),
-              ],
-              const SizedBox(height: 32),
-            ],
+            ),
           ),
-        ),
+        ],
       ),
     );
   }
@@ -357,10 +358,12 @@ class TokenFormScreen extends HookConsumerWidget {
               children: [
                 Text(l10n.qrSecretWarning),
                 const SizedBox(height: 16),
-                SizedBox(
-                  width: 320,
-                  height: 320,
-                  child: AccountQr(account: account),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 320),
+                  child: AspectRatio(
+                    aspectRatio: 1,
+                    child: AccountQr(account: account),
+                  ),
                 ),
               ],
             ),
@@ -410,25 +413,6 @@ class TokenFormScreen extends HookConsumerWidget {
     );
   }
 
-  Widget _buildTextField({
-    required String label,
-    TextEditingController? controller,
-    Widget? suffixIcon,
-  }) {
-    return AppTextField(
-      glass: true,
-      prefixIcon: Icon(
-        suffixIcon != null
-            ? CupertinoIcons.building_2_fill
-            : CupertinoIcons.person,
-        size: 20,
-      ),
-      controller: controller,
-      label: label,
-      suffixIcon: suffixIcon,
-    );
-  }
-
   Widget _buildPasswordTextField(
     TextEditingController controller,
     String label, {
@@ -443,43 +427,25 @@ class TokenFormScreen extends HookConsumerWidget {
     sensitive: true,
   );
 
-  Widget _buildDropdown<T>(
-    String label,
-    T initialValue,
-    Map<T, String> options,
-    void Function(T) onChanged,
-  ) => AppPickerField<T>(
-    label: label,
-    value: initialValue,
-    options: options,
-    onChanged: onChanged,
-  );
-
   Widget _buildIcon(
     BuildContext context,
     String icon,
-    void Function(String) onChange,
-  ) => Padding(
-    padding: const EdgeInsets.all(6.0),
+    ValueChanged<String> onChange,
+  ) => Align(
+    alignment: AlignmentDirectional.centerStart,
     child: GlassButton.custom(
-      style: GlassButtonStyle.transparent,
-      quality: appGlassQuality,
+      style: GlassButtonStyle.filled,
       label: AppLocalizations.of(context)!.selectIcon,
       onTap: () async {
         final iconPath = await Navigator.pushNamed<String>(
           context,
           AppRoutes.icons,
         );
-        if (iconPath != null) {
-          onChange(iconPath);
-        }
+        if (context.mounted && iconPath != null) onChange(iconPath);
       },
-      width: 44,
-      height: 44,
-      child: AccountIcon(
-        icon: icon,
-        color: CupertinoColors.secondaryLabel.resolveFrom(context),
-      ),
+      width: 56,
+      height: 56,
+      child: AccountIcon(icon: icon, size: 28),
     ),
   );
 
