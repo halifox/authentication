@@ -95,6 +95,70 @@ class AppGlassCard extends StatelessWidget {
   }
 }
 
+/// The shared row treatment for settings and account actions.
+class AppGlassListTile extends StatelessWidget {
+  const AppGlassListTile({
+    required this.label,
+    this.icon,
+    this.subtitle,
+    this.trailing,
+    this.showChevron = false,
+    this.destructive = false,
+    this.onTap,
+    super.key,
+  });
+
+  final String label;
+  final IconData? icon;
+  final Widget? subtitle;
+  final Widget? trailing;
+  final bool showChevron;
+  final bool destructive;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = AppStyle.of(context);
+    final colors = style.colorScheme;
+    return GlassListTile(
+      leading: icon == null
+          ? null
+          : SizedBox.square(
+              dimension: 32,
+              child: DecoratedBox(
+                decoration: ShapeDecoration(
+                  color: colors.surfaceContainer,
+                  shape: const ContinuousRectangleBorder(
+                    borderRadius: BorderRadius.all(Radius.circular(14)),
+                  ),
+                ),
+                child: Icon(icon, size: 17, color: colors.onSurfaceVariant),
+              ),
+            ),
+      title: subtitle == null
+          ? Container(
+              constraints: const BoxConstraints(minHeight: 32),
+              alignment: AlignmentDirectional.centerStart,
+              child: Text(label),
+            )
+          : Text(label),
+      subtitle: subtitle,
+      titleStyle: style.textTheme.bodyLarge?.copyWith(
+        color: onTap == null
+            ? colors.onSurfaceVariant
+            : destructive
+            ? colors.error
+            : colors.onSurface,
+      ),
+      subtitleStyle: style.textTheme.bodyMedium?.copyWith(
+        color: colors.onSurfaceVariant,
+      ),
+      trailing: trailing ?? (showChevron ? GlassListTile.chevron : null),
+      onTap: onTap,
+    );
+  }
+}
+
 class AppSwitchTile extends StatelessWidget {
   const AppSwitchTile({
     required this.label,
@@ -120,15 +184,9 @@ class AppSwitchTile extends StatelessWidget {
       enabled: toggle != null,
       onTap: toggle,
       child: ExcludeSemantics(
-        child: GlassListTile(
-          title: Text(label),
+        child: AppGlassListTile(
+          label: label,
           subtitle: subtitle,
-          titleStyle: style.textTheme.bodyLarge?.copyWith(
-            color: toggle == null ? style.colorScheme.onSurfaceVariant : null,
-          ),
-          subtitleStyle: style.textTheme.bodyMedium?.copyWith(
-            color: style.colorScheme.onSurfaceVariant,
-          ),
           onTap: toggle,
           trailing: ExcludeFocus(
             excluding: toggle == null,
@@ -167,23 +225,12 @@ class AppChoiceTile<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = AppStyle.of(context);
     final onChanged = this.onChanged;
     final current = options[value];
-    return GlassListTile(
-      title: Text(label),
-      titleStyle: style.textTheme.bodyLarge,
+    return AppGlassListTile(
+      label: label,
       subtitle: current == null ? null : Text(current),
-      subtitleStyle: style.textTheme.bodyMedium?.copyWith(
-        color: onChanged == null
-            ? style.colorScheme.onSurfaceVariant
-            : style.colorScheme.primary,
-      ),
-      trailing: Icon(
-        CupertinoIcons.chevron_up_chevron_down,
-        size: 16,
-        color: style.colorScheme.onSurfaceVariant,
-      ),
+      showChevron: true,
       onTap: onChanged == null
           ? null
           : () async {
@@ -268,7 +315,7 @@ class AppGlassGroup extends StatelessWidget {
       surfaceStyle: GlassSurfaceStyle.solid,
       margin: margin ?? EdgeInsets.zero,
       dividerIndent: 16,
-      header: header,
+      header: header == null ? null : Semantics(header: true, child: header),
       footer: footer,
       children: children,
     );

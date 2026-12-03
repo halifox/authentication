@@ -252,94 +252,44 @@ class AddAccountScreen extends ConsumerWidget {
         ],
       ),
     };
-    final style = AppStyle.of(context);
-    final colors = style.colorScheme;
     final sections = [
       for (final group in {for (final option in options) option.group})
         Padding(
           padding: const EdgeInsets.only(bottom: 16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+          child: AppGlassGroup(
+            header: Text(switch ((page, group)) {
+              (AccountActionPage.add, 0) => l10n.addMethods,
+              (AccountActionPage.add, _) => l10n.settingsHelp,
+              (AccountActionPage.backupHub, 0) => l10n.appBackupGroup,
+              (AccountActionPage.backupHub, _) => l10n.settingsData,
+              (AccountActionPage.importFile, 0) => l10n.appBackupGroup,
+              (AccountActionPage.importFile, 1) => l10n.uriFormats,
+              (AccountActionPage.importFile, _) => l10n.otherSources,
+              (AccountActionPage.exportFile, 0) => l10n.appBackupGroup,
+              (AccountActionPage.exportFile, _) => l10n.plainExports,
+            }),
             children: [
-              Padding(
-                padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 8),
-                child: Semantics(
-                  header: true,
-                  child: Text(
-                    switch ((page, group)) {
-                      (AccountActionPage.add, 0) => l10n.addMethods,
-                      (AccountActionPage.add, _) => l10n.settingsHelp,
-                      (AccountActionPage.backupHub, 0) => l10n.appBackupGroup,
-                      (AccountActionPage.backupHub, _) => l10n.settingsData,
-                      (AccountActionPage.importFile, 0) => l10n.appBackupGroup,
-                      (AccountActionPage.importFile, 1) => l10n.uriFormats,
-                      (AccountActionPage.importFile, _) => l10n.otherSources,
-                      (AccountActionPage.exportFile, 0) => l10n.appBackupGroup,
-                      (AccountActionPage.exportFile, _) => l10n.plainExports,
-                    },
-                    style: style.textTheme.labelLarge?.copyWith(
-                      color: colors.onSurfaceVariant,
-                    ),
-                  ),
+              for (final option in options.where(
+                (option) => option.group == group,
+              ))
+                AppGlassListTile(
+                  label: option.label,
+                  icon: option.icon,
+                  showChevron: !busy,
+                  onTap: busy ? null : option.onTap,
                 ),
-              ),
-              AppGlassCard(
-                padding: EdgeInsets.zero,
-                child: Column(
-                  children: [
-                    for (final (index, option)
-                        in options
-                            .where((option) => option.group == group)
-                            .indexed) ...[
-                      if (index > 0)
-                        const GlassDivider(indent: 16, endIndent: 16),
-                      GlassListTile(
-                        leading: SizedBox.square(
-                          dimension: 32,
-                          child: DecoratedBox(
-                            decoration: ShapeDecoration(
-                              color: colors.surfaceContainer,
-                              shape: ContinuousRectangleBorder(
-                                borderRadius: BorderRadius.circular(14),
-                              ),
-                            ),
-                            child: Icon(
-                              option.icon,
-                              size: 17,
-                              color: colors.onSurfaceVariant,
-                            ),
-                          ),
-                        ),
-                        title: Text(option.label),
-                        titleStyle: busy
-                            ? style.textTheme.bodyLarge?.copyWith(
-                                color: colors.onSurfaceVariant,
-                              )
-                            : style.textTheme.bodyLarge,
-                        trailing: busy ? null : GlassListTile.chevron,
-                        onTap: busy ? null : option.onTap,
-                      ),
-                    ],
-                    if (page == AccountActionPage.backupHub && group == 1) ...[
-                      const GlassDivider(indent: 16, endIndent: 16),
-                      AppSwitchTile(
-                        label: l10n.backupReminders,
-                        value:
-                            ref
-                                .watch(settingsProvider)
-                                .value?[backupRemindersKey] ??
-                            true,
-                        onChanged:
-                            ref.watch(settingsOperationsProvider).isLoading
-                            ? null
-                            : (value) => ref
-                                  .read(settingsOperationsProvider.notifier)
-                                  .update(backupRemindersKey, value),
-                      ),
-                    ],
-                  ],
+              if (page == AccountActionPage.backupHub && group == 1)
+                AppSwitchTile(
+                  label: l10n.backupReminders,
+                  value:
+                      ref.watch(settingsProvider).value?[backupRemindersKey] ??
+                      true,
+                  onChanged: ref.watch(settingsOperationsProvider).isLoading
+                      ? null
+                      : (value) => ref
+                            .read(settingsOperationsProvider.notifier)
+                            .update(backupRemindersKey, value),
                 ),
-              ),
             ],
           ),
         ),

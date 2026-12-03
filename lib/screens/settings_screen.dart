@@ -216,14 +216,10 @@ class SettingsScreen extends ConsumerWidget {
             SettingsItemModel option(String key) => options[key]!;
 
             Widget link(String title, String route, IconData icon) =>
-                GlassListTile(
-                  title: Text(title),
-                  leading: Icon(
-                    icon,
-                    color: AppStyle.of(context).colorScheme.primary,
-                    size: 22,
-                  ),
-                  trailing: const Icon(CupertinoIcons.chevron_right, size: 16),
+                AppGlassListTile(
+                  label: title,
+                  icon: icon,
+                  showChevron: true,
                   onTap: () => Navigator.pushNamed(context, route),
                 );
 
@@ -290,7 +286,7 @@ class SettingsScreen extends ConsumerWidget {
                     enabled: !busy,
                   )
                 else
-                  GlassListTile(title: Text(l10n.screenProtectionUnsupported)),
+                  AppGlassListTile(label: l10n.screenProtectionUnsupported),
               ],
             );
             final help = AppGlassGroup(
@@ -462,8 +458,8 @@ class PasswordScreen extends HookConsumerWidget {
                 children: [
                   integerSettings.when(
                     loading: () => const GlassProgressIndicator.circular(),
-                    error: (_, _) => GlassListTile(
-                      title: Text(l10n.settingsLoadError),
+                    error: (_, _) => AppGlassListTile(
+                      label: l10n.settingsLoadError,
                       subtitle: Text(l10n.screenProtectionRetry),
                       trailing: const Icon(CupertinoIcons.arrow_clockwise),
                       onTap: () => ref.invalidate(integerSettingsProvider),
@@ -563,14 +559,10 @@ class PasswordScreen extends HookConsumerWidget {
               const SizedBox(height: 16),
               AppGlassGroup(
                 children: [
-                  GlassListTile(
-                    title: Text(l10n.passwordRemove),
-                    leading: const Icon(CupertinoIcons.trash),
-                    titleStyle: style.textTheme.bodyLarge?.copyWith(
-                      color: canRemove
-                          ? style.colorScheme.error
-                          : style.colorScheme.onSurfaceVariant,
-                    ),
+                  AppGlassListTile(
+                    label: l10n.passwordRemove,
+                    icon: CupertinoIcons.trash,
+                    destructive: true,
                     onTap: canRemove ? () => change(true) : null,
                   ),
                 ],
@@ -733,27 +725,18 @@ class AutomaticBackupScreen extends HookConsumerWidget {
             const SizedBox(height: 16),
             AppGlassGroup(
               children: [
-                GlassListTile(
-                  title: Text(l10n.autoBackupRetry),
-                  leading: const Icon(CupertinoIcons.arrow_clockwise),
-                  titleStyle: style.textTheme.bodyLarge?.copyWith(
-                    color: canRun
-                        ? style.colorScheme.onSurface
-                        : style.colorScheme.onSurfaceVariant,
-                  ),
+                AppGlassListTile(
+                  label: l10n.autoBackupRetry,
+                  icon: CupertinoIcons.arrow_clockwise,
                   onTap: canRun
                       ? () =>
                             ref.read(automaticBackupProvider.notifier).runNow()
                       : null,
                 ),
-                GlassListTile(
-                  title: Text(l10n.autoBackupDisable),
-                  leading: const Icon(CupertinoIcons.xmark_circle),
-                  titleStyle: style.textTheme.bodyLarge?.copyWith(
-                    color: canDisable
-                        ? style.colorScheme.error
-                        : style.colorScheme.onSurfaceVariant,
-                  ),
+                AppGlassListTile(
+                  label: l10n.autoBackupDisable,
+                  icon: CupertinoIcons.xmark_circle,
+                  destructive: true,
                   onTap: canDisable
                       ? () =>
                             ref.read(automaticBackupProvider.notifier).disable()
