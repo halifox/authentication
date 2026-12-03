@@ -36,70 +36,75 @@ class ActionResultSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = AppStyle.of(context);
     final l10n = AppLocalizations.of(context)!;
-    return SafeArea(
-      child: Align(
-        alignment: Alignment.bottomCenter,
-        child: DefaultTextStyle(
-          style: theme.textTheme.bodyLarge!.copyWith(
-            color: theme.colorScheme.onSurface,
-          ),
-          child: GlassSheet(
-            quality: appGlassQuality,
-            padding: const EdgeInsets.fromLTRB(24, 20, 24, 16),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Align(
-                  child: DecoratedBox(
-                    decoration: ShapeDecoration(
-                      color: state == 1
-                          ? theme.colorScheme.primaryContainer
-                          : theme.colorScheme.errorContainer,
-                      shape: const CircleBorder(),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.all(12),
-                      child: Icon(
-                        state == 1
-                            ? CupertinoIcons.check_mark
-                            : CupertinoIcons.exclamationmark,
-                        size: 28,
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        GlassModalSheet(
+          detents: const {GlassSheetDetent.fitted},
+          dismissible: false,
+          quality: appGlassQuality,
+          padding: const EdgeInsets.fromLTRB(24, 20, 24, 16),
+          child: DefaultTextStyle(
+            style: theme.textTheme.bodyLarge!.copyWith(
+              color: theme.colorScheme.onSurface,
+            ),
+            child: SingleChildScrollView(
+              primary: true,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Align(
+                    child: DecoratedBox(
+                      decoration: ShapeDecoration(
                         color: state == 1
-                            ? theme.colorScheme.primary
-                            : theme.colorScheme.error,
+                            ? theme.colorScheme.primaryContainer
+                            : theme.colorScheme.errorContainer,
+                        shape: const CircleBorder(),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.all(12),
+                        child: Icon(
+                          state == 1
+                              ? CupertinoIcons.check_mark
+                              : CupertinoIcons.exclamationmark,
+                          size: 28,
+                          color: state == 1
+                              ? theme.colorScheme.primary
+                              : theme.colorScheme.error,
+                        ),
                       ),
                     ),
                   ),
-                ),
-                const SizedBox(height: 16),
-                Semantics(
-                  header: true,
-                  child: Text(
-                    title,
-                    style: theme.textTheme.headlineSmall,
-                    textAlign: TextAlign.center,
+                  const SizedBox(height: 16),
+                  Semantics(
+                    header: true,
+                    child: Text(
+                      title,
+                      style: theme.textTheme.headlineSmall,
+                      textAlign: TextAlign.center,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 8),
-                Text(message, textAlign: TextAlign.center),
-                const SizedBox(height: 24),
-                AppButton(
-                  onPressed: () => Navigator.pop(context, true),
-                  prominent: false,
-                  child: Text(l10n.ok),
-                ),
-                if (falseButtonVisible)
+                  const SizedBox(height: 8),
+                  Text(message, textAlign: TextAlign.center),
+                  const SizedBox(height: 24),
                   AppButton(
-                    onPressed: () => Navigator.pop(context, false),
+                    onPressed: () => Navigator.pop(context, true),
                     prominent: false,
-                    child: Text(l10n.cancel),
+                    child: Text(l10n.ok),
                   ),
-              ],
+                  if (falseButtonVisible)
+                    AppButton(
+                      onPressed: () => Navigator.pop(context, false),
+                      prominent: false,
+                      child: Text(l10n.cancel),
+                    ),
+                ],
+              ),
             ),
           ),
         ),
-      ),
+      ],
     );
   }
 }

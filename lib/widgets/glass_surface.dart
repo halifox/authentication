@@ -12,46 +12,50 @@ Future<T?> showAppChoiceSheet<T>({
   final style = AppStyle.of(context);
   final cancel = CupertinoLocalizations.of(context).cancelButtonLabel;
   FocusManager.instance.primaryFocus?.unfocus();
-  return GlassSheet.show<T>(
+  return GlassModalSheet.show<T>(
     context: context,
     quality: appGlassQuality,
+    detents: const {GlassSheetDetent.fitted},
     padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
     builder: (sheetContext) => DefaultTextStyle(
       style: style.textTheme.bodyLarge!,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-            child: Semantics(
-              header: true,
-              child: Text(title, style: style.textTheme.titleLarge),
+      child: SingleChildScrollView(
+        primary: true,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+              child: Semantics(
+                header: true,
+                child: Text(title, style: style.textTheme.titleLarge),
+              ),
             ),
-          ),
-          AppGlassGroup(
-            children: [
-              for (final option in options.entries)
-                Semantics(
-                  selected: value == option.key,
-                  child: GlassListTile(
-                    title: Text(option.value),
-                    trailing: value == option.key
-                        ? Icon(
-                            CupertinoIcons.check_mark,
-                            color: style.colorScheme.primary,
-                          )
-                        : null,
-                    onTap: () => Navigator.pop(sheetContext, option.key),
+            AppGlassGroup(
+              children: [
+                for (final option in options.entries)
+                  Semantics(
+                    selected: value == option.key,
+                    child: GlassListTile(
+                      title: Text(option.value),
+                      trailing: value == option.key
+                          ? Icon(
+                              CupertinoIcons.check_mark,
+                              color: style.colorScheme.primary,
+                            )
+                          : null,
+                      onTap: () => Navigator.pop(sheetContext, option.key),
+                    ),
                   ),
-                ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          GlassListTile(
-            title: Text(cancel),
-            onTap: () => Navigator.pop(sheetContext),
-          ),
-        ],
+              ],
+            ),
+            const SizedBox(height: 8),
+            GlassListTile(
+              title: Text(cancel),
+              onTap: () => Navigator.pop(sheetContext),
+            ),
+          ],
+        ),
       ),
     ),
   );

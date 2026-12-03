@@ -50,7 +50,7 @@ GitHub Actions 在 `master` 上使用 Release Please 根据 Conventional Commits
 
 本地构建 Android Release 时，可在 `android/key.properties` 配置 `storeFile`、`storePassword`、`keyAlias` 和 `keyPassword`；`storeFile` 相对于 `android` 目录。密钥文件和配置不得提交到仓库。
 
-Web 数据库运行文件 `web/drift_worker.js` 和 `web/sqlite3.wasm` 来自锁定的 drift 2.35.3 包（后者位于该包的 devtools 构建目录）。更新 drift 或 sqlite3 时需要同时更新这两个文件，并在浏览器中验证数据库创建、重启和备份恢复。
+Web 数据库运行文件 `web/drift_worker.js` 和 `web/sqlite3.wasm` 来自锁定的 drift 2.35.4 包（后者位于该包的 devtools 构建目录）。更新 drift 或 sqlite3 时需要同时更新这两个文件，并在浏览器中验证数据库创建、重启和备份恢复。
 
 ## 致谢
 
