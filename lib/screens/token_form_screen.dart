@@ -126,6 +126,7 @@ class TokenFormScreen extends HookConsumerWidget {
         ? l10n.reviewExternalAccount
         : l10n.addAccount;
     final style = AppStyle.of(context);
+    const saveButtonHeight = 56.0;
 
     return AppScaffold(
       largeTitle: true,
@@ -247,7 +248,10 @@ class TokenFormScreen extends HookConsumerWidget {
                           GlassButton.custom(
                             onTap: () => save?.call(),
                             enabled: save != null,
-                            height: 56,
+                            height: saveButtonHeight,
+                            shape: const LiquidRoundedSuperellipse(
+                              borderRadius: saveButtonHeight / 2,
+                            ),
                             style: GlassButtonStyle.prominent,
                             child: Center(
                               child: Text(

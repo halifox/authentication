@@ -10,8 +10,48 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 void main() {
+  testWidgets('wide account form reveals a full 56-point save capsule', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1280, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    FlutterSecureStorage.setMockInitialValues({});
+    final db = AppDatabase(NativeDatabase.memory());
+    db.encryption = await EncryptionService.initialize(db);
+    addTearDown(db.close);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [appDatabaseProvider.overrideWithValue(db)],
+        child: const CupertinoApp(
+          localizationsDelegates: [
+            AppLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          home: TokenFormScreen(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final save = find.widgetWithText(GlassButton, 'Save');
+    await tester.ensureVisible(save);
+    await tester.pumpAndSettle();
+    final bounds = tester.getRect(save);
+    final shape = tester.widget<GlassButton>(save).shape;
+    final canTap = save.hitTestable().evaluate().length == 1;
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(milliseconds: 10));
+    expect(bounds.height, 56);
+    expect(bounds.bottom, lessThanOrEqualTo(900));
+    expect(canTap, isTrue);
+    expect(shape, isA<LiquidRoundedSuperellipse>());
+  });
+
   for (final brightness in Brightness.values) {
     testWidgets(
       'key form remains usable with keyboard and large text in $brightness',
