@@ -34,6 +34,19 @@
 - 每阶段保持可构建、可运行，执行适用的格式检查、静态分析和测试；安全、协议、迁移和事务采用有意义的测试数据或标准向量。
 - 最终交付汇总各阶段提交、验证结果、平台覆盖、兼容范围及无法验证的限制；外部账号、真实设备或平台能力造成的阻碍须如实记录。
 
+## Global UI Rules
+
+- MUST read DESIGN.md before creating, modifying, or reviewing any UI.
+- MUST load the liquid-glass-widgets skill for all UI-related tasks.
+- MUST prioritize liquid_glass_widgets components throughout the application.
+- MUST follow the Apple Liquid Glass design principles defined in DESIGN.md.
+- MUST reuse the global theme and shared design tokens.
+- MUST NOT introduce alternative UI libraries or duplicate glass effects without explicit approval.
+- MUST verify component APIs against the installed package version.
+- MUST preserve existing business logic during UI migration.
+
+落实 `DESIGN.md` 的设计原则时，具体页面组合与数值以本文件的项目专用规则为准。组件选择仍须满足无 Material 约束。
+
 # 全局界面设计规范
 
 ## 组件库
