@@ -230,35 +230,43 @@ class LicensesScreen extends ConsumerWidget {
                     ),
                   ),
                 ),
-                data: (entries) => SliverList.builder(
-                  itemCount:
-                      (entries.length + licensesPerSection - 1) ~/
-                      licensesPerSection,
-                  itemBuilder: (context, index) => Padding(
-                    padding: const EdgeInsets.only(bottom: 16),
-                    child: AppGlassGroup(
-                      children: [
-                        for (final entry
-                            in entries
-                                .skip(index * licensesPerSection)
-                                .take(licensesPerSection))
-                          _guideDisclosure(
-                            key: ObjectKey(entry),
-                            title: entry.packages.join(', '),
-                            icon: CupertinoIcons.doc_text,
-                            childrenPadding: const EdgeInsets.all(16),
-                            children: [
-                              for (final paragraph in entry.paragraphs)
-                                Padding(
-                                  padding: const EdgeInsets.only(bottom: 12),
-                                  child: AppSelectableText(paragraph.text),
-                                ),
-                            ],
-                          ),
-                      ],
+                data: (entries) {
+                  if (entries.isEmpty) {
+                    return AppPageEmpty(
+                      title: l10n.noData,
+                      icon: CupertinoIcons.doc_text,
+                    );
+                  }
+                  return SliverList.builder(
+                    itemCount:
+                        (entries.length + licensesPerSection - 1) ~/
+                        licensesPerSection,
+                    itemBuilder: (context, index) => Padding(
+                      padding: const EdgeInsets.only(bottom: 16),
+                      child: AppGlassGroup(
+                        children: [
+                          for (final entry
+                              in entries
+                                  .skip(index * licensesPerSection)
+                                  .take(licensesPerSection))
+                            _guideDisclosure(
+                              key: ObjectKey(entry),
+                              title: entry.packages.join(', '),
+                              icon: CupertinoIcons.doc_text,
+                              childrenPadding: const EdgeInsets.all(16),
+                              children: [
+                                for (final paragraph in entry.paragraphs)
+                                  Padding(
+                                    padding: const EdgeInsets.only(bottom: 12),
+                                    child: AppSelectableText(paragraph.text),
+                                  ),
+                              ],
+                            ),
+                        ],
+                      ),
                     ),
-                  ),
-                ),
+                  );
+                },
               ),
         ],
       ),

@@ -2,6 +2,7 @@ import 'package:authentication/l10n/generated/app_localizations.dart';
 import 'package:authentication/otp/category.dart';
 import 'package:authentication/otp/category_provider.dart';
 import 'package:authentication/otp/otp_provider.dart';
+import 'package:authentication/widgets/app_scaffold.dart';
 import 'package:authentication/widgets/app_style.dart';
 import 'package:authentication/widgets/glass_inputs.dart';
 import 'package:authentication/widgets/glass_surface.dart';
@@ -18,20 +19,29 @@ Future<Set<int>?> _choose(
 }) {
   final selected = {...initial};
   final l10n = AppLocalizations.of(context)!;
+  const optionsHeight = 300.0;
   return showCupertinoDialog<Set<int>>(
     barrierDismissible: true,
     context: context,
     builder: (dialogContext) => StatefulBuilder(
       builder: (context, setState) => AppDialog(
         title: title,
-        content: options.isEmpty
-            ? Text(l10n.categorySelectionEmpty)
-            : SizedBox(
-                width: 360,
-                height: 300,
-                child: SingleChildScrollView(
-                  primary: false,
-                  child: Column(
+        content: SizedBox(
+          width: 360,
+          height: optionsHeight,
+          child: SingleChildScrollView(
+            primary: false,
+            child: options.isEmpty
+                ? ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: optionsHeight),
+                    child: Center(
+                      child: AppPageStatus(
+                        title: l10n.categorySelectionEmpty,
+                        icon: icon,
+                      ),
+                    ),
+                  )
+                : Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       for (final (index, option)
@@ -59,8 +69,8 @@ Future<Set<int>?> _choose(
                       ],
                     ],
                   ),
-                ),
-              ),
+          ),
+        ),
         actions: [
           GlassDialogAction(
             onPressed: () => Navigator.pop(dialogContext),

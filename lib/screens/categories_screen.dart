@@ -289,7 +289,14 @@ class CategoriesScreen extends ConsumerWidget {
           ],
         ),
         data: (items) => items.isEmpty
-            ? AppPageList(children: [feedback(l10n.categoryEmpty)])
+            ? AppPageScrollView(
+                slivers: [
+                  AppPageEmpty(
+                    title: l10n.categoryEmpty,
+                    icon: CupertinoIcons.folder,
+                  ),
+                ],
+              )
             : LayoutBuilder(
                 builder: (context, constraints) => NestedScrollView(
                   physics: const BouncingScrollPhysics(),

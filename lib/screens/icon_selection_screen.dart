@@ -138,9 +138,18 @@ class IconSelectionScreen extends ConsumerWidget {
                       ),
                     ),
                 ];
+                final hasMatchingPacks = matchingPacks.any(
+                  (entry) => entry.icons.isNotEmpty,
+                );
+                if (builtIn.isEmpty && !hasMatchingPacks) {
+                  return AppPageEmpty(
+                    title: l10n.noData,
+                    icon: CupertinoIcons.search,
+                  );
+                }
                 return SliverMainAxisGroup(
                   slivers: [
-                    if (matchingPacks.any((entry) => entry.icons.isNotEmpty))
+                    if (hasMatchingPacks)
                       SliverPadding(
                         padding: const EdgeInsets.only(bottom: 16),
                         sliver: SliverToBoxAdapter(
@@ -234,15 +243,6 @@ class IconSelectionScreen extends ConsumerWidget {
                             ),
                           );
                         },
-                      )
-                    else if (matchingPacks.every(
-                      (entry) => entry.icons.isEmpty,
-                    ))
-                      SliverToBoxAdapter(
-                        child: AppPageStatus(
-                          title: l10n.noData,
-                          icon: CupertinoIcons.search,
-                        ),
                       ),
                   ],
                 );

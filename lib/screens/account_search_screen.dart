@@ -37,33 +37,22 @@ class AccountSearchScreen extends ConsumerWidget {
     final hasVerticalSearchBar = GlassVerticalBar.maybeOf(context) != null;
     final canClearHistory = showHistory && (history.value?.isNotEmpty ?? false);
 
-    Widget state(
-      String message, {
-      required IconData icon,
-      String? detail,
-      VoidCallback? retry,
-    }) => SliverToBoxAdapter(
+    Widget loadError(String message, VoidCallback retry) => SliverToBoxAdapter(
       child: AppPageStatus(
         title: message,
-        icon: icon,
-        detail: detail,
+        icon: CupertinoIcons.exclamationmark_circle,
         actions: [
-          if (retry != null) ...[
+          AppButton(onPressed: retry, child: Text(l10n.screenProtectionRetry)),
+          if (showHistory)
             AppButton(
-              onPressed: retry,
-              child: Text(l10n.screenProtectionRetry),
+              prominent: false,
+              onPressed: busy
+                  ? null
+                  : () => ref
+                        .read(searchHistoryOperationsProvider.notifier)
+                        .clear(),
+              child: Text(l10n.clearSearchHistory),
             ),
-            if (showHistory)
-              AppButton(
-                prominent: false,
-                onPressed: busy
-                    ? null
-                    : () => ref
-                          .read(searchHistoryOperationsProvider.notifier)
-                          .clear(),
-                child: Text(l10n.clearSearchHistory),
-              ),
-          ],
         ],
       ),
     );
@@ -130,10 +119,9 @@ class AccountSearchScreen extends ConsumerWidget {
           if (showHistory)
             history.when(
               loading: loading,
-              error: (_, _) => state(
+              error: (_, _) => loadError(
                 l10n.searchHistoryLoadFailed,
-                icon: CupertinoIcons.exclamationmark_circle,
-                retry: () => ref.invalidate(recentSearchesProvider),
+                () => ref.invalidate(recentSearchesProvider),
               ),
               data: (queries) {
                 final needle = draft.trim().toLowerCase();
@@ -141,8 +129,8 @@ class AccountSearchScreen extends ConsumerWidget {
                   (query) => query.toLowerCase().contains(needle),
                 );
                 if (matches.isEmpty) {
-                  return state(
-                    l10n.recentSearchesEmpty,
+                  return AppPageEmpty(
+                    title: l10n.recentSearchesEmpty,
                     icon: CupertinoIcons.search,
                     detail: l10n.searchHistoryHint,
                   );
@@ -179,15 +167,11 @@ class AccountSearchScreen extends ConsumerWidget {
           else if (categories.hasError ||
               accounts.hasError ||
               memberships.hasError)
-            state(
-              l10n.categoryLoadFailed,
-              icon: CupertinoIcons.exclamationmark_circle,
-              retry: () {
-                ref.invalidate(categoriesProvider);
-                ref.invalidate(authEntryListProvider);
-                ref.invalidate(categoryMembershipsProvider);
-              },
-            )
+            loadError(l10n.categoryLoadFailed, () {
+              ref.invalidate(categoriesProvider);
+              ref.invalidate(authEntryListProvider);
+              ref.invalidate(categoryMembershipsProvider);
+            })
           else if (categories.isLoading ||
               accounts.isLoading ||
               memberships.isLoading)

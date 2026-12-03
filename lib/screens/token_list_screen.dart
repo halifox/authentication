@@ -260,11 +260,9 @@ class TokenListScreen extends HookConsumerWidget {
                 );
               }
               if (data.isEmpty && isUnfilteredHome) {
-                return SliverToBoxAdapter(
-                  child: AppPageStatus(
-                    title: l10n.noData,
-                    icon: CupertinoIcons.tray,
-                  ),
+                return AppPageEmpty(
+                  title: l10n.noData,
+                  icon: CupertinoIcons.tray,
                 );
               }
               final search = query.trim().toLowerCase();
@@ -281,20 +279,11 @@ class TokenListScreen extends HookConsumerWidget {
                 return matchesSearch && matchesCategory;
               }).toList();
               if (filtered.isEmpty) {
-                return SliverToBoxAdapter(
-                  child: Padding(
-                    padding: const EdgeInsets.only(top: 8),
-                    child: Semantics(
-                      liveRegion: true,
-                      child: Text(
-                        l10n.noSearchResults,
-                        style: style.textTheme.bodyMedium?.copyWith(
-                          color: style.colorScheme.onSurfaceVariant,
-                        ),
-                        textAlign: TextAlign.center,
-                      ),
-                    ),
-                  ),
+                return AppPageEmpty(
+                  title: l10n.noSearchResults,
+                  icon: query.isEmpty
+                      ? CupertinoIcons.tray
+                      : CupertinoIcons.search,
                 );
               }
               if (sortMode == 0 &&

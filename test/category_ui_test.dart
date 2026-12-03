@@ -6,6 +6,7 @@ import 'package:authentication/screens/token_list_screen.dart';
 import 'package:authentication/storage/database.dart';
 import 'package:authentication/storage/database_provider.dart';
 import 'package:authentication/storage/encryption.dart';
+import 'package:authentication/widgets/app_scaffold.dart';
 import 'package:authentication/widgets/glass_inputs.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/cupertino.dart';
@@ -50,11 +51,15 @@ void main() {
     final db = AppDatabase(NativeDatabase.memory());
     addTearDown(db.close);
     db.encryption = await EncryptionService.initialize(db);
-    await db.addConfig(alice);
-    await db.addConfig(bob);
     await tester.pumpWidget(app(db, const CategoriesScreen()));
     await tester.pumpAndSettle();
-    expect(find.text('No categories yet.'), findsOneWidget);
+    final empty = find.widgetWithText(AppPageStatus, 'No categories yet.');
+    expect(empty, findsOneWidget);
+    final viewport = tester.getRect(find.byType(CustomScrollView));
+    expect(
+      tester.getCenter(empty).dy,
+      closeTo(viewport.center.dy, viewport.height / 8),
+    );
     expect(find.text('Create category'), findsNothing);
     await tester.tap(find.byIcon(CupertinoIcons.add));
     await tester.pumpAndSettle();
@@ -62,6 +67,28 @@ void main() {
     await tester.tap(find.text('OK'));
     await tester.pumpAndSettle();
     expect(find.text('Work'), findsOneWidget);
+    await tester.tap(find.text('Work'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Assign accounts'));
+    await tester.pumpAndSettle();
+    final emptyPicker = find.widgetWithText(
+      AppPageStatus,
+      'Nothing to select.',
+    );
+    expect(emptyPicker, findsOneWidget);
+    final pickerScroll = find.ancestor(
+      of: emptyPicker,
+      matching: find.byType(SingleChildScrollView),
+    );
+    expect(
+      tester.getCenter(emptyPicker).dy,
+      closeTo(tester.getCenter(pickerScroll.first).dy, 1),
+    );
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    await db.addConfig(alice);
+    await db.addConfig(bob);
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Work'));
     await tester.pumpAndSettle();
     expectNoMaterialWidgets(tester);

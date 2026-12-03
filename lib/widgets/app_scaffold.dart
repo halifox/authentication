@@ -142,10 +142,7 @@ class AppPageScrollView extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final inset = math.max(24.0, (constraints.maxWidth - maxWidth) / 2);
-        final bottomInset = math.max(
-          32.0,
-          (TabBarClearance.maybeOf(context) ?? 0.0) + 8,
-        );
+        final bottomInset = _pageBottomInsetOf(context);
         return CustomScrollView(
           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           physics: const BouncingScrollPhysics(
@@ -169,6 +166,9 @@ class AppPageScrollView extends StatelessWidget {
     );
   }
 }
+
+double _pageBottomInsetOf(BuildContext context) =>
+    math.max(32.0, (TabBarClearance.maybeOf(context) ?? 0.0) + 8);
 
 /// Keep focus and scroll-to-visible destinations below the floating toolbar.
 class _NavigationClearance extends SliverPersistentHeaderDelegate {
@@ -199,6 +199,43 @@ class AppPageList extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
       AppPageScrollView(slivers: [SliverList.list(children: children)]);
+}
+
+/// A page's final sliver when its collection has no items to show.
+class AppPageEmpty extends StatelessWidget {
+  const AppPageEmpty({
+    required this.title,
+    required this.icon,
+    this.detail,
+    super.key,
+  });
+
+  final String title;
+  final IconData icon;
+  final String? detail;
+
+  @override
+  Widget build(BuildContext context) {
+    final bottomInset = _pageBottomInsetOf(context);
+    return SliverLayoutBuilder(
+      builder: (context, constraints) {
+        final availableHeight = math.max(
+          0.0,
+          constraints.viewportMainAxisExtent -
+              constraints.precedingScrollExtent -
+              bottomInset,
+        );
+        return SliverToBoxAdapter(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: availableHeight),
+            child: Center(
+              child: AppPageStatus(title: title, icon: icon, detail: detail),
+            ),
+          ),
+        );
+      },
+    );
+  }
 }
 
 /// Inline feedback for an empty or unavailable content area.

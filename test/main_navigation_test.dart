@@ -282,11 +282,30 @@ void main() {
         await db.close();
       });
       await openSearch(tester);
+      final emptyHistory = find.widgetWithText(AppPageStatus, '暂无最近搜索');
+      final centerWithoutKeyboard = tester.getCenter(emptyHistory).dy;
+      expect(centerWithoutKeyboard, closeTo(320, 60));
       tester.view.viewInsets = const FakeViewPadding(bottom: 250);
       await tester.pumpAndSettle();
+      final tabBar = tester.getRect(find.byType(GlassTabBar));
+      expect(tabBar.bottom, lessThanOrEqualTo(390));
       expect(
-        tester.getBottomLeft(find.byType(GlassTabBar)).dy,
-        lessThanOrEqualTo(390),
+        tester.getCenter(emptyHistory).dy,
+        lessThan(centerWithoutKeyboard),
+      );
+
+      // The large text remains reachable with the keyboard taking most of
+      // this viewport, even when the status cannot fit on one screen.
+      final searchScroll = find.descendant(
+        of: find.byType(AccountSearchScreen),
+        matching: find.byType(Scrollable),
+      );
+      final position = tester.state<ScrollableState>(searchScroll).position;
+      position.jumpTo(position.maxScrollExtent);
+      await tester.pumpAndSettle();
+      expect(
+        tester.getRect(emptyHistory).bottom,
+        lessThanOrEqualTo(tabBar.top),
       );
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());

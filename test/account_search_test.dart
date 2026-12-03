@@ -113,6 +113,11 @@ void main() {
     expect(find.bySemanticsLabel('Unlock custom order'), findsNothing);
     final emptyHome = find.widgetWithText(AppPageStatus, 'No data');
     expect(emptyHome, findsOneWidget);
+    final viewport = tester.getRect(find.byType(CustomScrollView));
+    expect(
+      tester.getCenter(emptyHome).dy,
+      closeTo(viewport.center.dy, viewport.height / 8),
+    );
     expect(find.byType(AppGlassCard), findsNothing);
     expect(find.text('No matching accounts'), findsNothing);
 
@@ -121,7 +126,10 @@ void main() {
     await tester.tap(find.text('Uncategorized'));
     await tester.pumpAndSettle();
     expect(emptyHome, findsNothing);
-    expect(find.text('No matching accounts'), findsOneWidget);
+    expect(
+      find.widgetWithText(AppPageEmpty, 'No matching accounts'),
+      findsOneWidget,
+    );
     await tester.tap(find.byIcon(CupertinoIcons.xmark));
     await tester.pumpAndSettle();
 
