@@ -143,17 +143,17 @@ void main() {
       find.descendant(of: form, matching: find.byType(AppTextField)),
       findsNWidgets(2),
     );
-    final card = tester.widget<GlassContainer>(
-      find.descendant(of: form, matching: find.byType(GlassContainer)).first,
-    );
-    expect(card.padding, const EdgeInsets.all(24));
     final button = find.descendant(
       of: form,
       matching: find.widgetWithText(GlassButton, 'Choose folder and enable'),
     );
     expect(
-      InheritedGlassSurfaceStyle.maybeOf(tester.element(button)),
+      tester.widget<GlassButton>(button).surfaceStyle,
       GlassSurfaceStyle.solid,
+    );
+    expect(
+      find.ancestor(of: button, matching: find.byType(GlassContainer)),
+      findsNothing,
     );
     final fields = tester.widgetList<GlassTextField>(
       find.byType(GlassTextField),

@@ -232,8 +232,12 @@ void main() {
     final submit = find.widgetWithText(GlassButton, 'Set password');
     expect(find.ancestor(of: submit, matching: form), findsOneWidget);
     expect(
-      InheritedGlassSurfaceStyle.maybeOf(tester.element(submit)),
+      tester.widget<GlassButton>(submit).surfaceStyle,
       GlassSurfaceStyle.solid,
+    );
+    expect(
+      find.ancestor(of: submit, matching: find.byType(GlassContainer)),
+      findsNothing,
     );
     final fields = tester.widgetList<GlassTextField>(
       find.byType(GlassTextField),

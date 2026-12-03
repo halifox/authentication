@@ -45,10 +45,10 @@ void main() {
     final form = find.byType(AppFormFields);
     final formBounds = tester.getRect(form);
     expect(find.ancestor(of: save, matching: form), findsOneWidget);
-    final card = tester.widget<GlassContainer>(
-      find.ancestor(of: save, matching: find.byType(GlassContainer)).first,
+    expect(
+      find.ancestor(of: save, matching: find.byType(GlassContainer)),
+      findsNothing,
     );
-    expect(card.padding, const EdgeInsets.all(24));
     final buttonSurface =
         button.surfaceStyle ??
         InheritedGlassSurfaceStyle.maybeOf(tester.element(save));
@@ -86,10 +86,10 @@ void main() {
     expect(bounds.bottom, lessThanOrEqualTo(900));
     expect(bounds.center.dx, 640);
     expect(canTap, isTrue);
-    expect(issuerBounds.left - formBounds.left, 24);
-    expect(formBounds.right - issuerBounds.right, 24);
+    expect(issuerBounds.left, formBounds.left);
+    expect(issuerBounds.right, formBounds.right);
     expect(bounds.width, issuerBounds.width);
-    expect(formBounds.bottom - bounds.bottom, 24);
+    expect(formBounds.bottom, bounds.bottom);
     expect(issuerBounds.height, accountHeight);
     expect(inputSurface, GlassSurfaceStyle.solid);
     expect(passwordSurface, GlassSurfaceStyle.solid);

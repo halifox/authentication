@@ -23,7 +23,7 @@ void showAppToast(
   );
 }
 
-/// The solid form card from the component catalog's input demo.
+/// A vertical group of input controls and its submit action.
 class AppFormFields extends StatelessWidget {
   const AppFormFields({
     required this.children,
@@ -37,44 +37,38 @@ class AppFormFields extends StatelessWidget {
   final VoidCallback? onSubmit;
 
   @override
-  Widget build(BuildContext context) => GlassContainer.card(
-    surfaceStyle: GlassSurfaceStyle.solid,
-    padding: const EdgeInsets.all(24),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 16,
-      children: [
-        ...children,
-        Padding(
-          padding: const EdgeInsets.only(top: 8),
-          child: GlassButton.custom(
-            onTap: onSubmit ?? () {},
-            enabled: onSubmit != null,
-            shape: const LiquidRoundedSuperellipse(borderRadius: 12),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 56),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 8,
-                ),
-                child: Center(
-                  child: Text(
-                    submitLabel,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: CupertinoColors.label.resolveFrom(context),
-                    ),
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: 16,
+    children: [
+      ...children,
+      Padding(
+        padding: const EdgeInsets.only(top: 8),
+        child: GlassButton.custom(
+          onTap: onSubmit ?? () {},
+          enabled: onSubmit != null,
+          shape: const LiquidRoundedSuperellipse(borderRadius: 12),
+          surfaceStyle: GlassSurfaceStyle.solid,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 56),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              child: Center(
+                child: Text(
+                  submitLabel,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                    color: CupertinoColors.label.resolveFrom(context),
                   ),
                 ),
               ),
             ),
           ),
         ),
-      ],
-    ),
+      ),
+    ],
   );
 }
 
@@ -335,6 +329,7 @@ class AppPickerField<T> extends StatelessWidget {
           placeholder: '$label…',
           semanticLabel: label,
           icon: icon == null ? null : Icon(icon),
+          surfaceStyle: GlassSurfaceStyle.solid,
           onTap: () {
             FocusManager.instance.primaryFocus?.unfocus();
             toggle();
