@@ -127,6 +127,8 @@ void main() {
       AppRoutes.importFile,
       AppRoutes.exportFile,
       AppRoutes.settings,
+      AppRoutes.settingsHideCodeAfter,
+      AppRoutes.settingsCodeGrouping,
       AppRoutes.settingsTheme,
       AppRoutes.settingsAccent,
       AppRoutes.settingsLanguage,

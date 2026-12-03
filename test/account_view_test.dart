@@ -127,7 +127,7 @@ void main() {
     await tester.tap(find.text('Compact').last);
     await tester.pumpAndSettle();
     expect((await db.getIntegerSettings())[accountViewKey], 1);
-    expect(find.byType(AppearanceSettingsScreen), findsOneWidget);
+    expect(find.byType(SettingOptionsScreen), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(milliseconds: 10));
   });

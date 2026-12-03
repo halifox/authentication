@@ -156,31 +156,16 @@ class SettingsScreen extends ConsumerWidget {
           loading: () => loadState(),
           error: (_, _) => loadState(message: l10n.settingsLoadError),
           data: (values) {
-            Widget choice(String settingKey) => AppChoiceTile<int>(
-              key: ValueKey(settingKey),
-              label: settingKey == hideCodeAfterKey
-                  ? l10n.hideCodeAfter
-                  : l10n.codeGrouping,
-              value: values[settingKey] ?? 0,
-              options: switch (settingKey) {
-                hideCodeAfterKey => {
-                  0: l10n.never,
-                  for (final seconds in hideCodeDelayOptions.skip(1))
-                    seconds: l10n.seconds(seconds),
-                },
-                _ => {
-                  0: l10n.groupNone,
-                  for (final n in [2, 3, 4]) n: l10n.groupEvery(n),
-                  5: l10n.groupHalves,
-                  6: l10n.groupThirds,
-                },
-              },
-              onChanged: busy
-                  ? null
-                  : (value) => ref
-                        .read(settingsOperationsProvider.notifier)
-                        .updateInteger(settingKey, value),
-            );
+            Widget choice(SettingChoice setting) {
+              final choices = setting.options(l10n);
+              return AppGlassListTile(
+                key: ValueKey(setting.key),
+                label: setting.title(l10n),
+                subtitle: Text(choices[values[setting.key]] ?? choices[0]!),
+                showChevron: true,
+                onTap: () => Navigator.pushNamed(context, setting.route),
+              );
+            }
 
             SettingsItemModel option(String key) => options[key]!;
 
@@ -202,8 +187,8 @@ class SettingsScreen extends ConsumerWidget {
                   advanceHotpOnCopyKey,
                 ])
                   SettingsSwitchTile(option: option(key), enabled: !busy),
-                choice(hideCodeAfterKey),
-                choice(codeGroupingKey),
+                choice(SettingChoice.hideCodeAfter),
+                choice(SettingChoice.codeGrouping),
               ],
             );
             final appearance = AppGlassGroup(
@@ -217,16 +202,10 @@ class SettingsScreen extends ConsumerWidget {
                   option: option(systemCodeFontKey),
                   enabled: !busy,
                 ),
-                for (final setting in AppearanceSetting.values)
-                  AppGlassListTile(
-                    key: ValueKey(setting.key),
-                    label: setting.title(l10n),
-                    subtitle: Text(
-                      setting.options(l10n)[values[setting.key] ?? 0]!,
-                    ),
-                    showChevron: true,
-                    onTap: () => Navigator.pushNamed(context, setting.route),
-                  ),
+                choice(SettingChoice.theme),
+                choice(SettingChoice.accent),
+                choice(SettingChoice.language),
+                choice(SettingChoice.accountView),
               ],
             );
             final data = AppGlassGroup(
@@ -332,18 +311,22 @@ class SettingsScreen extends ConsumerWidget {
   }
 }
 
-enum AppearanceSetting {
+enum SettingChoice {
+  hideCodeAfter(hideCodeAfterKey, AppRoutes.settingsHideCodeAfter),
+  codeGrouping(codeGroupingKey, AppRoutes.settingsCodeGrouping),
   theme(themeModeKey, AppRoutes.settingsTheme),
   accent(accentColorKey, AppRoutes.settingsAccent),
   language(languageKey, AppRoutes.settingsLanguage),
   accountView(accountViewKey, AppRoutes.settingsAccountView);
 
-  const AppearanceSetting(this.key, this.route);
+  const SettingChoice(this.key, this.route);
 
   final String key;
   final String route;
 
   String title(AppLocalizations l10n) => switch (this) {
+    hideCodeAfter => l10n.hideCodeAfter,
+    codeGrouping => l10n.codeGrouping,
     theme => l10n.themeChoice,
     accent => l10n.accentChoice,
     language => l10n.languageChoice,
@@ -351,6 +334,17 @@ enum AppearanceSetting {
   };
 
   Map<int, String> options(AppLocalizations l10n) => switch (this) {
+    hideCodeAfter => {
+      0: l10n.never,
+      for (final seconds in hideCodeDelayOptions.skip(1))
+        seconds: l10n.seconds(seconds),
+    },
+    codeGrouping => {
+      0: l10n.groupNone,
+      for (final n in [2, 3, 4]) n: l10n.groupEvery(n),
+      5: l10n.groupHalves,
+      6: l10n.groupThirds,
+    },
     theme => {
       0: l10n.themeSystem,
       1: l10n.themeLight,
@@ -380,10 +374,10 @@ enum AppearanceSetting {
   };
 }
 
-class AppearanceSettingsScreen extends ConsumerWidget {
-  const AppearanceSettingsScreen(this.setting, {super.key});
+class SettingOptionsScreen extends ConsumerWidget {
+  const SettingOptionsScreen(this.setting, {super.key});
 
-  final AppearanceSetting setting;
+  final SettingChoice setting;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -391,7 +385,7 @@ class AppearanceSettingsScreen extends ConsumerWidget {
     final values = ref.watch(integerSettingsProvider);
     final busy = ref.watch(settingsOperationsProvider).isLoading;
     final colors = AppStyle.of(context).colorScheme;
-    final isAccent = setting == AppearanceSetting.accent;
+    final isAccent = setting == SettingChoice.accent;
     final dynamicEnabled =
         isAccent &&
         (ref.watch(settingsProvider).value?[dynamicColorKey] ?? true);

@@ -144,14 +144,10 @@ void main() {
     await tester.tap(find.text('Settings').hitTestable().last);
     await tester.pumpAndSettle();
 
-    final page = find.byType(AppearanceSettingsScreen);
+    final page = find.byType(SettingOptionsScreen);
     CupertinoApp app() =>
         tester.widget<CupertinoApp>(find.byType(CupertinoApp));
-    Future<void> select(
-      AppearanceSetting setting,
-      String label,
-      int value,
-    ) async {
+    Future<void> select(SettingChoice setting, String label, int value) async {
       final entry = find.byWidgetPredicate(
         (widget) =>
             widget is AppGlassListTile && widget.key == ValueKey(setting.key),
@@ -183,7 +179,7 @@ void main() {
       );
       await tester.ensureVisible(option);
       await tester.pumpAndSettle();
-      if (setting == AppearanceSetting.accent) {
+      if (setting == SettingChoice.accent) {
         final swatch = tester.widget<GlassListTile>(option).leading! as Icon;
         expect(
           swatch.color,
@@ -193,7 +189,7 @@ void main() {
       await tester.tap(option);
       await tester.pumpAndSettle();
       expect((await db.getIntegerSettings())[setting.key], value);
-      expect(tester.widget<AppearanceSettingsScreen>(page).setting, setting);
+      expect(tester.widget<SettingOptionsScreen>(page).setting, setting);
       expect(tester.widget<GlassListTile>(option).semanticsChecked, isTrue);
       final row = tester.widget<GlassListTile>(option);
       expect((row.trailing! as Icon).icon, CupertinoIcons.check_mark);
@@ -207,17 +203,17 @@ void main() {
       );
     }
 
-    await select(AppearanceSetting.theme, 'Dark', 2);
+    await select(SettingChoice.theme, 'Dark', 2);
     expect(app().theme!.brightness, Brightness.dark);
     expect(app().theme!.primaryColor, systemDark.primary);
-    await select(AppearanceSetting.accent, 'Blue', 5);
+    await select(SettingChoice.accent, 'Blue', 5);
     expect((await db.getSettings())[dynamicColorKey], isFalse);
     expect(
       app().theme!.primaryColor,
       appColorScheme(Brightness.dark, null, 5, false).primary,
     );
-    await select(AppearanceSetting.accountView, 'Compact', 1);
-    await select(AppearanceSetting.language, '中文', 10);
+    await select(SettingChoice.accountView, 'Compact', 1);
+    await select(SettingChoice.language, '中文', 10);
     expect(app().locale, const Locale('zh'));
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(milliseconds: 10));

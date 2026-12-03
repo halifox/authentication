@@ -16,6 +16,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 void main() {
   testWidgets('appearance options recover from a settings load error', (
@@ -42,7 +43,7 @@ void main() {
             GlobalCupertinoLocalizations.delegate,
           ],
           supportedLocales: AppLocalizations.supportedLocales,
-          home: AppearanceSettingsScreen(AppearanceSetting.theme),
+          home: SettingOptionsScreen(SettingChoice.theme),
         ),
       ),
     );
@@ -206,6 +207,7 @@ void main() {
           ],
           supportedLocales: AppLocalizations.supportedLocales,
           home: SettingsScreen(),
+          onGenerateRoute: onGenerateRoute,
         ),
       ),
     );
@@ -240,62 +242,46 @@ void main() {
     await tester.tap(switchFor('Use system font for codes'));
     await tester.pumpAndSettle();
     expect((await db.getSettings())[systemCodeFontKey], isTrue);
-    await tester.scrollUntilVisible(
-      find.byWidgetPredicate(
+    for (final (setting, initial, label, value) in [
+      (SettingChoice.hideCodeAfter, 'Never', '10 seconds', 10),
+      (SettingChoice.codeGrouping, 'No grouping', 'Every 3 characters', 3),
+    ]) {
+      final entry = find.byWidgetPredicate(
         (widget) =>
-            widget is AppChoiceTile<int> &&
-            widget.key == const ValueKey(hideCodeAfterKey),
-      ),
-      -150,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.ensureVisible(
-      find.byWidgetPredicate(
-        (widget) =>
-            widget is AppChoiceTile<int> &&
-            widget.key == const ValueKey(hideCodeAfterKey),
-      ),
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(
-      find.byWidgetPredicate(
-        (widget) =>
-            widget is AppChoiceTile<int> &&
-            widget.key == const ValueKey(hideCodeAfterKey),
-      ),
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('10 seconds').last);
-    await tester.pumpAndSettle();
-    expect((await db.getIntegerSettings())[hideCodeAfterKey], 10);
-    await tester.scrollUntilVisible(
-      find.byWidgetPredicate(
-        (widget) =>
-            widget is AppChoiceTile<int> &&
-            widget.key == const ValueKey(codeGroupingKey),
-      ),
-      150,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.ensureVisible(
-      find.byWidgetPredicate(
-        (widget) =>
-            widget is AppChoiceTile<int> &&
-            widget.key == const ValueKey(codeGroupingKey),
-      ),
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(
-      find.byWidgetPredicate(
-        (widget) =>
-            widget is AppChoiceTile<int> &&
-            widget.key == const ValueKey(codeGroupingKey),
-      ),
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Every 3 characters').last);
-    await tester.pumpAndSettle();
-    expect((await db.getIntegerSettings())[codeGroupingKey], 3);
+            widget is AppGlassListTile && widget.key == ValueKey(setting.key),
+      );
+      await tester.scrollUntilVisible(
+        entry,
+        -150,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.ensureVisible(entry);
+      await tester.pumpAndSettle();
+      expect(
+        find.descendant(of: entry, matching: find.text(initial)),
+        findsOneWidget,
+      );
+      await tester.tap(entry);
+      await tester.pumpAndSettle();
+      final page = find.byType(SettingOptionsScreen);
+      final element = tester.element(page);
+      expect(ModalRoute.of(element)?.settings.name, setting.route);
+      expect(tester.widget<SettingOptionsScreen>(page).setting, setting);
+      final current = find.widgetWithText(GlassListTile, initial);
+      final choice = find.widgetWithText(GlassListTile, label);
+      expect(tester.widget<GlassListTile>(current).semanticsChecked, isTrue);
+      await tester.tap(choice);
+      await tester.pumpAndSettle();
+      expect(tester.widget<GlassListTile>(choice).semanticsChecked, isTrue);
+      expect((await db.getIntegerSettings())[setting.key], value);
+      await tester.tap(find.byIcon(CupertinoIcons.back).hitTestable());
+      await tester.pumpAndSettle();
+      expect(page, findsNothing);
+      expect(
+        find.descendant(of: entry, matching: find.text(label)),
+        findsOneWidget,
+      );
+    }
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(milliseconds: 10));
   });

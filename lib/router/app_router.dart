@@ -23,6 +23,8 @@ class AppRoutes {
   static const importFile = '/add/import';
   static const exportFile = '/settings/export';
   static const settings = '/settings';
+  static const settingsHideCodeAfter = '/settings/hide-code-after';
+  static const settingsCodeGrouping = '/settings/code-grouping';
   static const settingsTheme = '/settings/theme';
   static const settingsAccent = '/settings/accent';
   static const settingsLanguage = '/settings/language';
@@ -103,17 +105,21 @@ Route<dynamic> onGenerateRoute(RouteSettings settings) {
       page: AccountActionPage.exportFile,
     ),
     AppRoutes.settings => const SettingsScreen(),
-    AppRoutes.settingsTheme => const AppearanceSettingsScreen(
-      AppearanceSetting.theme,
+    AppRoutes.settingsHideCodeAfter => const SettingOptionsScreen(
+      SettingChoice.hideCodeAfter,
     ),
-    AppRoutes.settingsAccent => const AppearanceSettingsScreen(
-      AppearanceSetting.accent,
+    AppRoutes.settingsCodeGrouping => const SettingOptionsScreen(
+      SettingChoice.codeGrouping,
     ),
-    AppRoutes.settingsLanguage => const AppearanceSettingsScreen(
-      AppearanceSetting.language,
+    AppRoutes.settingsTheme => const SettingOptionsScreen(SettingChoice.theme),
+    AppRoutes.settingsAccent => const SettingOptionsScreen(
+      SettingChoice.accent,
     ),
-    AppRoutes.settingsAccountView => const AppearanceSettingsScreen(
-      AppearanceSetting.accountView,
+    AppRoutes.settingsLanguage => const SettingOptionsScreen(
+      SettingChoice.language,
+    ),
+    AppRoutes.settingsAccountView => const SettingOptionsScreen(
+      SettingChoice.accountView,
     ),
     AppRoutes.categories => const CategoriesScreen(),
     AppRoutes.form => TokenFormScreen(
