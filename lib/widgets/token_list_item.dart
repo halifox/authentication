@@ -46,11 +46,25 @@ class TokenListItem extends ConsumerWidget {
       selectedForegroundColor: AppStyle.of(context).colorScheme.primary
           .withValues(alpha: .12),
       trailingActions: [
-        _buildAction(context, l10n.delete, () => _onDelete(context, ref)),
-        _buildAction(context, l10n.edit, () => _onEdit(context)),
+        _buildAction(
+          context,
+          l10n.delete,
+          CupertinoIcons.trash,
+          CupertinoColors.systemRed,
+          () => _onDelete(context, ref),
+        ),
+        _buildAction(
+          context,
+          l10n.edit,
+          CupertinoIcons.pencil,
+          CupertinoColors.systemBlue,
+          () => _onEdit(context),
+        ),
         _buildAction(
           context,
           l10n.resetCopyCount,
+          CupertinoIcons.arrow_counterclockwise,
+          CupertinoColors.systemOrange,
           () => _onReset(context, ref),
         ),
       ],
@@ -67,6 +81,8 @@ class TokenListItem extends ConsumerWidget {
   SwipeAction _buildAction(
     BuildContext context,
     String label,
+    IconData icon,
+    Color color,
     FutureOr<void> Function() onTap,
   ) {
     return SwipeAction(
@@ -77,13 +93,38 @@ class TokenListItem extends ConsumerWidget {
       },
       color: CupertinoColors.transparent,
       content: Padding(
-        padding: const EdgeInsets.only(left: 12),
-        child: GlassContainer.card(
-          surfaceStyle: GlassSurfaceStyle.solid,
-          shape: const LiquidRoundedRectangle(borderRadius: 24),
-          color: AppStyle.of(context).colorScheme.primaryContainer,
-          padding: const EdgeInsets.all(8),
-          child: Center(child: Text(label, textAlign: TextAlign.center)),
+        padding: const EdgeInsetsDirectional.only(start: 12),
+        child: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Center(
+                child: SizedBox(
+                  width: 72,
+                  height: 60,
+                  child: GlassContainer.card(
+                    surfaceStyle: GlassSurfaceStyle.solid,
+                    shape: const LiquidRoundedRectangle(borderRadius: 30),
+                    color: CupertinoDynamicColor.resolve(color, context),
+                    padding: EdgeInsets.zero,
+                    child: Icon(icon, size: 22, color: CupertinoColors.white),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 3),
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 12,
+                  color: CupertinoColors.secondaryLabel.resolveFrom(context),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -223,7 +264,7 @@ class _TokenHeader extends ConsumerWidget {
     return Row(
       children: [
         _TokenIcon(iconPath: config.icon),
-        const SizedBox(width: 16),
+        const SizedBox(width: 12),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -242,8 +283,8 @@ class _TokenHeader extends ConsumerWidget {
                   config.account,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: CupertinoColors.secondaryLabel.resolveFrom(context),
                   ),
                 ),
               Text(
@@ -289,14 +330,12 @@ class _TokenIcon extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = AppStyle.of(context);
     return Container(
-      height: 48,
-      width: 48,
+      height: 44,
+      width: 44,
       alignment: Alignment.center,
-      decoration: ShapeDecoration(
+      decoration: BoxDecoration(
         color: theme.colorScheme.primary,
-        shape: const RoundedSuperellipseBorder(
-          borderRadius: BorderRadius.all(Radius.circular(14)),
-        ),
+        shape: BoxShape.circle,
       ),
       child: AccountIcon(icon: iconPath),
     );
@@ -488,8 +527,8 @@ class _OtpTimer extends StatelessWidget {
       onEnd: () => (context as Element).markNeedsBuild(),
       builder: (context, value, child) => GlassProgressIndicator.circular(
         value: value,
-        size: 22,
-        strokeWidth: 2.5,
+        size: 24,
+        strokeWidth: 3,
         color: colors.primary,
         backgroundColor: colors.primaryContainer,
       ),

@@ -8,6 +8,7 @@ import 'package:authentication/widgets/app_scaffold.dart';
 import 'package:authentication/widgets/app_style.dart';
 import 'package:authentication/widgets/custom_app_bar.dart';
 import 'package:authentication/widgets/glass_inputs.dart';
+import 'package:authentication/widgets/glass_quality.dart';
 import 'package:authentication/widgets/glass_surface.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart' show compute;
@@ -36,7 +37,7 @@ class IconSelectionScreen extends ConsumerWidget {
       child: GlassButton.custom(
         style: GlassButtonStyle.transparent,
         surfaceStyle: GlassSurfaceStyle.solid,
-        shape: const LiquidRoundedSuperellipse(borderRadius: 16),
+        shape: const LiquidRoundedRectangle(borderRadius: 16),
         label: name,
         enabled: !busy,
         onTap: () => Navigator.pop(context, icon),
@@ -47,7 +48,7 @@ class IconSelectionScreen extends ConsumerWidget {
             children: [
               AccountIcon(
                 icon: icon,
-                size: 36,
+                size: 28,
                 color: style.colorScheme.onSurfaceVariant,
               ),
               const SizedBox(height: 8),
@@ -95,10 +96,11 @@ class IconSelectionScreen extends ConsumerWidget {
           SliverToBoxAdapter(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 12,
+              spacing: 16,
               children: [
                 GlassSearchBar(
-                  surfaceStyle: GlassSurfaceStyle.solid,
+                  useOwnLayer: true,
+                  quality: appGlassQuality,
                   placeholder: l10n.search,
                   clearButtonSemanticLabel: l10n.clearSearch,
                   cancelButtonSemanticLabel: l10n.cancel,
@@ -224,8 +226,8 @@ class IconSelectionScreen extends ConsumerWidget {
                         gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
                           maxCrossAxisExtent: 110,
                           mainAxisExtent: itemHeight,
-                          crossAxisSpacing: 8,
-                          mainAxisSpacing: 8,
+                          crossAxisSpacing: 12,
+                          mainAxisSpacing: 12,
                         ),
                         itemCount: builtIn.length,
                         itemBuilder: (context, index) {

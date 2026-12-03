@@ -71,12 +71,12 @@ class UserGuideScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final style = AppStyle.of(context);
-    final bodyStyle = CupertinoTheme.of(context).textTheme.textStyle.copyWith(
-      color: style.colorScheme.onSurface,
-      fontSize: 17,
-      height: 22 / 17,
+    final bodyStyle = TextStyle(
+      color: CupertinoColors.secondaryLabel.resolveFrom(context),
+      fontSize: 16,
+      height: 1.29,
     );
-    final headlineStyle = bodyStyle.copyWith(fontWeight: FontWeight.w600);
+    final headlineStyle = style.textTheme.titleMedium;
     final sections = [
       (title: l10n.guideAddTitle, body: l10n.guideAddBody),
       (title: l10n.guideCodesTitle, body: l10n.guideCodesBody),
@@ -93,7 +93,10 @@ class UserGuideScreen extends StatelessWidget {
             children: [
               for (final section in sections)
                 Padding(
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 14,
+                  ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -163,7 +166,7 @@ class MigrationGuideScreen extends StatelessWidget {
                   key: ValueKey(guide.title),
                   title: guide.title,
                   icon: guide.icon,
-                  childrenPadding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                  childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 13),
                   children: [
                     AppSelectableText(
                       guide.body,
@@ -187,20 +190,12 @@ Widget _guideDisclosure({
   required List<Widget> children,
 }) => GlassDisclosureGroup(
   key: key,
-  title: Text(title),
-  headerBuilder: (context, expanded, toggle) => AppGlassListTile(
-    label: title,
-    icon: icon,
-    onTap: toggle,
-    showChevron: !expanded,
-    trailing: expanded
-        ? Icon(
-            CupertinoIcons.chevron_down,
-            size: 16,
-            color: AppStyle.of(context).colorScheme.onSurfaceVariant,
-          )
-        : null,
+  title: Text(
+    title,
+    style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
   ),
+  leading: Icon(icon, size: 20, color: CupertinoColors.activeBlue),
+  contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
   childrenPadding: childrenPadding,
   children: children,
 );

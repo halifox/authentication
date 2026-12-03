@@ -13,9 +13,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 void main() {
-  testWidgets('wide account form uses the catalog input group and save button', (
-    tester,
-  ) async {
+  testWidgets('wide form follows catalog dimensions', (tester) async {
     tester.view.physicalSize = const Size(1280, 900);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -53,6 +51,16 @@ void main() {
     );
     final inputSurface = tester.widget<GlassTextField>(issuer).surfaceStyle;
     final issuerBounds = tester.getRect(issuer);
+    final account = find.descendant(
+      of: find.widgetWithText(AppTextField, 'Account'),
+      matching: find.byType(GlassTextField),
+    );
+    final accountHeight = tester.getSize(account).height;
+    final iconPicker = find.descendant(
+      of: find.widgetWithText(AppTextField, 'Issuer'),
+      matching: find.byType(GlassButton),
+    );
+    expect(tester.getSize(iconPicker), const Size(44, 44));
     final password = tester.widget<GlassPasswordField>(
       find.byType(GlassPasswordField),
     );
@@ -73,6 +81,7 @@ void main() {
     expect(canTap, isTrue);
     expect(issuerBounds.left - formBounds.left, 20);
     expect(formBounds.right - issuerBounds.right, 20);
+    expect(issuerBounds.height, accountHeight);
     expect(inputSurface, GlassSurfaceStyle.glass);
     expect(passwordSurface, isNull);
     expect(pickerSurface, isNull);

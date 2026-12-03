@@ -253,7 +253,11 @@ void main() {
       'PIN must contain 4 characters',
     );
     expect(pin, findsOneWidget);
-    expect(tester.widget<AppTextField>(pin).obscureText, isTrue);
+    final pinInput = find.descendant(
+      of: pin,
+      matching: find.byType(EditableText),
+    );
+    expect(tester.widget<EditableText>(pinInput).obscureText, isTrue);
     await tester.ensureVisible(find.text('Save'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Save'));

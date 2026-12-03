@@ -88,7 +88,8 @@ class _QrScannerScreenState extends State<QrScannerScreen> {
               ? const _ScannerUnavailable()
               : Center(
                   child: GlassProgressIndicator.circular(
-                    size: 28,
+                    size: 24,
+                    strokeWidth: 3,
                     color: AppStyle.of(context).colorScheme.primary,
                     semanticLabel: l10n.scanQRCode,
                   ),
@@ -131,7 +132,7 @@ class _ScannerUnavailable extends StatelessWidget {
             children: [
               Icon(
                 CupertinoIcons.camera,
-                color: style.colorScheme.onSurfaceVariant,
+                color: CupertinoColors.secondaryLabel.resolveFrom(context),
                 size: 32,
               ),
               const SizedBox(height: 12),

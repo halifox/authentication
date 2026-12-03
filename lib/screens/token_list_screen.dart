@@ -160,29 +160,18 @@ class TokenListScreen extends HookConsumerWidget {
                   const SizedBox(height: 16),
                 ],
                 if (query.isNotEmpty) ...[
-                  AppGlassCard(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 12,
-                    ),
-                    child: Row(
-                      children: [
-                        Icon(
-                          CupertinoIcons.search,
-                          size: 16,
-                          color: style.colorScheme.onSurfaceVariant,
+                  AppGlassGroup(
+                    children: [
+                      AppGlassListTile(
+                        label: query,
+                        icon: CupertinoIcons.search,
+                        iconColor: CupertinoColors.secondaryLabel.resolveFrom(
+                          context,
                         ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Text(
-                            query,
-                            style: style.textTheme.bodyLarge,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      ],
-                    ),
+                        muted: false,
+                        maxLines: 2,
+                      ),
+                    ],
                   ),
                   const SizedBox(height: 12),
                 ],
@@ -351,6 +340,7 @@ class TokenListScreen extends HookConsumerWidget {
                                   height: itemHeight,
                                   child: const Icon(
                                     CupertinoIcons.line_horizontal_3,
+                                    size: 18,
                                   ),
                                 ),
                               ),

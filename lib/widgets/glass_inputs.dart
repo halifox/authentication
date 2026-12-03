@@ -17,6 +17,7 @@ void showAppToast(
     context,
     message: message,
     type: GlassToastType.neutral,
+    position: GlassToastPosition.top,
     quality: appGlassQuality,
     duration: duration,
   );
@@ -58,6 +59,7 @@ class AppTextField extends StatelessWidget {
     this.errorText,
     this.helperText,
     this.suffixIcon,
+    this.suffixAction,
     this.onSuffixTap,
     this.suffixTooltip,
     this.enabled = true,
@@ -82,6 +84,7 @@ class AppTextField extends StatelessWidget {
   final String? errorText;
   final String? helperText;
   final Widget? suffixIcon;
+  final Widget? suffixAction;
   final VoidCallback? onSuffixTap;
   final String? suffixTooltip;
   final bool enabled;
@@ -124,56 +127,74 @@ class AppTextField extends StatelessWidget {
               onSubmitted:
                   onSubmitted ?? (_) => FocusScope.of(context).nextFocus(),
             )
-          : GlassTextField(
-              placeholder: '$label…',
-              prefixIcon: prefixIcon,
-              controller: controller,
-              focusNode: focusNode,
-              enabled: enabled,
-              autofocus: autofocus,
-              obscureText: obscureText,
-              keyboardType:
-                  keyboardType ??
-                  (sensitive
-                      ? TextInputType.visiblePassword
-                      : TextInputType.text),
-              textInputAction: textInputAction,
-              maxLength: maxLength,
-              inputFormatters: inputFormatters,
-              suffixIcon: onSuffixTap == null
-                  ? suffixIcon
-                  : GlassButton.custom(
-                      onTap: onSuffixTap!,
-                      enabled: enabled,
-                      width: 44,
-                      height: 44,
-                      style: GlassButtonStyle.transparent,
-                      surfaceStyle: GlassSurfaceStyle.solid,
-                      label:
-                          suffixTooltip ??
-                          (obscureText
-                              ? AppLocalizations.of(context)!.revealPassword
-                              : AppLocalizations.of(context)!.hidePassword),
-                      child: suffixIcon,
-                    ),
-              surfaceStyle: glass
-                  ? GlassSurfaceStyle.glass
-                  : GlassSurfaceStyle.solid,
-              useOwnLayer: glass,
-              quality: glass ? appGlassQuality : null,
-              onChanged: onChanged,
-              onSubmitted:
-                  onSubmitted ??
-                  (_) {
-                    if (textInputAction == TextInputAction.next) {
-                      FocusScope.of(context).nextFocus();
-                    } else {
-                      FocusScope.of(context).unfocus();
-                    }
-                  },
-            ),
+          : _buildTextField(context),
     ),
   );
+
+  Widget _buildTextField(BuildContext context) {
+    final action = onSuffixTap == null
+        ? suffixAction
+        : GlassButton.custom(
+            onTap: onSuffixTap!,
+            enabled: enabled,
+            width: 44,
+            height: 44,
+            style: GlassButtonStyle.transparent,
+            surfaceStyle: GlassSurfaceStyle.solid,
+            label:
+                suffixTooltip ??
+                (obscureText
+                    ? AppLocalizations.of(context)!.revealPassword
+                    : AppLocalizations.of(context)!.hidePassword),
+            child: IconTheme(
+              data: IconThemeData(
+                size: 20,
+                color: CupertinoColors.secondaryLabel.resolveFrom(context),
+              ),
+              child: suffixIcon ?? const SizedBox.shrink(),
+            ),
+          );
+    final field = GlassTextField(
+      placeholder: '$label…',
+      prefixIcon: prefixIcon,
+      controller: controller,
+      focusNode: focusNode,
+      enabled: enabled,
+      autofocus: autofocus,
+      obscureText: obscureText,
+      keyboardType:
+          keyboardType ??
+          (sensitive ? TextInputType.visiblePassword : TextInputType.text),
+      textInputAction: textInputAction,
+      maxLength: maxLength,
+      inputFormatters: inputFormatters,
+      suffixIcon: action == null ? suffixIcon : const SizedBox(width: 32),
+      surfaceStyle: glass ? GlassSurfaceStyle.glass : GlassSurfaceStyle.solid,
+      useOwnLayer: glass,
+      quality: glass ? appGlassQuality : null,
+      minHeight: 44,
+      onChanged: onChanged,
+      onSubmitted:
+          onSubmitted ??
+          (_) {
+            if (textInputAction == TextInputAction.next) {
+              FocusScope.of(context).nextFocus();
+            } else {
+              FocusScope.of(context).unfocus();
+            }
+          },
+    );
+    if (action == null) return field;
+    // Place the 44-point target over the input padding without adding its
+    // height to the content measured by GlassTextField.
+    return Stack(
+      alignment: AlignmentDirectional.centerEnd,
+      children: [
+        field,
+        PositionedDirectional(end: 4, child: TextFieldTapRegion(child: action)),
+      ],
+    );
+  }
 }
 
 /// Standard text and icon actions with room for long translations.

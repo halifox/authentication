@@ -47,12 +47,12 @@ class AccountSearchScreen extends ConsumerWidget {
     }) => SliverToBoxAdapter(
       child: AppGlassCard(
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 16),
+          padding: const EdgeInsets.symmetric(vertical: 14),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icon, size: 28, color: style.colorScheme.primary),
-              const SizedBox(height: 12),
+              Icon(icon, size: 24, color: style.colorScheme.primary),
+              const SizedBox(height: 8),
               Text(
                 message,
                 style: style.textTheme.titleMedium,

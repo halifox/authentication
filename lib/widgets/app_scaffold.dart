@@ -85,11 +85,13 @@ class AppPageScrollView extends StatelessWidget {
   const AppPageScrollView({
     required this.slivers,
     this.maxWidth = 760,
+    this.titleFontSize = 34,
     super.key,
   });
 
   final List<Widget> slivers;
   final double maxWidth;
+  final double titleFontSize;
 
   @override
   Widget build(BuildContext context) {
@@ -124,6 +126,7 @@ class AppPageScrollView extends StatelessWidget {
               GlassLargeTitle(
                 text: page.title,
                 controller: page.controller!,
+                fontSize: titleFontSize,
                 padding: EdgeInsets.fromLTRB(inset, 0, inset, 16),
               ),
             SliverPadding(

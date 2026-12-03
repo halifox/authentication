@@ -128,6 +128,7 @@ class TokenFormScreen extends HookConsumerWidget {
       appBar: CustomAppBar(title: title),
       body: AppPageScrollView(
         maxWidth: 624,
+        titleFontSize: 28,
         slivers: [
           SliverToBoxAdapter(
             child: Column(
@@ -170,7 +171,7 @@ class TokenFormScreen extends HookConsumerWidget {
                         context,
                         CupertinoIcons.building_2_fill,
                       ),
-                      suffixIcon: _buildIcon(
+                      suffixAction: _buildIcon(
                         context,
                         chosenIcon,
                         (value) => icon.value = value,

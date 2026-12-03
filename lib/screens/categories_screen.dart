@@ -253,7 +253,7 @@ class CategoriesScreen extends ConsumerWidget {
                           ),
                         ),
                         if (index < items.length - 1)
-                          const GlassDivider(indent: 60, endIndent: 16),
+                          const GlassDivider(indent: 56, endIndent: 16),
                       ],
                     ),
                   );
@@ -273,7 +273,7 @@ class CategoriesScreen extends ConsumerWidget {
         rightOnPressed: busy ? null : (_) => edit(),
       ),
       body: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+        padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
         child: Align(
           alignment: Alignment.topCenter,
           child: ConstrainedBox(
