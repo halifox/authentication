@@ -181,8 +181,9 @@ void main() {
     await tester.pumpAndSettle();
     final actions = find.byType(GlassMenuItem);
     expect(actions, findsNWidgets(4));
-    for (final action in actions.evaluate()) {
-      final bounds = tester.getRect(find.byWidget(action.widget));
+    for (final action in tester.widgetList<GlassMenuItem>(actions)) {
+      final bounds = tester.getRect(find.byWidget(action));
+      expect(bounds.height, greaterThanOrEqualTo(55));
       expect(bounds.left, greaterThanOrEqualTo(12));
       expect(bounds.right, lessThanOrEqualTo(308));
       expect(bounds.top, greaterThanOrEqualTo(12));

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:authentication/widgets/app_style.dart';
 import 'package:authentication/widgets/glass_quality.dart';
 import 'package:flutter/cupertino.dart';
@@ -11,7 +13,7 @@ double appMenuWidth(BuildContext context) {
   return (viewport - safeInsets - appMenuPadding.horizontal).clamp(0, 280);
 }
 
-int appMenuTitleLines(
+({int maxLines, double height}) appMenuItemLayout(
   BuildContext context,
   String title, {
   bool hasIcon = false,
@@ -27,21 +29,31 @@ int appMenuTitleLines(
       horizontalMenuInsets -
       (hasIcon ? iconAndGap : 0) -
       (hasCheckmark ? checkmarkAllowance : 0);
+  const fontSize = 17.0;
+  final textScaler = MediaQuery.textScalerOf(context);
   final painter = TextPainter(
     text: TextSpan(
       text: title,
-      style: DefaultTextStyle.of(context).style
-          .merge(const TextStyle(fontSize: 17, fontWeight: FontWeight.w400)),
+      style: DefaultTextStyle.of(context).style.merge(
+        const TextStyle(fontSize: fontSize, fontWeight: FontWeight.w400),
+      ),
     ),
     textDirection: Directionality.of(context),
-    textScaler: MediaQuery.textScalerOf(context),
+    textScaler: textScaler,
     locale: Localizations.maybeLocaleOf(context),
-    maxLines: 1,
+    maxLines: 2,
     ellipsis: '…',
-  )..layout(maxWidth: availableWidth < 0 ? 0 : availableWidth);
-  final lines = painter.didExceedMaxLines ? 2 : 1;
+  )..layout(maxWidth: math.max(0, availableWidth));
+  final maxLines = painter.computeLineMetrics().length.clamp(1, 2);
+  // Allow for fallback fonts on platforms where the painted line box is
+  // taller than GlassMenu's internal estimate.
+  final lineBox = textScaler.scale(fontSize) * 1.5 * maxLines;
+  final height = math.max(
+    44.0,
+    (16 + math.max(lineBox, painter.height)).ceilToDouble(),
+  );
   painter.dispose();
-  return lines;
+  return (maxLines: maxLines, height: height);
 }
 
 Future<T?> showAppChoiceSheet<T>({

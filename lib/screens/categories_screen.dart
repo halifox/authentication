@@ -85,7 +85,7 @@ class CategoriesScreen extends ConsumerWidget {
       }
     }
 
-    final actionLines = {
+    final actionLayouts = {
       for (final label in [
         l10n.categoryRename,
         l10n.categorySetDefault,
@@ -93,8 +93,26 @@ class CategoriesScreen extends ConsumerWidget {
         l10n.assignAccounts,
         l10n.categoryDelete,
       ])
-        label: appMenuTitleLines(context, label, hasIcon: true),
+        label: appMenuItemLayout(context, label, hasIcon: true),
     };
+
+    GlassMenuItem actionItem(
+      String title,
+      IconData icon,
+      VoidCallback onTap, {
+      bool destructive = false,
+    }) {
+      final layout = actionLayouts[title]!;
+      return GlassMenuItem(
+        title: title,
+        icon: Icon(icon),
+        maxLines: layout.maxLines,
+        height: layout.height,
+        enabled: !busy,
+        isDestructive: destructive,
+        onTap: onTap,
+      );
+    }
 
     Widget categoryActionsTile(AccountCategory category) => GlassMenu(
       menuSemanticLabel: l10n.categoryActions,
@@ -120,47 +138,32 @@ class CategoriesScreen extends ConsumerWidget {
             : null,
       ),
       items: [
-        GlassMenuItem(
-          title: l10n.categoryRename,
-          icon: const Icon(CupertinoIcons.pencil),
-          maxLines: actionLines[l10n.categoryRename]!,
-          enabled: !busy,
-          onTap: () => edit(category),
+        actionItem(
+          l10n.categoryRename,
+          CupertinoIcons.pencil,
+          () => edit(category),
         ),
-        GlassMenuItem(
-          title: category.isDefault
+        actionItem(
+          category.isDefault
               ? l10n.categoryClearDefault
               : l10n.categorySetDefault,
-          icon: Icon(
-            category.isDefault
-                ? CupertinoIcons.star_slash
-                : CupertinoIcons.star,
-          ),
-          maxLines:
-              actionLines[category.isDefault
-                  ? l10n.categoryClearDefault
-                  : l10n.categorySetDefault]!,
-          enabled: !busy,
-          onTap: () => execute(
+          category.isDefault ? CupertinoIcons.star_slash : CupertinoIcons.star,
+          () => execute(
             () => ref
                 .read(categoryOperationsProvider.notifier)
                 .setDefault(category.isDefault ? null : category.id),
           ),
         ),
-        GlassMenuItem(
-          title: l10n.assignAccounts,
-          icon: const Icon(CupertinoIcons.person_2),
-          maxLines: actionLines[l10n.assignAccounts]!,
-          enabled: !busy,
-          onTap: () => assignCategoryAccounts(context, ref, category),
+        actionItem(
+          l10n.assignAccounts,
+          CupertinoIcons.person_2,
+          () => assignCategoryAccounts(context, ref, category),
         ),
-        GlassMenuItem(
-          title: l10n.categoryDelete,
-          icon: const Icon(CupertinoIcons.trash),
-          maxLines: actionLines[l10n.categoryDelete]!,
-          enabled: !busy,
-          isDestructive: true,
-          onTap: () => delete(category),
+        actionItem(
+          l10n.categoryDelete,
+          CupertinoIcons.trash,
+          () => delete(category),
+          destructive: true,
         ),
       ],
     );

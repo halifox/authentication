@@ -155,6 +155,31 @@ class AppMenuButton<T> extends StatelessWidget {
       );
     }
     final useCheckedSemantics = defaultTargetPlatform == TargetPlatform.macOS;
+    GlassMenuItem menuItem(MapEntry<T, String> option) {
+      final selected = value == option.key;
+      final layout = appMenuItemLayout(
+        context,
+        option.value,
+        hasCheckmark: selected,
+      );
+      return GlassMenuItem(
+        title: option.value,
+        maxLines: layout.maxLines,
+        height: layout.height,
+        isDestructive: destructiveValue == option.key,
+        semanticsSelected: value == null || useCheckedSemantics
+            ? null
+            : selected,
+        semanticsChecked: value == null || !useCheckedSemantics
+            ? null
+            : selected,
+        trailing: selected
+            ? const Icon(CupertinoIcons.check_mark, size: 18)
+            : null,
+        onTap: () => select(option.key),
+      );
+    }
+
     return GlassMenu(
       menuSemanticLabel: tooltip,
       menuPadding: appMenuPadding,
@@ -167,28 +192,7 @@ class AppMenuButton<T> extends StatelessWidget {
         inContent: inContent,
         onPressed: toggle,
       ),
-      items: [
-        for (final option in options.entries)
-          GlassMenuItem(
-            title: option.value,
-            maxLines: appMenuTitleLines(
-              context,
-              option.value,
-              hasCheckmark: value == option.key,
-            ),
-            isDestructive: destructiveValue == option.key,
-            semanticsSelected: value == null || useCheckedSemantics
-                ? null
-                : value == option.key,
-            semanticsChecked: value == null || !useCheckedSemantics
-                ? null
-                : value == option.key,
-            trailing: value == option.key
-                ? const Icon(CupertinoIcons.check_mark, size: 18)
-                : null,
-            onTap: () => select(option.key),
-          ),
-      ],
+      items: [for (final option in options.entries) menuItem(option)],
     );
   }
 }
