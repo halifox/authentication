@@ -142,6 +142,7 @@ class SettingsScreen extends ConsumerWidget {
     };
 
     return AppScaffold(
+      embedded: root,
       largeTitle: true,
       appBar: CustomAppBar(
         title: l10n.settings,

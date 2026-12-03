@@ -85,7 +85,7 @@ class MainNavigationScreen extends HookConsumerWidget {
         MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 2.0) - 1;
     final verticalBar = GlassVerticalBar.maybeOf(context);
     final pages = [
-      const TokenListScreen(),
+      const TokenListScreen(embedded: true),
       if (visited.value.contains(1))
         const AddAccountScreen(page: AccountActionPage.backupHub, root: true)
       else
@@ -109,7 +109,8 @@ class MainNavigationScreen extends HookConsumerWidget {
     final viewport = LayoutBuilder(
       key: viewportKey,
       builder: (context, constraints) => GlassScaffold(
-        backgroundColor: colors.surface,
+        backgroundColor: AppPageBackground.baseColorOf(context),
+        background: const AppPageBackground(),
         statusBarStyle: GlassStatusBarStyle.auto,
         extendBody: false,
         bottomBar: GlassTabBar.searchable(

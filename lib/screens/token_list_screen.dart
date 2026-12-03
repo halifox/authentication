@@ -25,9 +25,11 @@ class TokenListScreen extends HookConsumerWidget {
     super.key,
     this.searchQuery,
     this.initialCategory = -1,
+    this.embedded = false,
   });
   final String? searchQuery;
   final int initialCategory;
+  final bool embedded;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -111,6 +113,7 @@ class TokenListScreen extends HookConsumerWidget {
         );
 
     return AppScaffold(
+      embedded: embedded,
       largeTitle: true,
       appBar: CustomAppBar(
         title: searchQuery == null ? l10n.accountsTab : l10n.searchResults,

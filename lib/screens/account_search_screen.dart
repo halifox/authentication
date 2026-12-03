@@ -132,6 +132,7 @@ class AccountSearchScreen extends ConsumerWidget {
     }
 
     return AppScaffold(
+      embedded: true,
       largeTitle: true,
       appBar: CustomAppBar(
         // In Duo the native search bar occupies the compact title row.

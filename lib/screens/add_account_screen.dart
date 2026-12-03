@@ -333,6 +333,7 @@ class AddAccountScreen extends ConsumerWidget {
     ];
 
     return AppScaffold(
+      embedded: root,
       largeTitle: true,
       appBar: CustomAppBar(
         title: title,

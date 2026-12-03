@@ -54,13 +54,19 @@ void main() {
         tester.widget<CupertinoApp>(find.byType(CupertinoApp));
     AppColors colors() =>
         AppStyle.of(tester.element(find.byType(TokenListScreen))).colorScheme;
+    Color background() => AppPageBackground.baseColorOf(
+      tester.element(find.byType(AppPageBackground)),
+    );
     expect(app().theme!.brightness, Brightness.light);
+    expect(find.byType(AppPageBackground), findsOneWidget);
+    expect(background(), const Color(0xfff5f0fa));
     await db.setIntegerSetting(themeModeKey, 3);
     await db.setSetting(dynamicColorKey, false);
     await db.setIntegerSetting(accentColorKey, 5);
     await tester.pumpAndSettle();
     expect(app().theme!.brightness, Brightness.dark);
     expect(colors().surface, CupertinoColors.black);
+    expect(background(), CupertinoColors.black);
     expect(
       colors().primary,
       appColorScheme(Brightness.dark, null, 5, false).primary,
@@ -71,6 +77,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(app().theme!.brightness, Brightness.dark);
     expect(colors().surface, CupertinoColors.black);
+    expect(background(), CupertinoColors.black);
+    await db.setIntegerSetting(themeModeKey, 2);
+    await tester.pumpAndSettle();
+    expect(background(), const Color(0xff020715));
     await db.setIntegerSetting(themeModeKey, 1);
     await tester.pumpAndSettle();
     expect(app().theme!.brightness, Brightness.light);

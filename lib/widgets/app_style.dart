@@ -59,6 +59,111 @@ class AppStyle extends InheritedWidget {
   bool updateShouldNotify(AppStyle oldWidget) => colors != oldWidget.colors;
 }
 
+/// The catalog backdrop shared by the tab shell and standalone routes.
+class AppPageBackground extends StatelessWidget {
+  const AppPageBackground({super.key});
+
+  static const _light = Color(0xfff5f0fa);
+  static const _dark = Color(0xff020715);
+
+  static Color baseColorOf(BuildContext context) {
+    final colors = AppStyle.of(context).colorScheme;
+    if (colors.brightness == Brightness.light) return _light;
+    return colors.surface == CupertinoColors.black
+        ? CupertinoColors.black
+        : _dark;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final baseColor = baseColorOf(context);
+    if (baseColor == CupertinoColors.black) {
+      return const ColoredBox(color: CupertinoColors.black);
+    }
+    final dark = baseColor == _dark;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: dark ? _dark : null,
+        gradient: dark
+            ? null
+            : const LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [_light, Color(0xfff0f4f8), Color(0xffeeeef2)],
+              ),
+      ),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Positioned(
+            top: -50,
+            right: -100,
+            child: _glow(
+              500,
+              dark
+                  ? const [Color(0x52a246f7), Color(0x1a9b59ff)]
+                  : const [Color(0x26a246f7), Color(0x0f9b59ff)],
+            ),
+          ),
+          Positioned(
+            top: 280,
+            left: -100,
+            child: _glow(
+              460,
+              dark
+                  ? const [Color(0x29eb66ff), Color(0x0de040fb)]
+                  : const [Color(0x1feb66ff), Color(0x0de040fb)],
+            ),
+          ),
+          Positioned(
+            bottom: -60,
+            right: -40,
+            child: _glow(
+              420,
+              dark
+                  ? const [Color(0x2e2077ff), Color(0x0f4fc3f7)]
+                  : const [Color(0x1f2077ff), Color(0x0d4fc3f7)],
+              midpoint: 0.45,
+            ),
+          ),
+          if (dark) ...[
+            Positioned(
+              top: 120,
+              left: 30,
+              child: _glow(160, const [Color(0x1a9b59ff)]),
+            ),
+            Positioned(
+              top: 500,
+              left: 0,
+              right: 0,
+              child: Center(
+                child: _glow(340, const [Color(0x249b59ff), Color(0x0d7b3fa8)]),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  static Widget _glow(
+    double size,
+    List<Color> colors, {
+    double midpoint = 0.5,
+  }) => SizedBox.square(
+    dimension: size,
+    child: DecoratedBox(
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: RadialGradient(
+          colors: [...colors, CupertinoColors.transparent],
+          stops: [0, if (colors.length == 2) midpoint, 1],
+        ),
+      ),
+    ),
+  );
+}
+
 CupertinoThemeData appTheme({required AppColors colorScheme}) =>
     CupertinoThemeData(
       brightness: colorScheme.brightness,

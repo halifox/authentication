@@ -14,6 +14,7 @@ class AppScaffold extends HookWidget {
     required this.body,
     this.largeTitle = false,
     this.scrollUnder = false,
+    this.embedded = false,
     super.key,
   });
 
@@ -21,6 +22,7 @@ class AppScaffold extends HookWidget {
   final Widget body;
   final bool largeTitle;
   final bool scrollUnder;
+  final bool embedded;
 
   @override
   Widget build(BuildContext context) {
@@ -33,7 +35,10 @@ class AppScaffold extends HookWidget {
       scrollUnder: scrollUnder,
       child: GlassScaffold(
         statusBarStyle: GlassStatusBarStyle.auto,
-        backgroundColor: colors.surface,
+        backgroundColor: AppPageBackground.baseColorOf(context),
+        background: embedded
+            ? const SizedBox.expand()
+            : const AppPageBackground(),
         extendBody: largeTitle || scrollUnder,
         edgeFade: largeTitle || scrollUnder,
         appBar: appBar.buildBar(
