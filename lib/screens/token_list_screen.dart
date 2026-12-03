@@ -206,7 +206,6 @@ class TokenListScreen extends HookConsumerWidget {
                             : CupertinoIcons
                                   .line_horizontal_3_decrease_circle_fill,
                         options: categoryOptions,
-                        maxMenuHeight: appChoiceMenuMaxHeight,
                         value: selectedCategory,
                         onSelected: (selection) =>
                             categoryFilter.value = selection,

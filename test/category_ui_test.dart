@@ -298,6 +298,12 @@ void main() {
     await tester.pumpWidget(app(db, const TokenListScreen()));
     await tester.pumpAndSettle();
 
+    expect(
+      tester
+          .widgetList<GlassPullDownButton>(find.byType(GlassPullDownButton))
+          .map((button) => button.semanticLabel),
+      ['Filter categories', 'Sort accounts'],
+    );
     await tester.tap(find.bySemanticsLabel('Filter categories'));
     await tester.pumpAndSettle();
     final duplicateRows = find.widgetWithText(GlassMenuItem, 'Uncategorized');
@@ -307,7 +313,9 @@ void main() {
     final menuScroll = find
         .ancestor(of: duplicateRows.last, matching: find.byType(Scrollable))
         .first;
-    expect(tester.getSize(menuScroll).height, lessThanOrEqualTo(360));
+    final menuBounds = tester.getRect(menuScroll);
+    expect(menuBounds.top, greaterThanOrEqualTo(0));
+    expect(menuBounds.bottom, lessThanOrEqualTo(600));
     expect(duplicateRows.last.hitTestable(), findsNothing);
     await tester.scrollUntilVisible(
       duplicateRows.last.hitTestable(),

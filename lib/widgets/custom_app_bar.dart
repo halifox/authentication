@@ -117,7 +117,6 @@ class AppMenuButton<T> extends StatelessWidget {
     required this.onSelected,
     this.value,
     this.destructiveValue,
-    this.maxMenuHeight,
     this.inContent = false,
     super.key,
   });
@@ -127,7 +126,6 @@ class AppMenuButton<T> extends StatelessWidget {
   final Map<T, String> options;
   final T? value;
   final T? destructiveValue;
-  final double? maxMenuHeight;
   final bool inContent;
   final ValueChanged<T>? onSelected;
 
@@ -148,7 +146,7 @@ class AppMenuButton<T> extends StatelessWidget {
       destructiveValue: destructiveValue,
       onSelected: select,
     );
-    if (!inContent && maxMenuHeight == null) {
+    if (!inContent) {
       return AppTooltip(
         message: tooltip,
         child: GlassPullDownButton(
@@ -172,7 +170,6 @@ class AppMenuButton<T> extends StatelessWidget {
       menuPadding: appMenuPadding,
       menuWidth: appMenuWidth(context),
       autoAdjustToScreen: true,
-      maxStackHeight: maxMenuHeight,
       quality: appGlassQuality,
       triggerBuilder: (context, toggle) => AppBarIconButton(
         icon: icon,
