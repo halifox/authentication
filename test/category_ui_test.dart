@@ -14,6 +14,8 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
+import 'ui_contract.dart';
+
 Widget app(AppDatabase db, Widget child) => ProviderScope(
   overrides: [appDatabaseProvider.overrideWithValue(db)],
   child: CupertinoApp(
@@ -52,18 +54,20 @@ void main() {
     await tester.pumpWidget(app(db, const CategoriesScreen()));
     await tester.pumpAndSettle();
     expect(find.text('No categories yet.'), findsOneWidget);
+    expect(find.text('Create category'), findsNothing);
     await tester.tap(find.byIcon(CupertinoIcons.add));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(AppTextField), 'Work');
     await tester.tap(find.text('OK'));
     await tester.pumpAndSettle();
     expect(find.text('Work'), findsOneWidget);
-    await tester.tap(find.bySemanticsLabel('Category actions'));
+    await tester.tap(find.text('Work'));
     await tester.pumpAndSettle();
+    expectNoMaterialWidgets(tester);
     await tester.tap(find.text('Set as default'));
     await tester.pumpAndSettle();
     expect(find.text('Default'), findsOneWidget);
-    await tester.tap(find.bySemanticsLabel('Category actions'));
+    await tester.tap(find.text('Work'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Assign accounts'));
     await tester.pumpAndSettle();
@@ -76,6 +80,39 @@ void main() {
       category.id,
     });
     expect((await db.getCategoryMemberships())[accounts.last.id], isNull);
+    expect(find.text('1 accounts'), findsOneWidget);
+    await tester.tap(find.text('Work'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Clear default'));
+    await tester.pumpAndSettle();
+    expect(find.text('Default'), findsNothing);
+
+    await tester.tap(find.text('Work'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Rename category'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(AppTextField), 'Team');
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    expect((await db.getCategories()).single.name, 'Team');
+    expect((await db.getCategories()).single.id, category.id);
+
+    await tester.tap(find.text('Team'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete category'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(find.text('Team'), findsOneWidget);
+    await tester.tap(find.text('Team'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete category'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    expect(find.text('No categories yet.'), findsOneWidget);
+    expect(await db.getCategoryMemberships(), isEmpty);
+    expect(await db.getAllConfigs(), hasLength(2));
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(milliseconds: 10));
   });
@@ -100,6 +137,52 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(milliseconds: 10));
   });
+  testWidgets('a held category drag scrolls and persists beyond the viewport', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(320, 520));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    FlutterSecureStorage.setMockInitialValues({});
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    db.encryption = await EncryptionService.initialize(db);
+    for (var index = 0; index < 80; index++) {
+      await db.createCategory('Category number $index');
+    }
+    await tester.pumpWidget(app(db, const CategoriesScreen()));
+    await tester.pumpAndSettle();
+
+    final handles = find.byType(ReorderableDragStartListener);
+    expect(handles.evaluate().length, lessThan(20));
+    await tester.tap(handles.first);
+    await tester.pumpAndSettle();
+    expect(find.text('Category actions'), findsNothing);
+
+    final viewport = find.byType(Scrollable);
+    final scroll = tester.state<ScrollableState>(viewport).position;
+    final handle = tester.getRect(handles.first);
+    final start = Offset(handle.right - 2, handle.center.dy);
+    final end = Offset(start.dx, tester.getRect(viewport).bottom - 3);
+    final gesture = await tester.startGesture(start);
+    await gesture.moveBy(const Offset(0, 20));
+    await tester.pump();
+    await gesture.moveTo(end);
+    for (var frame = 0; frame < 40; frame++) {
+      await tester.pump(const Duration(milliseconds: 32));
+    }
+    expect(scroll.pixels, greaterThan(0));
+    expectNoMaterialWidgets(tester);
+    await gesture.up();
+    await tester.pumpAndSettle();
+
+    final order = (await db.getCategories()).map((item) => item.name).toList();
+    expect(order.indexOf('Category number 0'), greaterThan(6));
+    expect(order.first, 'Category number 1');
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(milliseconds: 10));
+  });
+
   testWidgets(
     'account selection and list filters reflect category membership',
     (tester) async {
