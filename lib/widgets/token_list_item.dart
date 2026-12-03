@@ -78,16 +78,12 @@ class TokenListItem extends ConsumerWidget {
       color: CupertinoColors.transparent,
       content: Padding(
         padding: const EdgeInsets.only(left: 12),
-        child: Container(
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: AppStyle.of(context).colorScheme.primaryContainer,
-            borderRadius: BorderRadius.circular(24),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(8),
-            child: Text(label, textAlign: TextAlign.center),
-          ),
+        child: GlassContainer.card(
+          surfaceStyle: GlassSurfaceStyle.solid,
+          shape: const LiquidRoundedRectangle(borderRadius: 24),
+          color: AppStyle.of(context).colorScheme.primaryContainer,
+          padding: const EdgeInsets.all(8),
+          child: Center(child: Text(label, textAlign: TextAlign.center)),
         ),
       ),
     );

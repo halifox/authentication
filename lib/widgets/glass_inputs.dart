@@ -78,7 +78,7 @@ class AppTextField extends StatelessWidget {
     helperText: helperText,
     child: Semantics(
       label: label,
-      child: nativePassword || glass && sensitive
+      child: nativePassword
           ? GlassPasswordField(
               controller: controller,
               focusNode: focusNode,
@@ -259,11 +259,6 @@ class AppPickerField<T> extends StatelessWidget {
         placeholder: '$label…',
         semanticLabel: label,
         textStyle: style.textTheme.bodyLarge,
-        icon: Icon(
-          CupertinoIcons.chevron_up_chevron_down,
-          size: 16,
-          color: style.colorScheme.onSurfaceVariant,
-        ),
         onTap: () async {
           final selection = await showAppChoiceSheet<T>(
             context: context,

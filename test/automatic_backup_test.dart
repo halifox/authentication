@@ -145,6 +145,14 @@ void main() {
       ),
       findsNothing,
     );
+    final fields = tester.widgetList<GlassTextField>(
+      find.byType(GlassTextField),
+    );
+    expect(fields, hasLength(2));
+    expect(
+      fields.map((field) => field.surfaceStyle),
+      everyElement(GlassSurfaceStyle.glass),
+    );
     final button = find.widgetWithText(AppButton, 'Choose folder and enable');
     expect(tester.widget<AppButton>(button).onPressed, isNull);
     await tester.enterText(find.byType(AppTextField).first, 'secure-password');

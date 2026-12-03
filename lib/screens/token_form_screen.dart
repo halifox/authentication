@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:authentication/actions/account_actions.dart';
 import 'package:authentication/actions/icon_selection_provider.dart';
 import 'package:authentication/l10n/generated/app_localizations.dart';
@@ -16,26 +14,13 @@ import 'package:authentication/widgets/app_style.dart';
 import 'package:authentication/widgets/category_selection.dart';
 import 'package:authentication/widgets/custom_app_bar.dart';
 import 'package:authentication/widgets/glass_inputs.dart';
+import 'package:authentication/widgets/glass_quality.dart';
 import 'package:authentication/widgets/glass_surface.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
-
-// RecommendedGlassSettings.input from the liquid_glass_widgets v1.25.0 catalog.
-// The package publishes the preset in example/lib/constants/glass_settings.dart.
-const _inputGlassSettings = LiquidGlassSettings(
-  blur: 20,
-  thickness: 10,
-  glassColor: Color.fromRGBO(255, 255, 255, 0.12),
-  lightAngle: 0.75 * math.pi,
-  lightIntensity: 0.7,
-  ambientStrength: 0.4,
-  saturation: 1.2,
-  refractiveIndex: 0.7,
-  chromaticAberration: 0,
-);
 
 /// 令牌编辑/表单页面，用于手动输入或编辑 2FA 账号的详细配置信息。
 class TokenFormScreen extends HookConsumerWidget {
@@ -184,14 +169,15 @@ class TokenFormScreen extends HookConsumerWidget {
                     const SizedBox(height: 16),
                   ],
                   AdaptiveLiquidGlassLayer(
-                    settings: _inputGlassSettings,
+                    settings: appInputGlassSettings,
                     child: InheritedGlassSurfaceStyle(
-                      surfaceStyle: GlassSurfaceStyle.solid,
+                      surfaceStyle: GlassSurfaceStyle.glass,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         spacing: 16,
                         children: [
                           AppTextField(
+                            glass: true,
                             label: l10n.issuer,
                             controller: issuerController,
                             prefixIcon: _fieldIcon(
@@ -206,6 +192,7 @@ class TokenFormScreen extends HookConsumerWidget {
                             ),
                           ),
                           AppTextField(
+                            glass: true,
                             label: l10n.account,
                             controller: accountController,
                             prefixIcon: _fieldIcon(
@@ -439,6 +426,7 @@ class TokenFormScreen extends HookConsumerWidget {
     TextInputAction action = TextInputAction.next,
   }) {
     return AppTextField(
+      glass: true,
       prefixIcon: _fieldIcon(context, icon),
       textInputAction: action,
       controller: controller,
@@ -455,10 +443,10 @@ class TokenFormScreen extends HookConsumerWidget {
     String label, {
     String? helperText,
   }) => AppTextField(
+    glass: true,
     nativePassword: true,
     helperText: helperText,
     controller: controller,
-    obscureText: true,
     label: label,
     sensitive: true,
   );
@@ -472,6 +460,7 @@ class TokenFormScreen extends HookConsumerWidget {
     message: AppLocalizations.of(context)!.selectIcon,
     child: GlassButton.custom(
       style: GlassButtonStyle.transparent,
+      surfaceStyle: GlassSurfaceStyle.solid,
       label: AppLocalizations.of(context)!.selectIcon,
       enabled: enabled,
       onTap: () async {

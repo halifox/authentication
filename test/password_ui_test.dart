@@ -235,6 +235,14 @@ void main() {
       ),
       findsNothing,
     );
+    final fields = tester.widgetList<GlassTextField>(
+      find.byType(GlassTextField),
+    );
+    expect(fields, hasLength(2));
+    expect(
+      fields.map((field) => field.surfaceStyle),
+      everyElement(GlassSurfaceStyle.glass),
+    );
     await tester.enterText(
       find.widgetWithText(AppTextField, 'New password'),
       'first-password',

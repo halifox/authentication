@@ -29,19 +29,20 @@ Future<void> main() async {
   usePathUrlStrategy();
   try {
     await LiquidGlassWidgets.initialize();
-    if (!kIsWeb) {
-      await ui.FragmentProgram.fromAsset(
-        'packages/liquid_glass_widgets/shaders/lightweight_glass.frag',
-      );
-      glassShadersReady = true;
-    }
+    final program = await ui.FragmentProgram.fromAsset(
+      'packages/liquid_glass_widgets/shaders/lightweight_glass.frag',
+    );
+    program.fragmentShader().dispose();
+    glassShadersReady = true;
   } catch (_) {
     // The shader-free renderer keeps the interface usable on unsupported devices.
   }
   runApp(
     LiquidGlassWidgets.wrap(
       theme: GlassThemeData.simple(quality: appGlassQuality),
-      adaptiveQuality: true,
+      // The library's adaptive probe requires shader ImageFilter support.
+      // Web standard uses FragmentProgram instead, which was checked above.
+      adaptiveQuality: !kIsWeb,
       child: const AppBootstrap(),
     ),
   );
@@ -414,25 +415,30 @@ class _AppBootstrapState extends State<AppBootstrap>
                               child: Text(l10n.screenProtectionRetry),
                             ),
                           ] else if (locked || sessionLocked) ...[
-                            AppTextField(
-                              controller: password,
-                              focusNode: passwordFocus,
-                              enabled: !busy,
-                              onSubmitted: submitPassword,
-                              label: l10n.unlockPassword,
-                              errorText: failed ? l10n.unlockInvalid : null,
-                              obscureText: hidden.value,
-                              suffixIcon: Icon(
-                                hidden.value
-                                    ? CupertinoIcons.eye_slash
-                                    : CupertinoIcons.eye,
+                            AdaptiveLiquidGlassLayer(
+                              settings: appInputGlassSettings,
+                              quality: appGlassQuality,
+                              child: AppTextField(
+                                controller: password,
+                                focusNode: passwordFocus,
+                                enabled: !busy,
+                                onSubmitted: submitPassword,
+                                label: l10n.unlockPassword,
+                                errorText: failed ? l10n.unlockInvalid : null,
+                                obscureText: hidden.value,
+                                suffixIcon: Icon(
+                                  hidden.value
+                                      ? CupertinoIcons.eye_slash
+                                      : CupertinoIcons.eye,
+                                ),
+                                onSuffixTap: () => hidden.value = !hidden.value,
+                                suffixTooltip: hidden.value
+                                    ? l10n.revealPassword
+                                    : l10n.hidePassword,
+                                sensitive: true,
+                                glass: true,
+                                textInputAction: TextInputAction.go,
                               ),
-                              onSuffixTap: () => hidden.value = !hidden.value,
-                              suffixTooltip: hidden.value
-                                  ? l10n.revealPassword
-                                  : l10n.hidePassword,
-                              sensitive: true,
-                              textInputAction: TextInputAction.go,
                             ),
                             const SizedBox(height: 16),
                             AppButton(

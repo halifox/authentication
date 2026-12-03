@@ -48,6 +48,23 @@ void main() {
         .ancestor(of: save, matching: find.byType(GlassContainer))
         .evaluate()
         .isNotEmpty;
+    final issuer = find.descendant(
+      of: find.widgetWithText(AppTextField, 'Issuer'),
+      matching: find.byType(GlassTextField),
+    );
+    final inputSurface = tester.widget<GlassTextField>(issuer).surfaceStyle;
+    final password = tester.widget<GlassPasswordField>(
+      find.byType(GlassPasswordField),
+    );
+    final passwordSurface =
+        password.surfaceStyle ??
+        InheritedGlassSurfaceStyle.maybeOf(
+          tester.element(find.byType(GlassPasswordField)),
+        );
+    final picker = find.byType(GlassPicker).first;
+    final pickerSurface =
+        tester.widget<GlassPicker>(picker).surfaceStyle ??
+        InheritedGlassSurfaceStyle.maybeOf(tester.element(picker));
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(milliseconds: 10));
     expect(bounds.height, 56);
@@ -55,6 +72,9 @@ void main() {
     expect(bounds.center.dx, 640);
     expect(canTap, isTrue);
     expect(hasOuterCard, isFalse);
+    expect(inputSurface, GlassSurfaceStyle.glass);
+    expect(passwordSurface, GlassSurfaceStyle.glass);
+    expect(pickerSurface, GlassSurfaceStyle.glass);
     expect(button.shape, isA<LiquidRoundedSuperellipse>());
     expect(button.surfaceStyle, GlassSurfaceStyle.glass);
     expect(button.style, GlassButtonStyle.filled);

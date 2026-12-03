@@ -37,9 +37,9 @@ class _UnavailableStorage extends FlutterSecureStorage {
 }
 
 void main() {
-  test('application sources do not import a Material component library', () {
+  test('application sources avoid disallowed component libraries', () {
     final forbidden = RegExp(
-      r'''(?:import|export)\s+['"]package:(?:flutter/(?:material\.dart|src/material/)|material_ui/)''',
+      r'''\b(?:import|export)\s+['"]package:(?:flutter/(?:material\.dart['"]|src/material/)|(?:material_ui|cupertino_ui)/)''',
     );
     for (final file in Directory(
       'lib',
