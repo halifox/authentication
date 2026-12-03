@@ -43,6 +43,8 @@ void main() {
     await tester.tap(find.byType(GlassPicker));
     await tester.pumpAndSettle();
     expect(focus.hasFocus, false);
+    expect(find.byType(GlassMenuItem), findsNWidgets(2));
+    expect(find.byType(GlassModalSheet), findsNothing);
     final semantics = find.ancestor(
       of: find.text('Second').last,
       matching: find.byWidgetPredicate(
@@ -51,6 +53,12 @@ void main() {
     );
     expect(semantics, findsWidgets);
     expectNoMaterialWidgets(tester);
+    await tester.tapAt(const Offset(5, 5));
+    await tester.pumpAndSettle();
+    expect(selected, 2);
+    expect(find.byType(GlassMenuItem), findsNothing);
+    await tester.tap(find.byType(GlassPicker));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('First'));
     await tester.pumpAndSettle();
     expect(selected, 1);

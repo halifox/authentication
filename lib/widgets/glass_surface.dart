@@ -3,9 +3,11 @@ import 'dart:math' as math;
 import 'package:authentication/widgets/app_style.dart';
 import 'package:authentication/widgets/glass_quality.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 const appMenuPadding = EdgeInsets.all(12);
+const appChoiceMenuMaxHeight = 360.0;
 
 double appMenuWidth(BuildContext context) {
   final viewport = MediaQuery.sizeOf(context).width;
@@ -56,62 +58,54 @@ double appMenuWidth(BuildContext context) {
   return (maxLines: maxLines, height: height);
 }
 
-Future<T?> showAppChoiceSheet<T>({
-  required BuildContext context,
-  required String title,
+List<GlassMenuItem> appChoiceMenuItems<T>(
+  BuildContext context, {
   required Map<T, String> options,
+  required ValueChanged<T> onSelected,
   T? value,
-}) async {
-  final style = AppStyle.of(context);
-  final cancel = CupertinoLocalizations.of(context).cancelButtonLabel;
-  FocusManager.instance.primaryFocus?.unfocus();
-  return GlassModalSheet.show<T>(
-    context: context,
-    quality: appGlassQuality,
-    detents: const {GlassSheetDetent.fitted},
-    padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-    builder: (sheetContext) => DefaultTextStyle(
-      style: style.textTheme.bodyLarge!,
-      child: SingleChildScrollView(
-        primary: true,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-              child: Semantics(
-                header: true,
-                child: Text(title, style: style.textTheme.titleLarge),
-              ),
-            ),
-            AppGlassGroup(
-              transparent: true,
-              children: [
-                for (final option in options.entries)
-                  Semantics(
-                    selected: value == option.key,
-                    child: AppGlassListTile(
-                      label: option.value,
-                      trailing: value == option.key
-                          ? Icon(
-                              CupertinoIcons.check_mark,
-                              color: style.colorScheme.primary,
-                            )
-                          : null,
-                      onTap: () => Navigator.pop(sheetContext, option.key),
-                    ),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            AppGlassListTile(
-              label: cancel,
-              onTap: () => Navigator.pop(sheetContext),
-            ),
-          ],
-        ),
+  T? destructiveValue,
+}) {
+  final useCheckedSemantics = defaultTargetPlatform == TargetPlatform.macOS;
+  return [
+    for (final option in options.entries)
+      _choiceMenuItem(
+        context,
+        option,
+        onSelected,
+        selected: value == null ? null : value == option.key,
+        useCheckedSemantics: useCheckedSemantics,
+        destructive: destructiveValue == option.key,
       ),
-    ),
+  ];
+}
+
+GlassMenuItem _choiceMenuItem<T>(
+  BuildContext context,
+  MapEntry<T, String> option,
+  ValueChanged<T> onSelected, {
+  required bool? selected,
+  required bool useCheckedSemantics,
+  required bool destructive,
+}) {
+  final layout = appMenuItemLayout(
+    context,
+    option.value,
+    hasCheckmark: selected == true,
+  );
+  return GlassMenuItem(
+    key: ValueKey(option.key),
+    title: option.value,
+    maxLines: layout.maxLines,
+    height: layout.height,
+    isDestructive: destructive,
+    semanticsSelected: useCheckedSemantics ? null : selected,
+    semanticsChecked: useCheckedSemantics ? selected : null,
+    trailing: selected == true
+        ? const Icon(CupertinoIcons.check_mark, size: 18)
+        : null,
+    onTap: () {
+      if (context.mounted) onSelected(option.key);
+    },
   );
 }
 
@@ -307,21 +301,28 @@ class AppChoiceTile<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     final onChanged = this.onChanged;
     final current = options[value];
-    return AppGlassListTile(
+    Widget tile(VoidCallback? onTap) => AppGlassListTile(
       label: label,
       subtitle: current == null ? null : Text(current),
       showChevron: true,
-      onTap: onChanged == null
-          ? null
-          : () async {
-              final selection = await showAppChoiceSheet<T>(
-                context: context,
-                title: label,
-                value: value,
-                options: options,
-              );
-              if (context.mounted && selection != null) onChanged(selection);
-            },
+      onTap: onTap,
+    );
+    if (onChanged == null) return tile(null);
+
+    return GlassMenu(
+      menuSemanticLabel: label,
+      menuPadding: appMenuPadding,
+      menuWidth: appMenuWidth(context),
+      autoAdjustToScreen: true,
+      maxStackHeight: appChoiceMenuMaxHeight,
+      quality: appGlassQuality,
+      triggerBuilder: (_, toggle) => tile(toggle),
+      items: appChoiceMenuItems(
+        context,
+        options: options,
+        value: value,
+        onSelected: onChanged,
+      ),
     );
   }
 }

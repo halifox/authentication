@@ -254,20 +254,28 @@ class AppPickerField<T> extends StatelessWidget {
     final style = AppStyle.of(context);
     return GlassFormField(
       label: label,
-      child: GlassPicker(
-        value: options[value],
-        placeholder: '$label…',
-        semanticLabel: label,
-        textStyle: style.textTheme.bodyLarge,
-        onTap: () async {
-          final selection = await showAppChoiceSheet<T>(
-            context: context,
-            title: label,
-            value: value,
-            options: options,
-          );
-          if (context.mounted && selection != null) onChanged(selection);
-        },
+      child: GlassMenu(
+        menuSemanticLabel: label,
+        menuPadding: appMenuPadding,
+        menuWidth: appMenuWidth(context),
+        autoAdjustToScreen: true,
+        quality: appGlassQuality,
+        triggerBuilder: (_, toggle) => GlassPicker(
+          value: options[value],
+          placeholder: '$label…',
+          semanticLabel: label,
+          textStyle: style.textTheme.bodyLarge,
+          onTap: () {
+            FocusManager.instance.primaryFocus?.unfocus();
+            toggle();
+          },
+        ),
+        items: appChoiceMenuItems(
+          context,
+          options: options,
+          value: value,
+          onSelected: onChanged,
+        ),
       ),
     );
   }

@@ -27,6 +27,7 @@ import 'package:authentication/widgets/app_scaffold.dart';
 import 'package:authentication/widgets/app_style.dart';
 import 'package:authentication/widgets/custom_app_bar.dart';
 import 'package:authentication/widgets/glass_inputs.dart';
+import 'package:authentication/widgets/glass_quality.dart';
 import 'package:authentication/widgets/glass_surface.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
@@ -36,11 +37,23 @@ import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
 class _AccountAction {
-  const _AccountAction(this.icon, this.label, this.onTap, {this.group = 0});
+  const _AccountAction(this.icon, this.label, this.onTap, {this.group = 0})
+    : menuItems = null,
+      menuLabel = null;
+
+  const _AccountAction.menu(
+    this.icon,
+    this.label,
+    this.menuLabel,
+    this.menuItems, {
+    required this.group,
+  }) : onTap = null;
 
   final IconData icon;
   final String label;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
+  final List<GlassMenuItem>? menuItems;
+  final String? menuLabel;
   final int group;
 }
 
@@ -149,10 +162,19 @@ class AddAccountScreen extends ConsumerWidget {
             () => _handleUriImport(context, ref, encrypted: true),
             group: 1,
           ),
-          _AccountAction(
+          _AccountAction.menu(
             CupertinoIcons.doc,
             l10n.legacyImport,
-            () => _handleLegacyImport(context, ref),
+            l10n.legacyImportFormat,
+            appChoiceMenuItems(
+              context,
+              options: {
+                LegacyBackupFormat.plain: l10n.legacyPlain,
+                LegacyBackupFormat.encrypted: l10n.legacyEncrypted,
+                LegacyBackupFormat.encryptedOld: l10n.legacyEncryptedOld,
+              },
+              onSelected: (format) => _handleLegacyImport(context, ref, format),
+            ),
             group: 2,
           ),
           _AccountAction(
@@ -252,6 +274,26 @@ class AddAccountScreen extends ConsumerWidget {
         ],
       ),
     };
+    Widget actionTile(_AccountAction option) {
+      AppGlassListTile tile(VoidCallback? onTap) => AppGlassListTile(
+        label: option.label,
+        icon: option.icon,
+        showChevron: !busy,
+        onTap: onTap,
+      );
+      final items = option.menuItems;
+      if (busy || items == null) return tile(busy ? null : option.onTap);
+      return GlassMenu(
+        menuSemanticLabel: option.menuLabel,
+        menuPadding: appMenuPadding,
+        menuWidth: appMenuWidth(context),
+        autoAdjustToScreen: true,
+        quality: appGlassQuality,
+        triggerBuilder: (_, toggle) => tile(toggle),
+        items: items,
+      );
+    }
+
     final sections = [
       for (final group in {for (final option in options) option.group})
         Padding(
@@ -272,12 +314,7 @@ class AddAccountScreen extends ConsumerWidget {
               for (final option in options.where(
                 (option) => option.group == group,
               ))
-                AppGlassListTile(
-                  label: option.label,
-                  icon: option.icon,
-                  showChevron: !busy,
-                  onTap: busy ? null : option.onTap,
-                ),
+                actionTile(option),
               if (page == AccountActionPage.backupHub && group == 1)
                 AppSwitchTile(
                   label: l10n.backupReminders,
@@ -630,18 +667,12 @@ class AddAccountScreen extends ConsumerWidget {
     }
   }
 
-  Future<void> _handleLegacyImport(BuildContext context, WidgetRef ref) async {
+  Future<void> _handleLegacyImport(
+    BuildContext context,
+    WidgetRef ref,
+    LegacyBackupFormat format,
+  ) async {
     final l10n = AppLocalizations.of(context)!;
-    final format = await showAppChoiceSheet<LegacyBackupFormat>(
-      context: context,
-      title: l10n.legacyImportFormat,
-      options: {
-        LegacyBackupFormat.plain: l10n.legacyPlain,
-        LegacyBackupFormat.encrypted: l10n.legacyEncrypted,
-        LegacyBackupFormat.encryptedOld: l10n.legacyEncryptedOld,
-      },
-    );
-    if (format == null || !context.mounted) return;
     try {
       final bytes = await ref
           .read(backupOperationsProvider.notifier)

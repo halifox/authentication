@@ -248,7 +248,15 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.bySemanticsLabel('Filter categories'));
       await tester.pumpAndSettle();
-      expect(find.byType(GlassModalSheet), findsOneWidget);
+      expect(find.byType(GlassModalSheet), findsNothing);
+      expect(
+        find.ancestor(
+          of: find.bySemanticsLabel('Filter categories').first,
+          matching: find.byType(GlassMenu),
+        ),
+        findsOneWidget,
+      );
+      expect(find.byType(GlassMenuItem), findsWidgets);
       await tester.tap(find.text('Work').last);
       await tester.pumpAndSettle();
       expect(find.text('alice'), findsOneWidget);
@@ -263,4 +271,52 @@ void main() {
       await tester.pump(const Duration(milliseconds: 10));
     },
   );
+
+  testWidgets('category menu scrolls and distinguishes duplicate names', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    FlutterSecureStorage.setMockInitialValues({});
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    db.encryption = await EncryptionService.initialize(db);
+    for (var i = 0; i < 16; i++) {
+      await db.createCategory('Category $i');
+    }
+    await db.createCategory('Uncategorized');
+    final categories = await db.getCategories();
+    await db.addConfig(alice);
+    final account = (await db.getAllConfigs()).single;
+    await db.setAccountCategories(account.id, {categories.last.id});
+    await db.addConfig(bob);
+    await tester.pumpWidget(app(db, const TokenListScreen()));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.bySemanticsLabel('Filter categories'));
+    await tester.pumpAndSettle();
+    final duplicateRows = find.widgetWithText(GlassMenuItem, 'Uncategorized');
+    expect(duplicateRows, findsNWidgets(2));
+    final item = tester.widget<GlassMenuItem>(duplicateRows.last);
+    expect(item.key, ValueKey(categories.last.id));
+    final menuScroll = find
+        .ancestor(of: duplicateRows.last, matching: find.byType(Scrollable))
+        .first;
+    expect(tester.getSize(menuScroll).height, lessThanOrEqualTo(360));
+    expect(duplicateRows.last.hitTestable(), findsNothing);
+    await tester.scrollUntilVisible(
+      duplicateRows.last.hitTestable(),
+      160,
+      scrollable: menuScroll,
+    );
+    await tester.tap(duplicateRows.last.hitTestable());
+    await tester.pumpAndSettle();
+    expect(find.text('alice'), findsOneWidget);
+    expect(find.text('bob'), findsNothing);
+    expect(find.byType(GlassMenuItem), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(milliseconds: 10));
+  });
 }

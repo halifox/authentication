@@ -3,7 +3,6 @@ import 'package:authentication/widgets/glass_inputs.dart';
 import 'package:authentication/widgets/glass_quality.dart';
 import 'package:authentication/widgets/glass_surface.dart';
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/foundation.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 const appToolbarHeight = 56.0;
@@ -132,6 +131,7 @@ class AppMenuButton<T> extends StatelessWidget {
     required this.onSelected,
     this.value,
     this.destructiveValue,
+    this.maxMenuHeight,
     this.inContent = false,
     super.key,
   });
@@ -141,6 +141,7 @@ class AppMenuButton<T> extends StatelessWidget {
   final Map<T, String> options;
   final T? value;
   final T? destructiveValue;
+  final double? maxMenuHeight;
   final bool inContent;
   final ValueChanged<T>? onSelected;
 
@@ -154,29 +155,29 @@ class AppMenuButton<T> extends StatelessWidget {
         inContent: inContent,
       );
     }
-    final useCheckedSemantics = defaultTargetPlatform == TargetPlatform.macOS;
-    GlassMenuItem menuItem(MapEntry<T, String> option) {
-      final selected = value == option.key;
-      final layout = appMenuItemLayout(
-        context,
-        option.value,
-        hasCheckmark: selected,
-      );
-      return GlassMenuItem(
-        title: option.value,
-        maxLines: layout.maxLines,
-        height: layout.height,
-        isDestructive: destructiveValue == option.key,
-        semanticsSelected: value == null || useCheckedSemantics
-            ? null
-            : selected,
-        semanticsChecked: value == null || !useCheckedSemantics
-            ? null
-            : selected,
-        trailing: selected
-            ? const Icon(CupertinoIcons.check_mark, size: 18)
-            : null,
-        onTap: () => select(option.key),
+    final items = appChoiceMenuItems(
+      context,
+      options: options,
+      value: value,
+      destructiveValue: destructiveValue,
+      onSelected: select,
+    );
+    if (!inContent && maxMenuHeight == null) {
+      return AppTooltip(
+        message: tooltip,
+        child: GlassPullDownButton(
+          icon: Icon(
+            icon,
+            size: 22,
+            color: AppStyle.of(context).colorScheme.onSurface,
+          ),
+          semanticLabel: tooltip,
+          menuSemanticLabel: tooltip,
+          menuPadding: appMenuPadding,
+          menuWidth: appMenuWidth(context),
+          quality: appGlassQuality,
+          items: items,
+        ),
       );
     }
 
@@ -185,6 +186,7 @@ class AppMenuButton<T> extends StatelessWidget {
       menuPadding: appMenuPadding,
       menuWidth: appMenuWidth(context),
       autoAdjustToScreen: true,
+      maxStackHeight: maxMenuHeight,
       quality: appGlassQuality,
       triggerBuilder: (context, toggle) => AppBarIconButton(
         icon: icon,
@@ -192,7 +194,7 @@ class AppMenuButton<T> extends StatelessWidget {
         inContent: inContent,
         onPressed: toggle,
       ),
-      items: [for (final option in options.entries) menuItem(option)],
+      items: items,
     );
   }
 }
