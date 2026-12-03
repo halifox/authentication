@@ -8,8 +8,11 @@ import 'package:authentication/otp/otp_provider.dart';
 import 'package:authentication/screens/token_list_screen.dart';
 import 'package:authentication/settings/settings.dart';
 import 'package:authentication/settings/settings_provider.dart';
+import 'package:authentication/storage/database.dart';
+import 'package:authentication/storage/database_provider.dart';
 import 'package:authentication/widgets/glass_surface.dart';
 import 'package:authentication/widgets/token_list_item.dart';
+import 'package:drift/native.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -21,6 +24,8 @@ void main() {
     tester,
   ) async {
     SharedPreferences.setMockInitialValues({});
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
     final entries = StreamController<List<OtpAccount>>.broadcast();
     addTearDown(entries.close);
     final settings = StreamController<Map<String, bool>>.broadcast();
@@ -44,14 +49,12 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          appDatabaseProvider.overrideWithValue(db),
           authEntryListProvider.overrideWith((ref) => entries.stream),
           backupNeededProvider.overrideWith((ref) => Stream.value(false)),
           settingsProvider.overrideWith((ref) => settings.stream),
           categoriesProvider.overrideWith((ref) => Stream.value([])),
           categoryMembershipsProvider.overrideWith((ref) => Stream.value({})),
-          integerSettingsProvider.overrideWith(
-            (ref) => Stream.value(defaultIntegerSettings),
-          ),
         ],
         child: CupertinoApp(
           locale: const Locale('en'),
@@ -106,9 +109,23 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Accounts'), findsOneWidget);
     expect(find.byIcon(CupertinoIcons.add).hitTestable(), findsOneWidget);
-    expect(find.bySemanticsLabel('Sort accounts'), findsNothing);
+    expect(find.bySemanticsLabel('Unlock custom order'), findsNothing);
     expect(find.text('No data'), findsNothing);
     expect(find.text('No matching accounts'), findsNothing);
+
+    await tester.tap(find.bySemanticsLabel('Filter categories'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Uncategorized'));
+    await tester.pumpAndSettle();
+    expect(find.text('No matching accounts'), findsOneWidget);
+    await tester.tap(find.byIcon(CupertinoIcons.xmark));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.bySemanticsLabel('Sort accounts'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Name A–Z'));
+    await tester.pumpAndSettle();
+    expect((await db.getIntegerSettings())[sortModeKey], 1);
 
     entries.add([alice]);
     await tester.pumpAndSettle();

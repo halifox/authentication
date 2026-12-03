@@ -55,10 +55,11 @@ class TokenListScreen extends HookConsumerWidget {
         ? categoryFilter.value
         : -1;
     final isUnfilteredHome = searchQuery == null && selectedCategory == -1;
-    final showListControls =
-        !isUnfilteredHome || authListAsync.value?.isNotEmpty == true;
     final sortMode =
         ref.watch(integerSettingsProvider).value?[sortModeKey] ?? 0;
+    final showSortLock =
+        sortMode == 0 &&
+        (!isUnfilteredHome || authListAsync.value?.isNotEmpty == true);
     final view = ref.watch(integerSettingsProvider).value?[accountViewKey] ?? 0;
     final textScale = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 2.0);
     final itemHeight = (view == 1 ? 120.0 : 140.0) + (textScale - 1) * 72;
@@ -182,70 +183,69 @@ class TokenListScreen extends HookConsumerWidget {
                   ),
                   const SizedBox(height: 12),
                 ],
-                if (showListControls)
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          categoryOptions[selectedCategory]!,
-                          style: style.textTheme.titleMedium,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                        ),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        categoryOptions[selectedCategory]!,
+                        style: style.textTheme.titleMedium,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
                       ),
-                      if (selectedCategory != -1)
-                        AppBarIconButton(
-                          tooltip: l10n.allCategories,
-                          icon: CupertinoIcons.xmark,
-                          onPressed: () => categoryFilter.value = -1,
-                        ),
-                      AppMenuButton<int>(
-                        tooltip: l10n.categoryFilter,
-                        icon: selectedCategory == -1
-                            ? CupertinoIcons.line_horizontal_3_decrease
-                            : CupertinoIcons
-                                  .line_horizontal_3_decrease_circle_fill,
-                        options: categoryOptions,
-                        value: selectedCategory,
-                        onSelected: (selection) =>
-                            categoryFilter.value = selection,
+                    ),
+                    if (selectedCategory != -1)
+                      AppBarIconButton(
+                        tooltip: l10n.allCategories,
+                        icon: CupertinoIcons.xmark,
+                        onPressed: () => categoryFilter.value = -1,
                       ),
+                    AppMenuButton<int>(
+                      tooltip: l10n.categoryFilter,
+                      icon: selectedCategory == -1
+                          ? CupertinoIcons.line_horizontal_3_decrease
+                          : CupertinoIcons
+                                .line_horizontal_3_decrease_circle_fill,
+                      options: categoryOptions,
+                      value: selectedCategory,
+                      onSelected: (selection) =>
+                          categoryFilter.value = selection,
+                    ),
+                    const SizedBox(width: 8),
+                    AppMenuButton<int>(
+                      tooltip: l10n.sortAccounts,
+                      icon: CupertinoIcons.sort_down,
+                      value: sortMode,
+                      onSelected: busy
+                          ? null
+                          : (value) => ref
+                                .read(settingsOperationsProvider.notifier)
+                                .updateInteger(sortModeKey, value),
+                      options: {
+                        0: l10n.sortCustom,
+                        1: l10n.sortNameAscending,
+                        2: l10n.sortNameDescending,
+                        3: l10n.sortCopiesAscending,
+                        4: l10n.sortCopiesDescending,
+                      },
+                    ),
+                    if (showSortLock) ...[
                       const SizedBox(width: 8),
-                      AppMenuButton<int>(
-                        tooltip: l10n.sortAccounts,
-                        icon: CupertinoIcons.sort_down,
-                        value: sortMode,
-                        onSelected: busy
+                      AppBarIconButton(
+                        tooltip: sortLocked
+                            ? l10n.unlockSorting
+                            : l10n.lockSorting,
+                        icon: sortLocked
+                            ? CupertinoIcons.lock
+                            : CupertinoIcons.lock_open,
+                        onPressed: busy
                             ? null
-                            : (value) => ref
+                            : () => ref
                                   .read(settingsOperationsProvider.notifier)
-                                  .updateInteger(sortModeKey, value),
-                        options: {
-                          0: l10n.sortCustom,
-                          1: l10n.sortNameAscending,
-                          2: l10n.sortNameDescending,
-                          3: l10n.sortCopiesAscending,
-                          4: l10n.sortCopiesDescending,
-                        },
+                                  .update(sortLockedKey, !sortLocked),
                       ),
-                      if (sortMode == 0) ...[
-                        const SizedBox(width: 8),
-                        AppBarIconButton(
-                          tooltip: sortLocked
-                              ? l10n.unlockSorting
-                              : l10n.lockSorting,
-                          icon: sortLocked
-                              ? CupertinoIcons.lock
-                              : CupertinoIcons.lock_open,
-                          onPressed: busy
-                              ? null
-                              : () => ref
-                                    .read(settingsOperationsProvider.notifier)
-                                    .update(sortLockedKey, !sortLocked),
-                        ),
-                      ],
                     ],
-                  ),
+                  ],
+                ),
                 if (sortMode == 0 &&
                     !sortLocked &&
                     (query.trim().isNotEmpty || selectedCategory != -1))
@@ -260,7 +260,7 @@ class TokenListScreen extends HookConsumerWidget {
                       ),
                     ),
                   ),
-                if (showListControls) const SizedBox(height: 16),
+                const SizedBox(height: 16),
               ],
             ),
           ),
