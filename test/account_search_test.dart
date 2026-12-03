@@ -8,6 +8,7 @@ import 'package:authentication/otp/otp_provider.dart';
 import 'package:authentication/screens/token_list_screen.dart';
 import 'package:authentication/settings/settings.dart';
 import 'package:authentication/settings/settings_provider.dart';
+import 'package:authentication/widgets/glass_surface.dart';
 import 'package:authentication/widgets/token_list_item.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -38,7 +39,7 @@ void main() {
       account: 'Bob',
       secret: 'JBSWY3DPEHPK3PXP',
     );
-    final query = ValueNotifier('');
+    final query = ValueNotifier<String?>('');
     addTearDown(query.dispose);
     await tester.pumpWidget(
       ProviderScope(
@@ -98,7 +99,21 @@ void main() {
 
     entries.add([]);
     await tester.pumpAndSettle();
-    expect(find.text('No data'), findsOneWidget);
+    expect(find.text('No matching accounts'), findsOneWidget);
+    expect(find.byType(AppGlassCard), findsNothing);
+
+    query.value = null;
+    await tester.pumpAndSettle();
+    expect(find.text('Accounts'), findsOneWidget);
+    expect(find.byIcon(CupertinoIcons.add).hitTestable(), findsOneWidget);
+    expect(find.bySemanticsLabel('Sort accounts'), findsNothing);
+    expect(find.text('No data'), findsNothing);
+    expect(find.text('No matching accounts'), findsNothing);
+
+    entries.add([alice]);
+    await tester.pumpAndSettle();
+    expect(find.byType(TokenListItem), findsOneWidget);
+    expect(find.bySemanticsLabel('Sort accounts'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(milliseconds: 10));
   });
