@@ -7,10 +7,10 @@ import 'package:authentication/router/app_router.dart';
 import 'package:authentication/screens/main_navigation_screen.dart';
 import 'package:authentication/settings/settings.dart';
 import 'package:authentication/settings/settings_provider.dart';
+import 'package:authentication/widgets/app_scaffold.dart';
 import 'package:authentication/widgets/app_style.dart';
 import 'package:authentication/widgets/glass_inputs.dart';
 import 'package:authentication/widgets/glass_quality.dart';
-import 'package:authentication/widgets/glass_surface.dart';
 import 'package:dynamic_color/dynamic_color.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
@@ -175,33 +175,22 @@ class _AuthAppState extends ConsumerState<AuthApp> with WidgetsBindingObserver {
                                   constraints: const BoxConstraints(
                                     maxWidth: 440,
                                   ),
-                                  child: AppGlassCard(
-                                    child: Column(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Icon(
-                                          CupertinoIcons.exclamationmark_shield,
-                                          size: 32,
-                                          color: colors.error,
+                                  child: AppPageStatus(
+                                    title: AppLocalizations.of(context)!
+                                        .screenProtectionFailure,
+                                    icon: CupertinoIcons.exclamationmark_shield,
+                                    iconColor: colors.error,
+                                    actions: [
+                                      AppButton(
+                                        onPressed: () => ref.invalidate(
+                                          screenProtectionProvider,
                                         ),
-                                        const SizedBox(height: 16),
-                                        Text(
+                                        child: Text(
                                           AppLocalizations.of(context)!
-                                              .screenProtectionFailure,
-                                          textAlign: TextAlign.center,
+                                              .screenProtectionRetry,
                                         ),
-                                        const SizedBox(height: 16),
-                                        AppButton(
-                                          onPressed: () => ref.invalidate(
-                                            screenProtectionProvider,
-                                          ),
-                                          child: Text(
-                                            AppLocalizations.of(context)!
-                                                .screenProtectionRetry,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
+                                      ),
+                                    ],
                                   ),
                                 ),
                               )

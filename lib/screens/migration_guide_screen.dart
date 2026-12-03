@@ -20,19 +20,12 @@ class AboutScreen extends StatelessWidget {
       appBar: CustomAppBar(title: l10n.aboutApp),
       body: AppPageList(
         children: [
-          AppGlassCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(l10n.aboutDescription, style: style.textTheme.bodyLarge),
-                const SizedBox(height: 12),
-                Text(
-                  l10n.aboutPrivacy,
-                  style: style.textTheme.bodyMedium?.copyWith(
-                    color: style.colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              ],
+          Text(l10n.aboutDescription, style: style.textTheme.bodyLarge),
+          const SizedBox(height: 12),
+          Text(
+            l10n.aboutPrivacy,
+            style: style.textTheme.bodyMedium?.copyWith(
+              color: style.colorScheme.onSurfaceVariant,
             ),
           ),
           const SizedBox(height: 16),

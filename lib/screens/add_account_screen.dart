@@ -333,7 +333,6 @@ class AddAccountScreen extends ConsumerWidget {
     ];
 
     return AppScaffold(
-      embedded: root,
       appBar: CustomAppBar(
         title: title,
         leftIcon: root ? null : CupertinoIcons.back,
@@ -1393,24 +1392,22 @@ class _BackupPasswordDialog extends HookWidget {
                 const SizedBox(height: 16),
                 Semantics(
                   liveRegion: true,
-                  child: AppGlassCard(
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Icon(
-                          CupertinoIcons.exclamationmark_triangle,
-                          color: style.colorScheme.error,
-                          size: 20,
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Icon(
+                        CupertinoIcons.exclamationmark_triangle,
+                        color: style.colorScheme.error,
+                        size: 20,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          l10n.backupPlainWarning,
+                          style: style.textTheme.bodyMedium,
                         ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            l10n.backupPlainWarning,
-                            style: style.textTheme.bodyMedium,
-                          ),
-                        ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                 ),
               ],

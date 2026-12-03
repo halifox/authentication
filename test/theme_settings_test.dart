@@ -57,19 +57,26 @@ void main() {
         tester.widget<CupertinoApp>(find.byType(CupertinoApp));
     AppColors colors() =>
         AppStyle.of(tester.element(find.byType(TokenListScreen))).colorScheme;
-    Color background() => AppPageBackground.baseColorOf(
-      tester.element(find.byType(AppPageBackground)),
-    );
+    void expectThemedBackgrounds() {
+      final scaffolds = tester.widgetList<GlassScaffold>(
+        find.byType(GlassScaffold),
+      );
+      expect(scaffolds, isNotEmpty);
+      for (final scaffold in scaffolds) {
+        expect(scaffold.background, isNull);
+        expect(scaffold.backgroundColor, colors().surface);
+      }
+    }
+
     expect(app().theme!.brightness, Brightness.light);
-    expect(find.byType(AppPageBackground), findsOneWidget);
-    expect(background(), const Color(0xfff5f0fa));
+    expectThemedBackgrounds();
     await db.setIntegerSetting(themeModeKey, 3);
     await db.setSetting(dynamicColorKey, false);
     await db.setIntegerSetting(accentColorKey, 5);
     await tester.pumpAndSettle();
     expect(app().theme!.brightness, Brightness.dark);
     expect(colors().surface, CupertinoColors.black);
-    expect(background(), CupertinoColors.black);
+    expectThemedBackgrounds();
     expect(
       colors().primary,
       appColorScheme(Brightness.dark, null, 5, false).primary,
@@ -80,10 +87,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(app().theme!.brightness, Brightness.dark);
     expect(colors().surface, CupertinoColors.black);
-    expect(background(), CupertinoColors.black);
+    expectThemedBackgrounds();
     await db.setIntegerSetting(themeModeKey, 2);
     await tester.pumpAndSettle();
-    expect(background(), const Color(0xff020715));
+    expect(colors().surface, isNot(CupertinoColors.black));
+    expectThemedBackgrounds();
     await db.setIntegerSetting(themeModeKey, 1);
     await tester.pumpAndSettle();
     expect(app().theme!.brightness, Brightness.light);

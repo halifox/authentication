@@ -9,6 +9,7 @@ import 'package:authentication/screens/settings_screen.dart';
 import 'package:authentication/storage/database.dart';
 import 'package:authentication/storage/database_provider.dart';
 import 'package:authentication/storage/encryption.dart';
+import 'package:authentication/widgets/app_scaffold.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -141,7 +142,22 @@ void main() {
       await tester.pumpAndSettle();
       await openSearch(tester);
       expect(find.byType(AccountSearchScreen), findsOneWidget);
-      expect(find.text('No recent searches'), findsOneWidget);
+      final emptyHistory = find.widgetWithText(
+        AppPageStatus,
+        'No recent searches',
+      );
+      expect(emptyHistory, findsOneWidget);
+      expect(
+        find.descendant(
+          of: emptyHistory,
+          matching: find.byType(GlassContainer),
+        ),
+        findsNothing,
+      );
+      expect(
+        find.ancestor(of: emptyHistory, matching: find.byType(GlassContainer)),
+        findsNothing,
+      );
       await tester.enterText(
         find.byType(CupertinoTextField).hitTestable().first,
         '  EXAMPLE  ',

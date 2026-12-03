@@ -25,11 +25,9 @@ class TokenListScreen extends HookConsumerWidget {
     super.key,
     this.searchQuery,
     this.initialCategory = -1,
-    this.embedded = false,
   });
   final String? searchQuery;
   final int initialCategory;
-  final bool embedded;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -86,40 +84,20 @@ class TokenListScreen extends HookConsumerWidget {
         SliverFillRemaining(
           hasScrollBody: false,
           child: Center(
-            child: AppGlassCard(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 8,
+            child: AppPageStatus(
+              title: message,
+              icon: CupertinoIcons.exclamationmark_circle,
+              actions: [
+                AppButton(
+                  onPressed: retry,
+                  child: Text(l10n.screenProtectionRetry),
                 ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      CupertinoIcons.exclamationmark_circle,
-                      color: style.colorScheme.primary,
-                      size: 28,
-                    ),
-                    const SizedBox(height: 12),
-                    Text(
-                      message,
-                      style: style.textTheme.titleMedium,
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: 12),
-                    AppButton(
-                      onPressed: retry,
-                      child: Text(l10n.screenProtectionRetry),
-                    ),
-                  ],
-                ),
-              ),
+              ],
             ),
           ),
         );
 
     return AppScaffold(
-      embedded: embedded,
       appBar: CustomAppBar(
         title: searchQuery == null ? l10n.accountsTab : l10n.searchResults,
         leftIcon: searchQuery == null ? null : CupertinoIcons.back,

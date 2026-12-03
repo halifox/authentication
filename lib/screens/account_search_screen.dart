@@ -3,7 +3,6 @@ import 'package:authentication/otp/category_provider.dart';
 import 'package:authentication/otp/otp_provider.dart';
 import 'package:authentication/otp/search_provider.dart';
 import 'package:authentication/widgets/app_scaffold.dart';
-import 'package:authentication/widgets/app_style.dart';
 import 'package:authentication/widgets/custom_app_bar.dart';
 import 'package:authentication/widgets/glass_inputs.dart';
 import 'package:authentication/widgets/glass_surface.dart';
@@ -35,7 +34,6 @@ class AccountSearchScreen extends ConsumerWidget {
     final accounts = ref.watch(authEntryListProvider);
     final memberships = ref.watch(categoryMembershipsProvider);
     final busy = ref.watch(searchHistoryOperationsProvider).isLoading;
-    final style = AppStyle.of(context);
     final hasVerticalSearchBar = GlassVerticalBar.maybeOf(context) != null;
     final canClearHistory = showHistory && (history.value?.isNotEmpty ?? false);
 
@@ -45,57 +43,28 @@ class AccountSearchScreen extends ConsumerWidget {
       String? detail,
       VoidCallback? retry,
     }) => SliverToBoxAdapter(
-      child: AppGlassCard(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 14),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, size: 24, color: style.colorScheme.primary),
-              const SizedBox(height: 8),
-              Text(
-                message,
-                style: style.textTheme.titleMedium,
-                textAlign: TextAlign.center,
+      child: AppPageStatus(
+        title: message,
+        icon: icon,
+        detail: detail,
+        actions: [
+          if (retry != null) ...[
+            AppButton(
+              onPressed: retry,
+              child: Text(l10n.screenProtectionRetry),
+            ),
+            if (showHistory)
+              AppButton(
+                prominent: false,
+                onPressed: busy
+                    ? null
+                    : () => ref
+                          .read(searchHistoryOperationsProvider.notifier)
+                          .clear(),
+                child: Text(l10n.clearSearchHistory),
               ),
-              if (detail != null) ...[
-                const SizedBox(height: 4),
-                Text(
-                  detail,
-                  textAlign: TextAlign.center,
-                  style: style.textTheme.bodyMedium?.copyWith(
-                    color: style.colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              ],
-              if (retry != null) ...[
-                const SizedBox(height: 12),
-                Wrap(
-                  alignment: WrapAlignment.center,
-                  spacing: 8,
-                  children: [
-                    AppButton(
-                      onPressed: retry,
-                      child: Text(l10n.screenProtectionRetry),
-                    ),
-                    if (showHistory)
-                      AppButton(
-                        prominent: false,
-                        onPressed: busy
-                            ? null
-                            : () => ref
-                                  .read(
-                                    searchHistoryOperationsProvider.notifier,
-                                  )
-                                  .clear(),
-                        child: Text(l10n.clearSearchHistory),
-                      ),
-                  ],
-                ),
-              ],
-            ],
-          ),
-        ),
+          ],
+        ],
       ),
     );
 
@@ -132,7 +101,6 @@ class AccountSearchScreen extends ConsumerWidget {
     }
 
     return AppScaffold(
-      embedded: true,
       appBar: CustomAppBar(
         title: l10n.search,
         leftIcon: hasVerticalSearchBar ? null : CupertinoIcons.xmark,
@@ -175,7 +143,7 @@ class AccountSearchScreen extends ConsumerWidget {
                 if (matches.isEmpty) {
                   return state(
                     l10n.recentSearchesEmpty,
-                    icon: CupertinoIcons.clock,
+                    icon: CupertinoIcons.search,
                     detail: l10n.searchHistoryHint,
                   );
                 }

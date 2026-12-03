@@ -144,7 +144,6 @@ class SettingsScreen extends ConsumerWidget {
     };
 
     return AppScaffold(
-      embedded: root,
       appBar: CustomAppBar(
         title: l10n.settings,
         leftIcon: root ? null : CupertinoIcons.back,
@@ -553,13 +552,15 @@ class PasswordScreen extends HookConsumerWidget {
         loading: () => const Center(child: GlassProgressIndicator.circular()),
         error: (_, _) => AppPageList(
           children: [
-            AppGlassCard(child: Text(l10n.passwordFailed)),
-            const SizedBox(height: 16),
-            Center(
-              child: AppButton(
-                onPressed: () => ref.invalidate(passwordEnabledProvider),
-                child: Text(l10n.screenProtectionRetry),
-              ),
+            AppPageStatus(
+              title: l10n.passwordFailed,
+              icon: CupertinoIcons.exclamationmark_circle,
+              actions: [
+                AppButton(
+                  onPressed: () => ref.invalidate(passwordEnabledProvider),
+                  child: Text(l10n.screenProtectionRetry),
+                ),
+              ],
             ),
           ],
         ),
@@ -714,43 +715,35 @@ class AutomaticBackupScreen extends HookConsumerWidget {
       appBar: CustomAppBar(title: l10n.automaticBackup),
       body: AppPageList(
         children: [
-          AppGlassCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Semantics(
-                  liveRegion: true,
-                  child: Row(
-                    children: [
-                      ExcludeSemantics(
-                        child: Icon(
-                          statusIcon,
-                          color: style.colorScheme.primary,
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-                          message,
-                          style: style.textTheme.titleMedium,
-                        ),
-                      ),
-                    ],
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Semantics(
+                liveRegion: true,
+                child: Row(
+                  children: [
+                    ExcludeSemantics(
+                      child: Icon(statusIcon, color: style.colorScheme.primary),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(message, style: style.textTheme.titleMedium),
+                    ),
+                  ],
+                ),
+              ),
+              if (supported) ...[
+                const SizedBox(height: 12),
+                Text(l10n.autoBackupIntro),
+                const SizedBox(height: 8),
+                Text(
+                  l10n.autoBackupLocalOnly,
+                  style: style.textTheme.bodyMedium?.copyWith(
+                    color: style.colorScheme.onSurfaceVariant,
                   ),
                 ),
-                if (supported) ...[
-                  const SizedBox(height: 12),
-                  Text(l10n.autoBackupIntro),
-                  const SizedBox(height: 8),
-                  Text(
-                    l10n.autoBackupLocalOnly,
-                    style: style.textTheme.bodyMedium?.copyWith(
-                      color: style.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                ],
               ],
-            ),
+            ],
           ),
           if (supported) ...[
             const SizedBox(height: 16),

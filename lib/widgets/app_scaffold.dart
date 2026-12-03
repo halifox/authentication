@@ -8,16 +8,10 @@ import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 /// Shared page chrome. Scrolling content stays opaque beneath floating controls.
 class AppScaffold extends StatelessWidget {
-  const AppScaffold({
-    required this.appBar,
-    required this.body,
-    this.embedded = false,
-    super.key,
-  });
+  const AppScaffold({required this.appBar, required this.body, super.key});
 
   final CustomAppBar appBar;
   final Widget body;
-  final bool embedded;
 
   @override
   Widget build(BuildContext context) {
@@ -26,10 +20,7 @@ class AppScaffold extends StatelessWidget {
       title: appBar.title,
       child: GlassScaffold(
         statusBarStyle: GlassStatusBarStyle.auto,
-        backgroundColor: AppPageBackground.baseColorOf(context),
-        background: embedded
-            ? const SizedBox.expand()
-            : const AppPageBackground(),
+        backgroundColor: colors.surface,
         topEdgeFade: true,
         appBar: appBar.hasActions ? appBar.buildBar(context) : null,
         body: DefaultTextStyle(
@@ -208,4 +199,72 @@ class AppPageList extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
       AppPageScrollView(slivers: [SliverList.list(children: children)]);
+}
+
+/// Inline feedback for an empty or unavailable content area.
+class AppPageStatus extends StatelessWidget {
+  const AppPageStatus({
+    required this.title,
+    required this.icon,
+    this.iconColor,
+    this.detail,
+    this.actions = const [],
+    super.key,
+  });
+
+  final String title;
+  final IconData icon;
+  final Color? iconColor;
+  final String? detail;
+  final List<Widget> actions;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = AppStyle.of(context);
+    final secondary = style.colorScheme.onSurfaceVariant;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 24),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ExcludeSemantics(
+            child: Icon(icon, size: 48, color: iconColor ?? secondary),
+          ),
+          const SizedBox(height: 12),
+          Semantics(
+            liveRegion: true,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  title,
+                  style: style.textTheme.titleLarge,
+                  textAlign: TextAlign.center,
+                ),
+                if (detail case final detail?) ...[
+                  const SizedBox(height: 6),
+                  Text(
+                    detail,
+                    style: style.textTheme.bodyLarge?.copyWith(
+                      color: secondary,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                ],
+              ],
+            ),
+          ),
+          if (actions.isNotEmpty) ...[
+            const SizedBox(height: 16),
+            Wrap(
+              alignment: WrapAlignment.center,
+              spacing: 8,
+              runSpacing: 8,
+              children: actions,
+            ),
+          ],
+        ],
+      ),
+    );
+  }
 }

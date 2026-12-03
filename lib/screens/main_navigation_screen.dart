@@ -87,7 +87,7 @@ class MainNavigationScreen extends HookConsumerWidget {
         MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 2.0) - 1;
     final verticalBar = GlassVerticalBar.maybeOf(context);
     final pages = [
-      const TokenListScreen(embedded: true),
+      const TokenListScreen(),
       if (visited.value.contains(1))
         const AddAccountScreen(page: AccountActionPage.backupHub, root: true)
       else
@@ -183,8 +183,7 @@ class MainNavigationScreen extends HookConsumerWidget {
                       : 0);
 
         return GlassScaffold(
-          backgroundColor: AppPageBackground.baseColorOf(context),
-          background: const AppPageBackground(),
+          backgroundColor: AppStyle.of(context).colorScheme.surface,
           statusBarStyle: GlassStatusBarStyle.auto,
           bottomBar: tabBar,
           // Visited tabs share a route and keep their state. Render their pinned

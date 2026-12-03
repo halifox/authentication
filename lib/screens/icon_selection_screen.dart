@@ -74,17 +74,12 @@ class IconSelectionScreen extends ConsumerWidget {
     );
 
     Widget error(VoidCallback retry) => SliverToBoxAdapter(
-      child: AppGlassCard(
-        child: Column(
-          children: [
-            Text(l10n.iconLoadError, textAlign: TextAlign.center),
-            const SizedBox(height: 12),
-            AppButton(
-              onPressed: retry,
-              child: Text(l10n.screenProtectionRetry),
-            ),
-          ],
-        ),
+      child: AppPageStatus(
+        title: l10n.iconLoadError,
+        icon: CupertinoIcons.exclamationmark_circle,
+        actions: [
+          AppButton(onPressed: retry, child: Text(l10n.screenProtectionRetry)),
+        ],
       ),
     );
 
@@ -244,13 +239,9 @@ class IconSelectionScreen extends ConsumerWidget {
                       (entry) => entry.icons.isEmpty,
                     ))
                       SliverToBoxAdapter(
-                        child: AppGlassCard(
-                          child: Center(
-                            child: Text(
-                              l10n.noData,
-                              textAlign: TextAlign.center,
-                            ),
-                          ),
+                        child: AppPageStatus(
+                          title: l10n.noData,
+                          icon: CupertinoIcons.search,
                         ),
                       ),
                   ],
