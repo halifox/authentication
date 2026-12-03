@@ -148,6 +148,20 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.byType(AppTextField), findsNothing);
       }
+      if (route == AppRoutes.migrationGuides) {
+        final label = find.text('Google Authenticator');
+        final googleGuide = find.ancestor(
+          of: label,
+          matching: find.byType(GlassDisclosureGroup),
+        );
+        await tester.tap(label);
+        await tester.pumpAndSettle();
+        expect(
+          tester.state<GlassDisclosureGroupState>(googleGuide).isExpanded,
+          isTrue,
+        );
+        expectNoMaterialWidgets(tester);
+      }
       if (route == AppRoutes.about) {
         await tester.tap(find.text('Open-source licenses'));
         await tester.pumpAndSettle();

@@ -70,68 +70,46 @@ class UserGuideScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final textTheme = AppStyle.of(context).textTheme;
     final sections = [
-      (
-        title: l10n.guideAddTitle,
-        body: l10n.guideAddBody,
-        icon: CupertinoIcons.plus_circle,
-      ),
-      (
-        title: l10n.guideCodesTitle,
-        body: l10n.guideCodesBody,
-        icon: CupertinoIcons.lock,
-      ),
-      (
-        title: l10n.guideBackupTitle,
-        body: l10n.guideBackupBody,
-        icon: CupertinoIcons.archivebox,
-      ),
-      (
-        title: l10n.guideMigrationTitle,
-        body: l10n.guideMigrationBody,
-        icon: CupertinoIcons.arrow_right_arrow_left,
-      ),
+      (title: l10n.guideAddTitle, body: l10n.guideAddBody),
+      (title: l10n.guideCodesTitle, body: l10n.guideCodesBody),
+      (title: l10n.guideBackupTitle, body: l10n.guideBackupBody),
+      (title: l10n.guideMigrationTitle, body: l10n.guideMigrationBody),
     ];
     return AppScaffold(
-      largeTitle: true,
       appBar: CustomAppBar(title: l10n.userGuide),
-      body: AppPageList(
-        children: [
-          for (final section in sections) ...[
-            AppGlassCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      ExcludeSemantics(
-                        child: Icon(
-                          section.icon,
-                          color: AppStyle.of(context).colorScheme.primary,
-                        ),
+      body: AppPageScrollView(
+        maxWidth: 580,
+        slivers: [
+          SliverPadding(
+            padding: const EdgeInsets.only(top: 12),
+            sliver: SliverList.separated(
+              itemCount: sections.length,
+              separatorBuilder: (_, _) => const SizedBox(height: 24),
+              itemBuilder: (context, index) {
+                final section = sections[index];
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Semantics(
+                      container: true,
+                      header: true,
+                      child: Text(section.title, style: textTheme.titleMedium),
+                    ),
+                    const SizedBox(height: 8),
+                    Semantics(
+                      container: true,
+                      child: Text(
+                        section.body,
+                        style: textTheme.bodyLarge?.copyWith(height: 1.5),
                       ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Semantics(
-                          header: true,
-                          child: Text(
-                            section.title,
-                            style: AppStyle.of(context).textTheme.titleLarge,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    section.body,
-                    style: AppStyle.of(context).textTheme.bodyLarge,
-                  ),
-                ],
-              ),
+                    ),
+                  ],
+                );
+              },
             ),
-            const SizedBox(height: 16),
-          ],
+          ),
         ],
       ),
     );
@@ -164,12 +142,11 @@ class MigrationGuideScreen extends StatelessWidget {
       ),
     ];
     return AppScaffold(
-      largeTitle: true,
       appBar: CustomAppBar(title: l10n.migrationGuides),
       body: AppPageList(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(8, 0, 8, 16),
+            padding: const EdgeInsets.fromLTRB(8, 12, 8, 16),
             child: Text(
               l10n.migrationGuideIntro,
               style: style.textTheme.bodyLarge,
