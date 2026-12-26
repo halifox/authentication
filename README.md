@@ -1,118 +1,143 @@
-<p align="center">
-  <img src="assets/app_icon.png" alt="Authentication 应用图标" width="112" />
-</p>
+<div align="center">
+
+<img src="assets/app_icon.png" alt="Authentication 应用图标" width="128" />
 
 # Authentication
 
-Authentication 是一款离线双因素认证工具。添加账户后，你可以在本机生成验证码，按工作、个人等分类查找账户，也可以通过加密备份把账户迁移到新设备。
+离线双因素认证工具，采用 Liquid Glass 界面，支持账户分类和加密备份。
 
-[下载 v2.0.0](https://github.com/halifox/authentication/releases/tag/v2.0.0) · [更新日志](CHANGELOG.md) · [安全问题报告](SECURITY.md)
+[![Flutter](https://img.shields.io/badge/Flutter-3.47%2B-02569B)](#从源码运行与构建)
+[![GitHub Release](https://img.shields.io/github/v/release/halifox/authentication)](https://github.com/halifox/authentication/releases/latest)
+[![GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-lightgrey)](LICENSE)
 
-## 应用截图
+[功能](#功能概览) · [预览](#界面预览) · [安装](#安装) · [使用](#使用说明与限制) · [构建](#从源码运行与构建) · [隐私](#数据与隐私) · [贡献](#参与贡献)
 
-| 按分类查看验证码 | 添加账户 | 备份与恢复 |
-| :---: | :---: | :---: |
-| ![工作分类下的三个示例账户和验证码倒计时](screenshots/accounts.webp) | ![扫码、导入二维码图片或手动输入密钥](screenshots/add.webp) | ![导出、恢复和自动备份入口](screenshots/backup.webp) |
-| **深色模式** | **设置备份密码** | **验证码与外观设置** |
-| ![深色模式下的工作账户列表](screenshots/dark-accounts.webp) | ![导出时输入并确认备份密码](screenshots/export.webp) | ![轻触复制、自动隐藏、分组与主题选项](screenshots/dark-settings.webp) |
+</div>
 
-截图来自 Android 模拟器，使用虚构账户和演示验证码。点击图片可查看大图。
+> [!IMPORTANT]
+> 本项目尚未经独立安全审计。请保留服务商提供的恢复码，卸载或更换设备前请导出加密备份并验证可恢复。
 
-## 安装与首次使用
+## 功能概览
 
-在 [GitHub Releases](https://github.com/halifox/authentication/releases/latest) 中选择适合设备的文件。
+- 在本机生成基于时间的 TOTP（RFC 6238）和基于计数器的 HOTP（RFC 4226）。
+- 扫描二维码、导入二维码图片或输入密钥来添加账户。
+- 按发行方或账户名搜索，用分类组织账户，按名称、复制次数或自定义顺序排列。
+- 调整验证码分组、显示与复制行为，选择浅色、深色或纯黑主题。
+- 通过加密备份迁移账户、分类和设置，或从受支持的文件格式导入账户。兼容范围见[功能清单](FEATURE_PARITY.md)。
 
-| 文件 | 用途 |
-| --- | --- |
-| [app-release.apk](https://github.com/halifox/authentication/releases/download/v2.0.0/app-release.apk) | 已签名，适合在 Android ARM64 设备上直接安装。 |
-| [app-release.aab](https://github.com/halifox/authentication/releases/download/v2.0.0/app-release.aab) | 已签名，供 Google Play 分发使用。 |
-| [authentication-ios-unsigned.ipa](https://github.com/halifox/authentication/releases/download/v2.0.0/authentication-ios-unsigned.ipa) | iOS 未签名构建，安装前需要自行签名。 |
+## 界面预览
 
-### iOS 安装
+<div align="center">
+  <img src="screenshots/accounts.webp" alt="工作分类的验证码列表" width="30%" />
+  <img src="screenshots/add.webp" alt="扫码、导入二维码图片和输入密钥" width="30%" />
+  <img src="screenshots/backup.webp" alt="备份与恢复" width="30%" />
+  <img src="screenshots/dark-accounts.webp" alt="深色模式下的账户列表" width="30%" />
+  <img src="screenshots/export.webp" alt="导出时设置备份密码" width="30%" />
+  <img src="screenshots/dark-settings.webp" alt="验证码和外观设置" width="30%" />
+</div>
 
-1. 从 [GitHub Releases](https://github.com/halifox/authentication/releases/latest) 下载未签名的 `authentication-ios-unsigned.ipa`。
-2. 首次使用 SideStore 时，按 [SideStore 官方安装教程](https://docs.sidestore.io/docs/installation/install) 完成配置。
-3. 打开 SideStore，在 **My Apps → +** 中选择下载的 IPA，完成签名和安装。使用免费 Apple 账号时，通常需要每 7 天在 SideStore 中刷新一次签名。
+截图来自 Android 模拟器，使用虚构账户和演示验证码。
 
-### 添加第一个账户
+## 安装
 
-1. 在目标网站的安全设置中启用双因素认证，选择验证器应用，保存网站提供的恢复码。
-2. 在「账户」页轻触右上角的「＋」，扫描二维码、导入二维码图片，或选择「输入密钥」。扫码需要相机权限。
-3. 将生成的验证码填回网站，完成验证。换机时，先确认新设备上的验证码能登录，再移除旧设备上的账户。
+从 [GitHub Releases](https://github.com/halifox/authentication/releases/latest) 下载对应附件。各版本改动见[更新日志](CHANGELOG.md)。
 
-## 账户管理
+### Android
 
-- **生成验证码**。支持基于时间的 TOTP（RFC 6238）和基于计数器的 HOTP（RFC 4226），也支持部分服务专用的验证码格式。手动添加时，请按服务提供的参数选择类型、算法和位数。
-- **查找账户**。按发行方或账户名搜索，用分类筛选工作和个人账户。一个账户可以加入多个分类。删除分类会保留账户。
-- **调整显示**。在「设置」里选择轻触显示或复制、验证码分组、自动隐藏时间和账户视图。主题可跟随系统，也可手动选择浅色、深色或纯黑。
+下载 `app-release.apk`，打开后按系统提示安装。APK 已签名，适用于 ARM64 设备。`app-release.aab` 用于 Google Play 分发。
 
-## 备份与换机
+### iOS
 
-1. **在旧设备导出**。打开「备份 → 导出应用备份」，输入并确认备份密码。将文件保存到新设备可以访问的位置。Web 端请确认浏览器已完成下载。
-2. **在新设备恢复**。打开「备份 → 恢复应用备份」，选择文件，输入导出时的密码，核对新增和更新的账户数量后再确认。发行方与账户名都相同的条目会被更新。备份中包含的分类按名称合并，导入账户的分类会被替换，设置和默认分类也可能随之恢复。
-3. **核对结果**。检查账户、分类和设置，并用新设备上的验证码实际登录。请保留可用的备份和恢复码，直到完成验证。
+下载未签名的 `authentication-ios-unsigned.ipa`，使用 SideStore 安装。
 
-从其他应用迁移时，打开「备份 → 导入其他格式」选择对应文件类型。只有部分格式和版本受支持，具体范围见[功能清单](FEATURE_PARITY.md)。Android、Windows 和 Linux 还可在「备份 → 自动备份」中配置本地备份。
+首次使用请按 [SideStore 官方安装教程](https://docs.sidestore.io/docs/installation/install)完成配置，再到 SideStore 的 **My Apps → +** 选择下载的 IPA。使用免费 Apple 账号时，通常需要每 7 天刷新一次签名。
 
-**备份密码留空会导出包含全部账户密钥的明文文件。** 包含密钥的二维码、HTML 和 URI 列表也应当作敏感凭据保管。使用应用密码导出的加密备份始终需要导出时的密码，即使后来修改了应用密码。
+### Windows
 
-## 数据安全与平台限制
+完整解压 `authentication-windows-x64.zip`，再运行 `authentication.exe`。请将运行库和资源保留在解压后的目录中。
 
-本项目处于实验阶段，尚未经独立安全审计。请单独保存服务商提供的恢复码。应用密码和备份密码都无法找回。
+### macOS
 
-账户密钥使用 AES-GCM 加密，设备密钥由平台安全存储管理。设置应用密码后，密码会保护设备密钥。恢复数据需要可用的设备密钥或独立备份。新版使用独立数据库，旧版数据不会自动迁移。旧数据库、SQLite 日志、系统备份或存储介质中可能仍有历史明文。设备被控制、运行时内存被读取或构建环境受损时，本地加密的保护有限。
+解压 `authentication-macos.zip`，打开其中的 `authentication.app`。发布包未经 Developer ID 签名和公证，可能受到 macOS Gatekeeper 限制。
 
-| 平台 | 支持范围与限制 |
-| --- | --- |
-| Android | 支持扫码、屏幕保护和本地自动备份。系统自动备份已禁用，卸载前请导出并验证备份。 |
-| iOS | 提供未签名 IPA，签名、安装和恢复流程仍需真机验证。 |
-| Windows、Linux、macOS | 可从源码构建。Linux 需要 libsecret 和可用的 Secret Service。各桌面平台仍需分别验证安全存储与文件恢复。 |
-| Web | 需要 HTTPS 或 localhost。浏览器存储依赖站点环境，清除站点数据前请先备份。 |
-| Wear OS | 暂无配套应用。 |
+### Linux
 
-## 本地开发
+完整解压 `authentication-linux-x64.zip`，在解压目录运行 `./authentication`。系统需要 GTK 3、libsecret 和可用的 Secret Service。
 
-项目要求 Flutter 3.47 或更高版本，GitHub Actions 使用 Flutter 3.47.6。安装 Flutter 和目标平台工具链后，在仓库根目录运行以下命令。
+### Web
+
+将 `authentication-web.zip` 完整解压到 HTTPS 站点的根目录。也可以通过 localhost 启动静态服务器进行本地使用。
+
+## 使用说明与限制
+
+### 添加账户
+
+1. 在目标网站启用双因素认证，选择验证器应用并保存恢复码。
+2. 在 Authentication 的「账户」页点击右上角的「＋」，扫描二维码、导入二维码图片或手动输入密钥。扫码需要相机权限。
+3. 将应用生成的验证码填回网站，完成验证。
+
+### 备份与换机
+
+1. 在旧设备打开「备份 → 导出应用备份」，填写备份密码并保存文件。Web 端请确认下载已完成。
+2. 在新设备打开「备份 → 恢复应用备份」，选择文件，输入导出时的密码，核对新增和更新数量后确认。发行方和账户名都相同的条目会更新。备份中的分类会按名称合并，设置和默认分类也可能随之恢复。
+3. 核对账户、分类和设置，并用新设备的验证码实际登录成功后，再移除旧设备上的账户。
+
+从其他应用迁移时，使用「备份 → 导入其他格式」选择文件。Android、Windows 和 Linux 支持本地自动备份。各平台的扫码、文件选择与安全存储能力有所不同，发布构建已覆盖六个平台，安装和恢复仍需逐平台实机验证。Wear OS 暂无配套应用。
+
+## 从源码运行与构建
+
+### 环境要求
+
+- Flutter 3.47 或更高版本，Dart 版本以 [pubspec.yaml](pubspec.yaml) 为准。GitHub Actions 使用 Flutter 3.47.6。
+- 安装目标平台工具链。Android 需要 Android SDK 和 Java 17，iOS 与 macOS 需要 macOS 和 Xcode，Windows 需要 Visual Studio 的 C++ 桌面开发工具，Linux 需要 GTK 3、libsecret 和 Flutter Linux 构建工具。
+
+### 获取并运行
 
 ~~~sh
+git clone https://github.com/halifox/authentication.git
+cd authentication
 flutter pub get
-flutter analyze --no-fatal-infos --no-fatal-warnings
-flutter test
 flutter run
 ~~~
 
-账户和验证码逻辑位于 lib/otp，数据库与设备密钥由 lib/storage 管理，备份和导入格式位于 lib/backup。页面、共享组件和路由分别位于 lib/screens、lib/widgets 和 lib/router。应用通过 hooks_riverpod 观察状态。修改 Drift 数据表后，运行 dart run build_runner build 更新生成代码。
+仓库已包含生成代码。修改 Drift 数据表后运行 `dart run build_runner build`。更新 drift 或 sqlite3 时，请同步更新 `web/drift_worker.js` 和 `web/sqlite3.wasm`，并验证浏览器中的建库、重启和备份恢复。
 
-Web 数据库使用 web/drift_worker.js 和 web/sqlite3.wasm。更新 drift 或 sqlite3 时请同步更新这两个文件，并验证浏览器中的建库、重启和备份恢复。
+### 构建安装包
 
-## 构建与发布
+~~~sh
+flutter build apk --release --target-platform android-arm64
+flutter build appbundle --release
+flutter build ios --release --no-codesign
+flutter build macos --release
+flutter build windows --release
+flutter build linux --release
+flutter build web --release
+~~~
 
-[Release Please](.github/workflows/release-please.yml) 根据 master 上的 Conventional Commits 维护版本 PR 和更新日志。合并版本 PR 后，工作流会创建 GitHub Release 并调用[打包工作流](.github/workflows/build.yml)。推送版本标签也会触发打包。手动运行时，填写已有发布标签可上传附件，留空只构建。
+按目标平台选用命令。Android 发布构建需在 `android/key.properties` 配置 `storeFile`、`storePassword`、`keyAlias` 和 `keyPassword`。`storeFile` 相对于 `android` 目录。覆盖安装须沿用原签名密钥。iOS 的未签名应用由发布工作流打包为 IPA。
 
-发布工作流在六个平台构建成功后上传以下附件。桌面 ZIP 应完整解压，保留可执行文件旁的运行库和资源。
+GitHub Actions 通过 [Release Please](.github/workflows/release-please.yml) 维护版本 PR，[打包工作流](.github/workflows/build.yml) 负责六个平台的产物和 Android 签名校验。推送版本标签也会触发打包。手动运行时，填写已有发布标签可上传附件，留空只构建。
 
-| 平台 | 发布附件与运行条件 |
-| --- | --- |
-| Android | 签名的 ARM64 APK 和可用于 Google Play 的签名 AAB。 |
-| iOS | 未签名 IPA，需要自行签名。 |
-| Windows | `authentication-windows-x64.zip`，解压后运行 `authentication.exe`。 |
-| macOS | `authentication-macos.zip`，包含 `authentication.app`，未做 Developer ID 签名或公证。 |
-| Linux | `authentication-linux-x64.zip`，解压后运行 `./authentication`。需要 GTK 3、libsecret 和可用的 Secret Service。 |
-| Web | `authentication-web.zip`，解压后部署到 HTTPS 站点根目录，或通过 localhost 提供服务。 |
+### 技术栈
 
-启用自动发布前，在 GitHub Actions 设置中允许工作流创建和批准 Pull Request，并配置以下仓库 Secrets。
+- 界面使用 Flutter、Cupertino 和 liquid_glass_widgets。
+- 状态管理使用 Riverpod 和 Flutter Hooks。
+- 本地数据使用 Drift 和 SQLite，密钥通过平台安全存储管理。
 
-- ANDROID_KEYSTORE_BASE64 为签名密钥库文件的 Base64 内容。
-- ANDROID_KEYSTORE_PASSWORD 为密钥库密码。
-- ANDROID_KEY_ALIAS 为签名密钥别名。
-- ANDROID_KEY_PASSWORD 为签名密钥密码。
+## 数据与隐私
 
-本地构建 Android Release 时，可在 android/key.properties 配置 storeFile、storePassword、keyAlias 和 keyPassword。storeFile 相对于 android 目录。请沿用已有安装包的签名密钥，以便覆盖安装。密钥文件和配置应保留在仓库外或由 Git 忽略。
+验证码生成、账户管理和本地备份可以离线使用。账户密钥使用 AES-GCM 加密，设备密钥由平台安全存储管理。可设置应用密码保护设备密钥。Android 系统自动备份已关闭，Web 数据保存在浏览器中。卸载应用或清除站点数据前请先导出备份。
 
-## 致谢
+**备份密码留空会导出包含全部账户密钥的明文文件。** 包含密钥的二维码、HTML 和 URI 列表也需要妥善保管。应用密码和备份密码均无法找回。使用应用密码导出的备份需要输入导出当时的密码。
 
-感谢 [dart-otp](https://github.com/daegalus/dart-otp)、[motp](https://github.com/elliotwutingfeng/motp)、[Simple Icons](https://simpleicons.org/)、[Drift](https://pub.dev/packages/drift)、[mobile_scanner](https://github.com/juliansteenbakker/mobile_scanner)、[dynamic_color](https://pub.dev/packages/dynamic_color) 和 [liquid_glass_widgets](https://pub.dev/packages/liquid_glass_widgets) 等开源项目。
+新版使用独立数据库，旧版账户需要通过备份迁移。旧数据库、SQLite 日志、系统备份或存储介质中可能仍留有历史明文。设备或运行环境被控制时，本地加密的保护有限。
 
-## 许可证
+## 许可证与第三方依赖
 
-[GPL-3.0](LICENSE)
+项目源代码采用 [GPL-3.0](LICENSE)。第三方依赖遵循各自许可证，依赖列表见 [pubspec.yaml](pubspec.yaml)，也可在应用的「关于」页面查看开源许可。
+
+## 参与贡献
+
+欢迎通过 [GitHub Issues](https://github.com/halifox/authentication/issues) 反馈问题或提出建议，也欢迎提交 Pull Request。开始修改前，请阅读[协作指南](AGENTS.md)。
+
+反馈问题时请附上应用版本、设备平台、复现步骤和实际现象。分享日志或截图前，请移除账户密钥、验证码、密码和个人信息。安全问题请按[安全政策](SECURITY.md)私下报告。
