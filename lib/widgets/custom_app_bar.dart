@@ -1,0 +1,183 @@
+import 'package:authentication/widgets/app_style.dart';
+import 'package:authentication/widgets/glass_inputs.dart';
+import 'package:authentication/widgets/glass_quality.dart';
+import 'package:authentication/widgets/glass_surface.dart';
+import 'package:flutter/cupertino.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
+
+const appToolbarHeight = 44.0;
+
+/// Shared navigation bar with balanced leading and trailing controls.
+class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
+  const CustomAppBar({
+    required this.title,
+    super.key,
+    this.leftIcon = CupertinoIcons.back,
+    this.leftOnPressed = _defaultLeftOnPressed,
+    this.rightIcon,
+    this.rightOnPressed,
+    this.leftTooltip,
+    this.rightTooltip,
+  });
+
+  final String title;
+  final IconData? leftIcon;
+  final void Function(BuildContext context)? leftOnPressed;
+  final IconData? rightIcon;
+  final void Function(BuildContext context)? rightOnPressed;
+  final String? leftTooltip;
+  final String? rightTooltip;
+
+  bool get hasActions => leftIcon != null || rightIcon != null;
+
+  static void _defaultLeftOnPressed(BuildContext context) =>
+      Navigator.pop(context);
+
+  @override
+  Widget build(BuildContext context) => buildBar(context);
+
+  GlassAppBar buildBar(BuildContext context) => GlassAppBar.pinned(
+    toolbarHeight: appToolbarHeight,
+    backButton: false,
+    surfaceStyle: GlassAppBarSurfaceStyle.transparent,
+    leading: [
+      if (leftIcon case final icon?)
+        GlassBarItem.icon(
+          id: icon,
+          icon: Icon(icon),
+          label:
+              leftTooltip ??
+              (icon == CupertinoIcons.back
+                  ? CupertinoLocalizations.of(context).backButtonLabel
+                  : null),
+          enabled: leftOnPressed != null,
+          onTap: () => leftOnPressed?.call(context),
+        ),
+    ],
+    actions: [
+      if (rightIcon case final icon?)
+        GlassBarItem.icon(
+          id: icon,
+          icon: Icon(icon),
+          label: rightTooltip,
+          enabled: rightOnPressed != null,
+          onTap: () => rightOnPressed?.call(context),
+        ),
+    ],
+  );
+
+  @override
+  Size get preferredSize => const Size.fromHeight(appToolbarHeight);
+}
+
+class AppBarIconButton extends StatelessWidget {
+  const AppBarIconButton({
+    super.key,
+    this.icon,
+    this.onPressed,
+    this.tooltip,
+    this.inContent = false,
+  });
+  final IconData? icon;
+  final VoidCallback? onPressed;
+  final String? tooltip;
+  final bool inContent;
+
+  @override
+  Widget build(BuildContext context) {
+    if (icon == null) return const SizedBox(width: 44, height: 44);
+    final colors = AppStyle.of(context).colorScheme;
+    final button = GlassIconButton(
+      icon: Icon(icon),
+      iconColor: onPressed == null ? colors.onSurfaceVariant : colors.onSurface,
+      onPressed: onPressed,
+      semanticLabel: tooltip,
+      size: 44,
+      iconSize: inContent ? 20 : 18,
+      shape: GlassIconButtonShape.circle,
+      style: inContent ? GlassButtonStyle.transparent : GlassButtonStyle.filled,
+      surfaceStyle: inContent
+          ? GlassSurfaceStyle.solid
+          : GlassSurfaceStyle.glass,
+      useOwnLayer: !inContent,
+      quality: inContent ? null : appGlassQuality,
+    );
+    return tooltip == null
+        ? button
+        : AppTooltip(message: tooltip!, child: button);
+  }
+}
+
+/// An icon control that opens an anchored menu of compact choices.
+class AppMenuButton<T> extends StatelessWidget {
+  const AppMenuButton({
+    required this.icon,
+    required this.tooltip,
+    required this.options,
+    required this.onSelected,
+    this.value,
+    this.destructiveValue,
+    this.inContent = false,
+    super.key,
+  });
+
+  final IconData icon;
+  final String tooltip;
+  final Map<T, String> options;
+  final T? value;
+  final T? destructiveValue;
+  final bool inContent;
+  final ValueChanged<T>? onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final select = onSelected;
+    if (select == null) {
+      return AppBarIconButton(
+        icon: icon,
+        tooltip: tooltip,
+        inContent: inContent,
+      );
+    }
+    final items = appChoiceMenuItems(
+      context,
+      options: options,
+      value: value,
+      destructiveValue: destructiveValue,
+      onSelected: select,
+    );
+    if (!inContent) {
+      return AppTooltip(
+        message: tooltip,
+        child: GlassPullDownButton(
+          icon: Icon(
+            icon,
+            size: 18,
+            color: AppStyle.of(context).colorScheme.onSurface,
+          ),
+          semanticLabel: tooltip,
+          menuSemanticLabel: tooltip,
+          menuPadding: appMenuPadding,
+          menuWidth: appMenuWidth(context),
+          quality: appGlassQuality,
+          items: items,
+        ),
+      );
+    }
+
+    return GlassMenu(
+      menuSemanticLabel: tooltip,
+      menuPadding: appMenuPadding,
+      menuWidth: appMenuWidth(context),
+      autoAdjustToScreen: true,
+      quality: appGlassQuality,
+      triggerBuilder: (context, toggle) => AppBarIconButton(
+        icon: icon,
+        tooltip: tooltip,
+        inContent: inContent,
+        onPressed: toggle,
+      ),
+      items: items,
+    );
+  }
+}
