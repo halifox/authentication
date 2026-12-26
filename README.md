@@ -81,6 +81,17 @@ Web 数据库使用 web/drift_worker.js 和 web/sqlite3.wasm。更新 drift 或 
 
 [Release Please](.github/workflows/release-please.yml) 根据 master 上的 Conventional Commits 维护版本 PR 和更新日志。合并版本 PR 后，工作流会创建 GitHub Release 并调用[打包工作流](.github/workflows/build.yml)。推送版本标签也会触发打包。手动运行时，填写已有发布标签可上传附件，留空只构建。
 
+发布工作流在六个平台构建成功后上传以下附件。桌面 ZIP 应完整解压，保留可执行文件旁的运行库和资源。
+
+| 平台 | 发布附件与运行条件 |
+| --- | --- |
+| Android | 签名的 ARM64 APK 和可用于 Google Play 的签名 AAB。 |
+| iOS | 未签名 IPA，需要自行签名。 |
+| Windows | `authentication-windows-x64.zip`，解压后运行 `authentication.exe`。 |
+| macOS | `authentication-macos.zip`，包含 `authentication.app`，未做 Developer ID 签名或公证。 |
+| Linux | `authentication-linux-x64.zip`，解压后运行 `./authentication`。需要 GTK 3、libsecret 和可用的 Secret Service。 |
+| Web | `authentication-web.zip`，解压后部署到 HTTPS 站点根目录，或通过 localhost 提供服务。 |
+
 启用自动发布前，在 GitHub Actions 设置中允许工作流创建和批准 Pull Request，并配置以下仓库 Secrets。
 
 - ANDROID_KEYSTORE_BASE64 为签名密钥库文件的 Base64 内容。
