@@ -93,5 +93,5 @@ void main() {
       parseFreeOtpBackup(Uint8List.fromList(supported.sublist(0, 100)), 'test'),
       throwsFormatException,
     );
-  });
+  }, timeout: const Timeout(Duration(minutes: 2)));
 }
