@@ -1,4 +1,4 @@
-name: Build Android and iOS
+name: Build release packages
 
 on:
   push:
@@ -113,7 +113,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: authentication-android-arm64
-          retention-days: 1
+          retention-days: 7
           path: build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
 
@@ -121,7 +121,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: authentication-android-app-bundle
-          retention-days: 1
+          retention-days: 7
           path: build/app/outputs/bundle/release/app-release.aab
           if-no-files-found: error
 
@@ -159,8 +159,84 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: authentication-ios-unsigned
-          retention-days: 1
+          retention-days: 7
           path: build/ios/iphoneos/authentication-ios-unsigned.ipa
+          if-no-files-found: error
+
+  desktop-web:
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: windows
+            runner: windows-latest
+            bundle: build/windows/x64/runner/Release
+            entry: authentication.exe
+            archive: authentication-windows-x64.zip
+          - target: linux
+            runner: ubuntu-latest
+            bundle: build/linux/x64/release/bundle
+            entry: authentication
+            archive: authentication-linux-x64.zip
+          - target: macos
+            runner: macos-latest
+            bundle: build/macos/Build/Products/Release
+            entry: authentication.app/Contents/MacOS/authentication
+            archive: authentication-macos.zip
+          - target: web
+            runner: ubuntu-latest
+            bundle: build/web
+            entry: index.html
+            archive: authentication-web.zip
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.release_tag || github.ref }}
+      - name: Install Linux build dependencies
+        if: matrix.target == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev libsecret-1-dev
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.47.6'
+          cache: true
+      - run: flutter pub get
+      - run: flutter build ${{ matrix.target }} --release --no-pub
+      - name: Package Windows runtime
+        if: matrix.target == 'windows'
+        run: |
+          $bundle = '${{ matrix.bundle }}'
+          if (!(Test-Path "$bundle/${{ matrix.entry }}") -or !(Test-Path "$bundle/flutter_windows.dll") -or !(Test-Path "$bundle/data/flutter_assets")) {
+            throw 'Windows runtime bundle is incomplete'
+          }
+          Compress-Archive -Path "$bundle/*" -DestinationPath '${{ matrix.archive }}'
+      - name: Package macOS app
+        if: matrix.target == 'macos'
+        run: |
+          test -x '${{ matrix.bundle }}/${{ matrix.entry }}'
+          ditto -c -k --sequesterRsrc --keepParent '${{ matrix.bundle }}/authentication.app' '${{ matrix.archive }}'
+      - name: Package Linux or Web bundle
+        if: matrix.target == 'linux' || matrix.target == 'web'
+        working-directory: ${{ matrix.bundle }}
+        run: |
+          test -s '${{ matrix.entry }}'
+          if [ '${{ matrix.target }}' = web ]; then
+            test -s drift_worker.js
+            test -s sqlite3.wasm
+          else
+            test -x authentication
+            test -s lib/libflutter_linux_gtk.so
+            test -d data/flutter_assets
+          fi
+          zip -qr "$GITHUB_WORKSPACE/${{ matrix.archive }}" .
+      - uses: actions/upload-artifact@v7
+        with:
+          name: authentication-${{ matrix.target }}
+          retention-days: 7
+          path: ${{ matrix.archive }}
           if-no-files-found: error
 
   release:
@@ -169,27 +245,23 @@ jobs:
     needs:
       - android
       - ios
+      - desktop-web
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
-      - name: Download Android APK
+      - name: Download release packages
         uses: actions/download-artifact@v8
         with:
-          name: authentication-android-arm64
+          pattern: authentication-*
+          merge-multiple: true
           path: release
 
-      - name: Download unsigned iOS IPA
-        uses: actions/download-artifact@v8
-        with:
-          name: authentication-ios-unsigned
-          path: release
-
-      - name: Download Android App Bundle
-        uses: actions/download-artifact@v8
-        with:
-          name: authentication-android-app-bundle
-          path: release
+      - name: Verify release assets
+        run: |
+          for asset in app-release.apk app-release.aab authentication-ios-unsigned.ipa authentication-windows-x64.zip authentication-macos.zip authentication-linux-x64.zip authentication-web.zip; do
+            test -s "release/$asset" || { echo "Missing release asset: $asset" >&2; exit 1; }
+          done
 
       - name: Publish release with build artifacts
         env:
