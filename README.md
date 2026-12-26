@@ -28,6 +28,14 @@ Authentication 是一款离线双因素认证工具。添加账户后，你可�
 | [app-release.aab](https://github.com/halifox/authentication/releases/download/v2.0.0/app-release.aab) | 已签名，供 Google Play 分发使用。 |
 | [authentication-ios-unsigned.ipa](https://github.com/halifox/authentication/releases/download/v2.0.0/authentication-ios-unsigned.ipa) | iOS 未签名构建，安装前需要自行签名。 |
 
+### iOS 安装
+
+1. 从 [GitHub Releases](https://github.com/halifox/authentication/releases/latest) 下载未签名的 `authentication-ios-unsigned.ipa`。
+2. 首次使用 SideStore 时，按 [SideStore 官方安装教程](https://docs.sidestore.io/docs/installation/install) 完成配置。
+3. 打开 SideStore，在 **My Apps → +** 中选择下载的 IPA，完成签名和安装。使用免费 Apple 账号时，通常需要每 7 天在 SideStore 中刷新一次签名。
+
+### 添加第一个账户
+
 1. 在目标网站的安全设置中启用双因素认证，选择验证器应用，保存网站提供的恢复码。
 2. 在「账户」页轻触右上角的「＋」，扫描二维码、导入二维码图片，或选择「输入密钥」。扫码需要相机权限。
 3. 将生成的验证码填回网站，完成验证。换机时，先确认新设备上的验证码能登录，再移除旧设备上的账户。
