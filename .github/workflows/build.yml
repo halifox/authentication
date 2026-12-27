@@ -2,6 +2,8 @@ name: Build release packages
 
 on:
   push:
+    branches:
+      - master
     tags:
       - 'v[0-9][0-9][0-9][0-9].*'
   workflow_dispatch:
@@ -15,7 +17,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: build-${{ inputs.release_tag || github.ref_name }}
+  group: ${{ (github.event_name == 'push' || inputs.release_tag != '') && 'publish-calver' || format('build-only-{0}', github.ref) }}
   cancel-in-progress: false
 
 jobs:
@@ -25,20 +27,34 @@ jobs:
     outputs:
       ref: ${{ steps.version.outputs.ref }}
       tag: ${{ steps.version.outputs.tag }}
+      automatic: ${{ steps.version.outputs.automatic }}
       name: ${{ steps.version.outputs.name }}
       number: ${{ steps.version.outputs.number }}
     steps:
       - uses: actions/checkout@v7
+      - name: Fetch tags for automatic release
+        if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+        run: git fetch --tags origin
       - name: Resolve CalVer and build number
         id: version
         env:
           REQUESTED_TAG: ${{ inputs.release_tag }}
         run: |
           tag="$REQUESTED_TAG"
+          automatic=false
+          ref="$GITHUB_SHA"
           if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/tags/* ]]; then
             tag="${GITHUB_REF#refs/tags/}"
+          elif [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/master ]]; then
+            automatic=true
+            month=$(date -u +'%Y.%-m')
+            latest=$(git tag --list "v$month.*" --sort=-version:refname | grep -m1 -E '^v[0-9]{4}\.[0-9]{1,2}\.(0|[1-9][0-9]*)$' || true)
+            patch=0
+            if [[ -n "$latest" ]]; then
+              patch=$((${latest##*.} + 1))
+            fi
+            tag="v$month.$patch"
           fi
-          ref="$GITHUB_SHA"
           if [[ -n "$tag" ]]; then
             calver='^v[0-9]{4}\.([1-9]|1[0-2])\.(0|[1-9][0-9]*)$'
             if [[ ! "$tag" =~ $calver ]]; then
@@ -56,6 +72,7 @@ jobs:
           # Continue above the last pre-CalVer build number (34).
           echo "ref=$ref" >> "$GITHUB_OUTPUT"
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "automatic=$automatic" >> "$GITHUB_OUTPUT"
           echo "name=$version" >> "$GITHUB_OUTPUT"
           echo "number=$((34 + GITHUB_RUN_NUMBER))" >> "$GITHUB_OUTPUT"
 
@@ -344,8 +361,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ needs.version.outputs.tag }}
+          AUTOMATIC: ${{ needs.version.outputs.automatic }}
         run: |
-          if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" > /dev/null; then
+          if [[ "$AUTOMATIC" == true ]]; then
+            gh release create "$RELEASE_TAG" release/* --generate-notes --target "$GITHUB_SHA" --repo "$GITHUB_REPOSITORY"
+          elif gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" > /dev/null; then
             gh release upload "$RELEASE_TAG" release/* --clobber --repo "$GITHUB_REPOSITORY"
           else
             gh release create "$RELEASE_TAG" release/* --generate-notes --verify-tag --repo "$GITHUB_REPOSITORY"
