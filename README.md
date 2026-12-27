@@ -40,33 +40,33 @@
 
 ## 安装
 
-从 [GitHub Releases](https://github.com/halifox/authentication/releases/latest) 下载对应附件。各版本改动见[更新日志](CHANGELOG.md)。
+从 [GitHub Releases](https://github.com/halifox/authentication/releases/latest) 下载对应附件。下列文件名中的 {version} 对应发布标签去掉 v 后的版本号。各版本改动见[更新日志](CHANGELOG.md)。
 
 ### Android
 
-下载 `app-release.apk`，打开后按系统提示安装。APK 已签名，适用于 ARM64 设备。`app-release.aab` 用于 Google Play 分发。
+下载 `authentication-android-arm64-{version}.apk`，打开后按系统提示安装。APK 已签名，适用于 ARM64 设备。`authentication-android-arm64-{version}.aab` 用于 Google Play 分发。
 
 ### iOS
 
-下载未签名的 `authentication-ios-unsigned.ipa`，使用 SideStore 安装。
+下载未签名的 `authentication-ios-arm64-unsigned-{version}.ipa`，使用 SideStore 安装。
 
 首次使用请按 [SideStore 官方安装教程](https://docs.sidestore.io/docs/installation/install)完成配置，再到 SideStore 的 **My Apps → +** 选择下载的 IPA。使用免费 Apple 账号时，通常需要每 7 天刷新一次签名。
 
 ### Windows
 
-完整解压 `authentication-windows-x64.zip`，再运行 `authentication.exe`。请将运行库和资源保留在解压后的目录中。
+完整解压 `authentication-windows-x64-{version}.zip`，再运行 `authentication.exe`。请将运行库和资源保留在解压后的目录中。
 
 ### macOS
 
-解压 `authentication-macos.zip`，打开其中的 `authentication.app`。发布包未经 Developer ID 签名和公证，可能受到 macOS Gatekeeper 限制。
+解压 `authentication-macos-universal-{version}.zip`，打开其中的 `authentication.app`。发布包未经 Developer ID 签名和公证，可能受到 macOS Gatekeeper 限制。
 
 ### Linux
 
-完整解压 `authentication-linux-x64.zip`，在解压目录运行 `./authentication`。系统需要 GTK 3、libsecret 和可用的 Secret Service。
+完整解压 `authentication-linux-x64-{version}.zip`，在解压目录运行 `./authentication`。系统需要 GTK 3、libsecret 和可用的 Secret Service。
 
 ### Web
 
-将 `authentication-web.zip` 完整解压到 HTTPS 站点的根目录。也可以通过 localhost 启动静态服务器进行本地使用。
+将 `authentication-web-{version}.zip` 完整解压到 HTTPS 站点的根目录。也可以通过 localhost 启动静态服务器进行本地使用。
 
 ## 使用说明与限制
 
@@ -116,7 +116,7 @@ flutter build web --release
 
 按目标平台选用命令。Android 发布构建需在 `android/key.properties` 配置 `storeFile`、`storePassword`、`keyAlias` 和 `keyPassword`。`storeFile` 相对于 `android` 目录。覆盖安装须沿用原签名密钥。iOS 的未签名应用由发布工作流打包为 IPA。
 
-GitHub Actions 通过 [Release Please](.github/workflows/release-please.yml) 维护版本 PR，[打包工作流](.github/workflows/build.yml) 负责六个平台的产物和 Android 签名校验。推送版本标签也会触发打包。手动运行时，填写已有发布标签可上传附件，留空只构建。
+推送 `vYYYY.M.PATCH` 格式的 CalVer 标签触发[打包与发布](.github/workflows/build.yml)。月份不补零，每月首版的修订号为 0，例如 `v2026.12.0`，同月下一版为 `v2026.12.1`。标签决定构建版本和附件文件名，例如 `authentication-linux-x64-2026.12.0.zip` 和 `authentication-macos-universal-2026.12.0.zip`。手动运行时可填写已有 CalVer 标签发布附件，留空时使用 `pubspec.yaml` 中的版本仅构建。
 
 ### 技术栈
 
