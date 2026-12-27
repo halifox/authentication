@@ -116,7 +116,7 @@ flutter build web --release
 
 按目标平台选用命令。Android 发布构建需在 `android/key.properties` 配置 `storeFile`、`storePassword`、`keyAlias` 和 `keyPassword`。`storeFile` 相对于 `android` 目录。覆盖安装须沿用原签名密钥。iOS 的未签名应用由发布工作流打包为 IPA。
 
-推送 `vYYYY.M.PATCH` 格式的 CalVer 标签触发[打包与发布](.github/workflows/build.yml)。月份不补零，每月首版的修订号为 0，例如 `v2026.12.0`，同月下一版为 `v2026.12.1`。标签决定构建版本和附件文件名，例如 `authentication-linux-x64-2026.12.0.zip` 和 `authentication-macos-universal-2026.12.0.zip`。手动运行时可填写已有 CalVer 标签发布附件，留空时使用 `pubspec.yaml` 中的版本仅构建。
+每次合并到 `master` 后，[打包工作流](.github/workflows/build.yml) 会按 UTC 分配 `vYYYY.M.PATCH` 格式的 CalVer 版本。月份不补零，当月没有版本标签时修订号从 0 开始，否则在当月最大修订号上加 1。六个平台构建且全部附件校验通过后，工作流会自动创建标签和 GitHub Release。附件名包含版本号，例如 `authentication-linux-x64-2026.12.0.zip` 和 `authentication-macos-universal-2026.12.0.zip`。推送 CalVer 标签也可触发发布。手动运行时可填写已有 CalVer 标签发布附件，留空时使用 `pubspec.yaml` 中的版本仅构建。
 
 ### 技术栈
 
