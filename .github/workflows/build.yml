@@ -276,7 +276,7 @@ jobs:
         if: matrix.target == 'macos'
         run: |
           test -x '${{ matrix.bundle }}/${{ matrix.entry }}'
-          lipo -verify_arch arm64 x86_64 '${{ matrix.bundle }}/${{ matrix.entry }}'
+          lipo '${{ matrix.bundle }}/${{ matrix.entry }}' -verify_arch arm64 x86_64
           ditto -c -k --sequesterRsrc --keepParent '${{ matrix.bundle }}/authentication.app' "$ARCHIVE"
       - name: Package Linux or Web bundle
         if: matrix.target == 'linux' || matrix.target == 'web'
