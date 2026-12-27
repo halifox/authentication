@@ -3,29 +3,67 @@ name: Build release packages
 on:
   push:
     tags:
-      - '*'
+      - 'v[0-9][0-9][0-9][0-9].*'
   workflow_dispatch:
     inputs:
       release_tag:
-        description: Existing release tag to build and upload assets for (leave empty for build only)
+        description: Existing CalVer tag (e.g. v2026.12.0). Leave empty for build only.
         required: false
-        type: string
-  workflow_call:
-    inputs:
-      release_tag:
-        description: Release tag to build and upload assets for
-        required: true
         type: string
 
 permissions:
   contents: read
 
 concurrency:
-  group: build-${{ inputs.release_tag || github.ref }}
+  group: build-${{ inputs.release_tag || github.ref_name }}
   cancel-in-progress: false
 
 jobs:
+  version:
+    name: Resolve package version
+    runs-on: ubuntu-latest
+    outputs:
+      ref: ${{ steps.version.outputs.ref }}
+      tag: ${{ steps.version.outputs.tag }}
+      name: ${{ steps.version.outputs.name }}
+      number: ${{ steps.version.outputs.number }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Resolve CalVer and build number
+        id: version
+        env:
+          REQUESTED_TAG: ${{ inputs.release_tag }}
+        run: |
+          tag="$REQUESTED_TAG"
+          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/tags/* ]]; then
+            tag="${GITHUB_REF#refs/tags/}"
+          fi
+          ref="$GITHUB_SHA"
+          if [[ -n "$tag" ]]; then
+            calver='^v[0-9]{4}\.([1-9]|1[0-2])\.(0|[1-9][0-9]*)$'
+            if [[ ! "$tag" =~ $calver ]]; then
+              echo 'Release tag must use vYYYY.M.PATCH, for example v2026.12.0' >&2
+              exit 1
+            fi
+            if [[ -n "$REQUESTED_TAG" ]]; then
+              ref="refs/tags/$tag"
+            fi
+            version="${tag#v}"
+          else
+            version=$(sed -nE 's/^version: ([0-9]+\.[0-9]+\.[0-9]+)(\+[0-9]+)?$/\1/p' pubspec.yaml)
+            : "${version:?Missing package version in pubspec.yaml}"
+          fi
+          # Continue above the last pre-CalVer build number (34).
+          echo "ref=$ref" >> "$GITHUB_OUTPUT"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "name=$version" >> "$GITHUB_OUTPUT"
+          echo "number=$((34 + GITHUB_RUN_NUMBER))" >> "$GITHUB_OUTPUT"
+
   android:
+    needs: version
+    env:
+      BUILD_NAME: ${{ needs.version.outputs.name }}
+      BUILD_NUMBER: ${{ needs.version.outputs.number }}
     name: Build Android APK and App Bundle
     runs-on: ubuntu-latest
     defaults:
@@ -35,7 +73,7 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v7
         with:
-          ref: ${{ inputs.release_tag || github.ref }}
+          ref: ${{ needs.version.outputs.ref }}
 
       - name: Set up Java
         uses: actions/setup-java@v6
@@ -78,8 +116,8 @@ jobs:
           : "${ANDROID_KEYSTORE_PASSWORD:?Missing Android keystore password}"
           : "${ANDROID_KEY_PASSWORD:?Missing Android key password}"
           : "${ANDROID_KEY_ALIAS:?Missing Android key alias}"
-          flutter build apk --release --no-pub --target-platform android-arm64
-          flutter build appbundle --release --no-pub
+          flutter build apk --release --no-pub --target-platform android-arm64 --build-name "$BUILD_NAME" --build-number "$BUILD_NUMBER"
+          flutter build appbundle --release --no-pub --target-platform android-arm64 --build-name "$BUILD_NAME" --build-number "$BUILD_NUMBER"
 
       - name: Verify Android release signature
         env:
@@ -109,30 +147,39 @@ jobs:
         if: always()
         run: rm -f "$RUNNER_TEMP/android-release.jks"
 
+      - name: Name Android release packages
+        run: |
+          mv build/app/outputs/flutter-apk/app-release.apk "authentication-android-arm64-$BUILD_NAME.apk"
+          mv build/app/outputs/bundle/release/app-release.aab "authentication-android-arm64-$BUILD_NAME.aab"
+
       - name: Upload Android APK
         uses: actions/upload-artifact@v7
         with:
-          name: authentication-android-arm64
+          name: authentication-android-arm64-apk-${{ needs.version.outputs.name }}
           retention-days: 7
-          path: build/app/outputs/flutter-apk/app-release.apk
+          path: authentication-android-arm64-${{ needs.version.outputs.name }}.apk
           if-no-files-found: error
 
       - name: Upload Android App Bundle
         uses: actions/upload-artifact@v7
         with:
-          name: authentication-android-app-bundle
+          name: authentication-android-arm64-aab-${{ needs.version.outputs.name }}
           retention-days: 7
-          path: build/app/outputs/bundle/release/app-release.aab
+          path: authentication-android-arm64-${{ needs.version.outputs.name }}.aab
           if-no-files-found: error
 
   ios:
+    needs: version
+    env:
+      BUILD_NAME: ${{ needs.version.outputs.name }}
+      BUILD_NUMBER: ${{ needs.version.outputs.number }}
     name: Build unsigned iOS IPA
     runs-on: macos-latest
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
         with:
-          ref: ${{ inputs.release_tag || github.ref }}
+          ref: ${{ needs.version.outputs.ref }}
 
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
@@ -146,24 +193,29 @@ jobs:
 
       - name: Build iOS app without code signing
         run: |
-          flutter build ios --release --no-codesign
+          flutter build ios --release --no-pub --no-codesign --build-name "$BUILD_NAME" --build-number "$BUILD_NUMBER"
 
       - name: Package unsigned IPA
         working-directory: build/ios/iphoneos
         run: |
           mkdir -p Payload
           mv Runner.app Payload/
-          /usr/bin/zip -qr authentication-ios-unsigned.ipa Payload
+          /usr/bin/zip -qr "authentication-ios-arm64-unsigned-$BUILD_NAME.ipa" Payload
 
       - name: Upload unsigned IPA
         uses: actions/upload-artifact@v7
         with:
-          name: authentication-ios-unsigned
+          name: authentication-ios-arm64-unsigned-${{ needs.version.outputs.name }}
           retention-days: 7
-          path: build/ios/iphoneos/authentication-ios-unsigned.ipa
+          path: build/ios/iphoneos/authentication-ios-arm64-unsigned-${{ needs.version.outputs.name }}.ipa
           if-no-files-found: error
 
   desktop-web:
+    needs: version
+    env:
+      BUILD_NAME: ${{ needs.version.outputs.name }}
+      BUILD_NUMBER: ${{ needs.version.outputs.number }}
+      ARCHIVE: ${{ matrix.package }}-${{ needs.version.outputs.name }}.zip
     runs-on: ${{ matrix.runner }}
     strategy:
       fail-fast: false
@@ -173,26 +225,26 @@ jobs:
             runner: windows-latest
             bundle: build/windows/x64/runner/Release
             entry: authentication.exe
-            archive: authentication-windows-x64.zip
+            package: authentication-windows-x64
           - target: linux
             runner: ubuntu-latest
             bundle: build/linux/x64/release/bundle
             entry: authentication
-            archive: authentication-linux-x64.zip
+            package: authentication-linux-x64
           - target: macos
             runner: macos-latest
             bundle: build/macos/Build/Products/Release
             entry: authentication.app/Contents/MacOS/authentication
-            archive: authentication-macos.zip
+            package: authentication-macos-universal
           - target: web
             runner: ubuntu-latest
             bundle: build/web
             entry: index.html
-            archive: authentication-web.zip
+            package: authentication-web
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ inputs.release_tag || github.ref }}
+          ref: ${{ needs.version.outputs.ref }}
       - name: Install Linux build dependencies
         if: matrix.target == 'linux'
         run: |
@@ -204,7 +256,14 @@ jobs:
           flutter-version: '3.47.6'
           cache: true
       - run: flutter pub get
-      - run: flutter build ${{ matrix.target }} --release --no-pub
+      - name: Build Windows release
+        if: matrix.target == 'windows'
+        run: flutter build windows --release --no-pub --build-name "$env:BUILD_NAME" --build-number "$env:BUILD_NUMBER"
+      - name: Build Linux, macOS or Web release
+        if: matrix.target != 'windows'
+        env:
+          FLUTTER_MACOS_ARM64_ONLY: 'false'
+        run: flutter build ${{ matrix.target }} --release --no-pub --build-name "$BUILD_NAME" --build-number "$BUILD_NUMBER"
       - name: Package Windows runtime
         if: matrix.target == 'windows'
         run: |
@@ -212,12 +271,13 @@ jobs:
           if (!(Test-Path "$bundle/${{ matrix.entry }}") -or !(Test-Path "$bundle/flutter_windows.dll") -or !(Test-Path "$bundle/data/flutter_assets")) {
             throw 'Windows runtime bundle is incomplete'
           }
-          Compress-Archive -Path "$bundle/*" -DestinationPath '${{ matrix.archive }}'
+          Compress-Archive -Path "$bundle/*" -DestinationPath $env:ARCHIVE
       - name: Package macOS app
         if: matrix.target == 'macos'
         run: |
           test -x '${{ matrix.bundle }}/${{ matrix.entry }}'
-          ditto -c -k --sequesterRsrc --keepParent '${{ matrix.bundle }}/authentication.app' '${{ matrix.archive }}'
+          lipo -verify_arch arm64 x86_64 '${{ matrix.bundle }}/${{ matrix.entry }}'
+          ditto -c -k --sequesterRsrc --keepParent '${{ matrix.bundle }}/authentication.app' "$ARCHIVE"
       - name: Package Linux or Web bundle
         if: matrix.target == 'linux' || matrix.target == 'web'
         working-directory: ${{ matrix.bundle }}
@@ -231,18 +291,19 @@ jobs:
             test -s lib/libflutter_linux_gtk.so
             test -d data/flutter_assets
           fi
-          zip -qr "$GITHUB_WORKSPACE/${{ matrix.archive }}" .
+          zip -qr "$GITHUB_WORKSPACE/$ARCHIVE" .
       - uses: actions/upload-artifact@v7
         with:
-          name: authentication-${{ matrix.target }}
+          name: ${{ matrix.package }}-${{ needs.version.outputs.name }}
           retention-days: 7
-          path: ${{ matrix.archive }}
+          path: ${{ env.ARCHIVE }}
           if-no-files-found: error
 
   release:
     name: Publish GitHub Release
-    if: inputs.release_tag != '' || startsWith(github.ref, 'refs/tags/')
+    if: needs.version.outputs.tag != ''
     needs:
+      - version
       - android
       - ios
       - desktop-web
@@ -258,15 +319,31 @@ jobs:
           path: release
 
       - name: Verify release assets
+        env:
+          BUILD_NAME: ${{ needs.version.outputs.name }}
         run: |
-          for asset in app-release.apk app-release.aab authentication-ios-unsigned.ipa authentication-windows-x64.zip authentication-macos.zip authentication-linux-x64.zip authentication-web.zip; do
+          assets=(
+            "authentication-android-arm64-$BUILD_NAME.apk"
+            "authentication-android-arm64-$BUILD_NAME.aab"
+            "authentication-ios-arm64-unsigned-$BUILD_NAME.ipa"
+            "authentication-windows-x64-$BUILD_NAME.zip"
+            "authentication-linux-x64-$BUILD_NAME.zip"
+            "authentication-macos-universal-$BUILD_NAME.zip"
+            "authentication-web-$BUILD_NAME.zip"
+          )
+          for asset in "${assets[@]}"; do
             test -s "release/$asset" || { echo "Missing release asset: $asset" >&2; exit 1; }
           done
+          downloaded=(release/*)
+          if (( ${#downloaded[@]} != ${#assets[@]} )); then
+            echo 'Unexpected files in the release package directory' >&2
+            exit 1
+          fi
 
       - name: Publish release with build artifacts
         env:
           GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ inputs.release_tag || github.ref_name }}
+          RELEASE_TAG: ${{ needs.version.outputs.tag }}
         run: |
           if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" > /dev/null; then
             gh release upload "$RELEASE_TAG" release/* --clobber --repo "$GITHUB_REPOSITORY"
